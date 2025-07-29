@@ -2,7 +2,8 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { CircleUser, Menu, LogOut, Settings, User } from "lucide-react"
+import { CircleUser, Menu, LogOut, Settings, User,
+  PackageOpen, Search, FileText, BarChart, Briefcase, ClipboardList } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -15,6 +16,17 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
+import { JSX } from "react"
+
+const navIcons: Record<string, JSX.Element> = {
+  "Mis Embarques": <PackageOpen className="w-4 h-4" />,
+  "Demandas": <ClipboardList className="w-4 h-4" />,
+  "Mis Ofertas": <Briefcase className="w-4 h-4" />,
+  "Procesos Administrativos": <FileText className="w-4 h-4" />,
+  "Buscar Espacio": <Search className="w-4 h-4" />,
+  "Publicar Solicitud": <ClipboardList className="w-4 h-4" />,
+  "Mis Reportes": <BarChart className="w-4 h-4" />,
+}
 
 // Definimos los tipos para los enlaces de navegación
 type NavLink = {
@@ -33,18 +45,18 @@ const MOCK_USER = {
 
 // Menú para el rol "Forwarder"
 const forwarderNavLinks: NavLink[] = [
-  { href: "/forwarder/shipments", label: "Mis Embarques" },
+  { href: "/forwarder/shipments", label: "Embarques" },
   { href: "/forwarder/requests", label: "Demandas", badge: "3" },
-  { href: "/forwarder/offers", label: "Mis Ofertas" },
-  { href: "/forwarder/admin", label: "Procesos Administrativos" },
+  { href: "/forwarder/offers", label: "Ofertas" },
+  { href: "/forwarder/admin", label: "Administrativos" },
 ]
 
 // Menú para el rol "Exporter"
 const exporterNavLinks: NavLink[] = [
-  { href: "/exporter/search", label: "Buscar Espacio" },
-  { href: "/exporter/publish", label: "Publicar Solicitud" },
-  { href: "/exporter/shipments", label: "Mis Embarques" },
-  { href: "/exporter/reports", label: "Mis Reportes" },
+  { href: "/exporter/search", label: "Espacios" },
+  { href: "/exporter/publish", label: "Solicitud" },
+  { href: "/exporter/shipments", label: "Embarques" },
+  { href: "/exporter/reports", label: "Reportes" },
 ]
 
 export function Header() {
@@ -67,24 +79,27 @@ export function Header() {
           </Link>
           <nav className="flex items-center space-x-1">
             {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={cn(
-                  "relative flex items-center space-x-2 rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground",
-                  isActiveLink(link.href) ? "bg-accent text-accent-foreground" : "text-muted-foreground",
-                )}
-              >
-                <span>{link.label}</span>
-                {link.badge && (
-                  <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-xs">
-                    {link.badge}
-                  </Badge>
-                )}
-                {isActiveLink(link.href) && (
-                  <div className="absolute bottom-0 left-1/2 h-0.5 w-4 -translate-x-1/2 bg-primary" />
-                )}
-              </Link>
+            <Link
+              key={link.href}
+              href={link.href}
+              className={cn(
+                "relative flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors group focus:outline-none",
+                isActiveLink(link.href) ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+              )}
+              aria-current={isActiveLink(link.href) ? "page" : undefined}
+            >
+              {/* Icono a la izquierda */}
+              {navIcons[link.label] ?? <CircleUser className="w-4 h-4 opacity-50" />}
+              <span>{link.label}</span>
+              {link.badge && (
+                <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-xs group-hover:scale-110 transition-transform duration-100">
+                  {link.badge}
+                </Badge>
+              )}
+              {isActiveLink(link.href) && (
+                <div className="absolute bottom-1 left-1/2 h-0.5 w-4 -translate-x-1/2 bg-primary rounded-full shadow" />
+              )}
+            </Link>
             ))}
           </nav>
         </div>
@@ -117,13 +132,17 @@ export function Header() {
                     key={link.href}
                     href={link.href}
                     className={cn(
-                      "flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground",
-                      isActiveLink(link.href) ? "bg-accent text-accent-foreground" : "text-muted-foreground",
+                      "flex items-center gap-2 justify-between rounded-md px-3 py-2 text-sm font-medium group transition-colors",
+                      isActiveLink(link.href) ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                     )}
+                    aria-current={isActiveLink(link.href) ? "page" : undefined}
                   >
-                    <span>{link.label}</span>
+                    <span className="flex items-center gap-2">
+                      {navIcons[link.label] ?? <CircleUser className="w-4 h-4 opacity-50" />}
+                      {link.label}
+                    </span>
                     {link.badge && (
-                      <Badge variant="secondary" className="h-5 px-1.5 text-xs">
+                      <Badge variant="secondary" className="h-5 px-1.5 text-xs group-hover:scale-110 transition-transform">
                         {link.badge}
                       </Badge>
                     )}

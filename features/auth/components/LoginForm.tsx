@@ -80,7 +80,7 @@ export function LoginForm() {
         },
         });
 
-        const dataParse = await response.json();
+        const dataParse = response
         console.log("dataParse", dataParse);
         
 

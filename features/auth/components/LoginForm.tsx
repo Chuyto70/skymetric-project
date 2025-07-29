@@ -1,122 +1,207 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { Loader2 } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
 import {
-  Alert,
-  Avatar,
-  Box,
-  Button,
+  Form,
   FormControl,
-  InputLabel,
-  MenuItem,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import {
   Select,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-import { login } from '@/lib/auth.actions';
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { login } from '@/lib/auth.actions'; // Tu Server Action
+
+const loginSchema = z.object({
+  email: z.email('Por favor, introduce un email válido.'),
+  password: z.string().min(1, 'La contraseña es requerida.'),
+  role: z.enum(['exporter', 'forwarder'], {
+    error: 'Debes seleccionar un rol.',
+  }),
+});
 
 export function LoginForm() {
+  const searchParams = useSearchParams();
   const [error, setError] = useState<string | null>(null);
-  const [role, setRole] = useState('exporter');
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  useEffect(() => {
+    if (searchParams.get('registered') === 'true') {
+      setSuccessMessage('¡Registro exitoso! Por favor, inicia sesión.');
+    }
+  }, [searchParams]);
+
+  const form = useForm<z.infer<typeof loginSchema>>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: '',
+      password: '',
+      role: 'exporter',
+    },
+  });
+
+  async function onSubmit() {
+    setIsLoading(true);
     setError(null);
-    const formData = new FormData(event.currentTarget);
-    const email = formData.get('email') as string;
-    const password = formData.get('password') as string;
+    setSuccessMessage(null);
 
     try {
-      const response = await fetch('https://api-skymetrics.com/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, role }),
-      });
+      // SIMULAMOS UNA LLAMADA API
+      const response  = new Response(JSON.stringify({ access_token: "1234567890" }), {
+        status: 200,
+        statusText: 'OK',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        });
+
+        const dataParse = await response.json();
+        console.log("dataParse", dataParse);
+        
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || 'Credenciales incorrectas');
+        // El error viene de la API (ej. 'Invalid credentials')
+        throw new Error(data.detail || 'Credenciales incorrectas.');
       }
 
-      // 2. Si la API responde OK, llama al Server Action con el token
+      // La API respondió OK, llamamos al Server Action con el token
       const result = await login({ token: data.access_token });
+      console.log("result", result);
       
       if (result?.error) {
-        setError(Array.isArray(result.error) ? result.error.join(', ') : 'Error del servidor');
+        // El error viene del Server Action (ej. problema al crear la sesión)
+        throw new Error(
+          Array.isArray(result.error)
+            ? result.error.join(', ')
+            : 'Error del servidor al iniciar sesión.',
+        );
       }
-      // La redirección se maneja dentro del Server Action
-    } catch (err : any) {
+      // La redirección la maneja el Server Action
+    } catch (err: any) {
       setError(err.message);
+    } finally {
+      setIsLoading(false);
     }
-  };
+  }
 
   return (
-    <Box
-      sx={{
-        width: '100%',
-        maxWidth: 400,
-        p: { xs: 3, sm: 4 }, // Padding responsivo
-        backgroundColor: 'background.paper',
-        borderRadius: '12px',
-        boxShadow: '0 8px 32px rgba(0,0,0,0.08)',
-      }}
-    >
-      <Stack component="form" onSubmit={handleSubmit} spacing={2.5} alignItems="center">
-        {/* Header con Logo y Título */}
-        <Box  sx={{ mb: 2, display: 'flex', alignItems: 'center',justifyContent: 'center', gap: 1.5 }}>
-          <Avatar variant='rounded' sx={{ bgcolor: 'primary.main', width: 40, height: 40, fontSize: '1.25rem', fontWeight: 700, borderRadius: '12px', boxShadow: "0 4px 15px rgba(30, 64, 175, 0.3)" }}>
-            S
-          </Avatar>
-          <Typography variant="h5" component="h1" fontWeight="bold" color="primary">
-            Skymetrics
-          </Typography>
-        </Box>
-
-        <Typography variant="h5" color="primary.dark" fontWeight={600}>
-          Welcome Back
-        </Typography>
-
-        {/* Alerta de Error */}
-        {error && <Alert severity="error" sx={{ width: '100%' }}>{error}</Alert>}
-
-        {/* Campos del Formulario */}
-        <TextField name="email" label="Email Address" variant="outlined" required fullWidth />
-        <TextField name="password" label="Password" type="password" variant="outlined" required fullWidth />
-
-        {/* Selector de Rol */}
-        <FormControl fullWidth required>
-          <InputLabel id="role-select-label">Role</InputLabel>
-          <Select
-            labelId="role-select-label"
-            id="role-select"
-            value={role}
-            label="Role"
-            onChange={(e) => setRole(e.target.value)}
-          >
-            <MenuItem value="exporter">Exporter</MenuItem>
-            <MenuItem value="forwarder">Forwarder</MenuItem>
-          </Select>
-        </FormControl>
-
-        {/* Botón de Sign In */}
-        <Button
-          type="submit"
-          variant="contained"
-          size="large"
-          fullWidth
-          sx={{ py: 1.5, textTransform: 'none', fontSize: '1rem', borderRadius: '8px' }}
-        >
-          Sign In
-        </Button>
-
-        {/* Texto de credenciales demo */}
-        <Typography variant="body2" color="text.secondary" align="center" sx={{ pt: 1 }}>
-          Demo credentials: any email/password combination
-        </Typography>
-      </Stack>
-    </Box>
+    <Card className="w-full max-w-sm">
+      <CardHeader className="text-center">
+        <CardTitle className="text-2xl">Skymetrics</CardTitle>
+        <CardDescription>¡Bienvenido de nuevo!</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            {error && (
+              <Alert variant="destructive">
+                <AlertTitle>Error de inicio de sesión</AlertTitle>
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
+            {successMessage && (
+              <Alert>
+                <AlertTitle>Éxito</AlertTitle>
+                <AlertDescription>{successMessage}</AlertDescription>
+              </Alert>
+            )}
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="email"
+                      placeholder="tu@email.com"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Contraseña</FormLabel>
+                  <FormControl>
+                    <Input type="password" placeholder="••••••••" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="role"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Rol</FormLabel>
+                  <Select
+                    
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Selecciona un rol" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="exporter">Exporter</SelectItem>
+                      <SelectItem value="forwarder">Forwarder</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Iniciar Sesión
+            </Button>
+          </form>
+        </Form>
+      </CardContent>
+      <CardFooter className="flex justify-center">
+        <p className="text-sm text-muted-foreground">
+          ¿No tienes cuenta?{' '}
+          <a href="/register" className="text-primary hover:underline">
+            Regístrate
+          </a>
+        </p>
+      </CardFooter>
+    </Card>
   );
 }

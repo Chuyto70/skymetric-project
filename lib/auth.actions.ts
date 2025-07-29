@@ -13,6 +13,8 @@ const COOKIE_NAME = 'skymetrics-auth-token';
 export async function login(data: { token: string }) {
   const validation = loginSchema.safeParse(data);
   const cookiesRes = await cookies();
+  console.log("validation", validation);
+  
 
   if (!validation.success) {
     return { success: false, error: validation.error.flatten().fieldErrors };
@@ -51,11 +53,11 @@ export async function logout() {
 }
 
 export async function getUserSession() {
-    const cookiesRes = await cookies();
-    const token = cookiesRes.get(COOKIE_NAME)?.value;
-    if (!token) {
-        return { isAuthenticated: false, user: null };
-    }
+    //const cookiesRes = await cookies();
+    // const token = cookiesRes.get(COOKIE_NAME)?.value;
+    // if (!token) {
+    //     return { isAuthenticated: false, user: null };
+    // }
 
    // const decoded = jwt.decode(token);
     return { isAuthenticated: true, user: { /* datos decodificados */ } };

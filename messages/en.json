@@ -1,0 +1,26 @@
+{
+  "Header": {
+    "shipments": "My Shipments",
+    "requests": "Demands",
+    "offers": "My Offers",
+    "adminProcesses": "Admin Processes",
+    "searchSpace": "Search Space",
+    "publishRequest": "Publish Request",
+    "reports": "My Reports",
+    "userMenu": {
+      "profile": "Profile",
+      "settings": "Settings",
+      "logout": "Log Out",
+      "role": "Role"
+    }
+  },
+  "OfferCard": {
+    "detailsButton": "View Details",
+    "departure": "Departure",
+    "arrival": "Arrival"
+  },
+  "RequestCard": {
+    "bidButton": "Bid",
+    "bids": "Bids"
+  }
+}

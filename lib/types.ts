@@ -10,7 +10,8 @@ export interface Offer {
     origin: string;      // ej. "SCL"
     destination: string; // ej. "MIA"
   };
-  flightDate: Date;
+  etd: Date; // Estimated Time of Departure
+  eta: Date; // Estimated Time of Arrival
   availableCapacity: {
     value: number;
     unit: 'kg' | 'plt' | 'pmc';
@@ -25,7 +26,9 @@ export interface Request {
     origin: string;
     destination:string;
   };
-  desiredDate: Date;
+  desiredEtd: Date;
+  desiredEta?: Date;
+
   product: {
     description: string; // ej."Arándanos frescos" [cite: 101]
     weightKg: number;    // ej.5000 [cite: 99]

@@ -17,6 +17,8 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { JSX } from "react"
+import { montserrat } from "@/lib/fonts"
+import { useTranslations } from "next-intl"
 
 const navIcons: Record<string, JSX.Element> = {
   "Mis Embarques": <PackageOpen className="w-4 h-4" />,
@@ -43,12 +45,20 @@ const MOCK_USER = {
   avatar: "/placeholder.svg?height=32&width=32",
 }
 
-// Menú para el rol "Forwarder"
+
+
+export function Header() {
+  const t = useTranslations('Header');
+
+  const pathname = usePathname()
+  const { role, name, email } = MOCK_USER
+
+  // Menú para el rol "Forwarder"
 const forwarderNavLinks: NavLink[] = [
-  { href: "/forwarder/shipments", label: "Embarques" },
-  { href: "/forwarder/requests", label: "Demandas", badge: "3" },
-  { href: "/forwarder/offers", label: "Ofertas" },
-  { href: "/forwarder/admin", label: "Administrativos" },
+  { href: "/forwarder/shipments", label: t("shipments") },
+  { href: "/forwarder/requests", label: t("requests"), badge: "3" },
+  { href: "/forwarder/offers", label: t("offers") },
+  { href: "/forwarder/admin", label: t("adminProcesses") },
 ]
 
 // Menú para el rol "Exporter"
@@ -58,10 +68,6 @@ const exporterNavLinks: NavLink[] = [
   { href: "/exporter/shipments", label: "Embarques" },
   { href: "/exporter/reports", label: "Reportes" },
 ]
-
-export function Header() {
-  const pathname = usePathname()
-  const { role, name, email } = MOCK_USER
   const navLinks = role === "forwarder" ? forwarderNavLinks : exporterNavLinks
 
   const isActiveLink = (href: string) => pathname === href
@@ -72,10 +78,10 @@ export function Header() {
         {/* Logo y Navegación Principal (Desktop) */}
         <div className="mr-4 hidden md:flex">
           <Link href="/" className="mr-8 flex items-center space-x-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary font-bold text-white">
+            <div className={`flex h-8 w-8 items-center justify-center rounded-lg bg-primary font-bold text-white ${montserrat.variable} font-montserrat`}>
               S
             </div>
-            <span className="hidden font-bold text-xl lg:inline-block text-primary">Skymetrics</span>
+          <span className={`hidden font-bold text-xl lg:inline-block bg-gradient-to-r from-blue-500 to-blue-700 text-transparent bg-clip-text ${montserrat.variable} font-montserrat`}>Skymetrics</span>
           </Link>
           <nav className="flex items-center space-x-1">
             {navLinks.map((link) => (
@@ -118,10 +124,10 @@ export function Header() {
           <SheetContent side="left" className="pr-0">
             <div className="px-7 pt-7">
               <Link href="/" className="flex items-center space-x-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary font-bold text-white">
+                <div className={`flex h-8 w-8 items-center justify-center rounded-lg bg-primary font-bold text-white ${montserrat.variable} font-montserrat`}>
               S
             </div>
-                <span className="font-bold text-xl">Skymetrics</span>
+                <span className={`font-bold text-xl lg:inline-block bg-gradient-to-r from-blue-500 to-blue-700 text-transparent bg-clip-text ${montserrat.variable} font-montserrat`}>Skymetrics</span>
               </Link>
             </div>
             <div className="my-4 h-px bg-border" />

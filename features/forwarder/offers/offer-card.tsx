@@ -1,15 +1,16 @@
-import { ArrowRight, Box, Calendar, DollarSign, Plane } from "lucide-react";
+import { ArrowRight, Box, DollarSign, Plane, PlaneLanding, PlaneTakeoff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CardInfoItem } from "@/components/cards/card-info-item";
 import { InfoCard } from "@/components/cards/info-card";
 import type { Offer } from "@/lib/types";
+import { formatDateTime } from "@/lib/utils";
 
 interface OfferCardProps {
   offer: Offer;
 }
 
 export function OfferCard({ offer }: OfferCardProps) {
-  return (
+ return (
     <InfoCard
       title={
         <div className="flex items-center gap-2">
@@ -23,15 +24,24 @@ export function OfferCard({ offer }: OfferCardProps) {
       }
     >
       <CardInfoItem icon={Plane} label={offer.airline.name} />
-      <CardInfoItem
-        icon={Calendar}
-        label={offer.flightDate.toLocaleDateString('es-CL', {
-          year: 'numeric', month: 'short', day: 'numeric'
-        })}
-      />
+      
+      {/* --- INICIO DE CAMBIOS --- */}
+      <div className="grid grid-cols-2 gap-x-3 gap-y-2 border-t pt-3 mt-2">
+        <CardInfoItem
+            icon={PlaneTakeoff}
+            label={formatDateTime(offer.etd)}
+        />
+        <CardInfoItem
+            icon={PlaneLanding}
+            label={formatDateTime(offer.eta)}
+        />
+      </div>
+      {/* --- FIN DE CAMBIOS --- */}
+
       <CardInfoItem
         icon={Box}
         label={`${offer.availableCapacity.value} ${offer.availableCapacity.unit.toUpperCase()}`}
+        className="border-t pt-3 mt-2"
       />
       <CardInfoItem
         icon={DollarSign}
@@ -40,4 +50,5 @@ export function OfferCard({ offer }: OfferCardProps) {
       />
     </InfoCard>
   );
+
 }

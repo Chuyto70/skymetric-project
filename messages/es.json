@@ -1,0 +1,26 @@
+{
+  "Header": {
+    "shipments": "Mis Embarques",
+    "requests": "Demandas",
+    "offers": "Mis Ofertas",
+    "adminProcesses": "Procesos Administrativos",
+    "searchSpace": "Buscar Espacio",
+    "publishRequest": "Publicar Solicitud",
+    "reports": "Mis Reportes",
+    "userMenu": {
+      "profile": "Perfil",
+      "settings": "Configuración",
+      "logout": "Cerrar Sesión",
+      "role": "Rol"
+    }
+  },
+  "OfferCard": {
+    "detailsButton": "Ver Detalles",
+    "departure": "Salida",
+    "arrival": "Llegada"
+  },
+  "RequestCard": {
+    "bidButton": "Ofertar",
+    "bids": "Ofertas"
+  }
+}

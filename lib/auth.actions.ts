@@ -37,6 +37,7 @@ export async function login(data: { token: string }) {
   }
   
   redirect('/exporter');
+  //redirect('/forwarder');
 }
 
 export async function logout() {

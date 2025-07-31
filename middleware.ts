@@ -1,29 +1,57 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import createIntlMiddleware from 'next-intl/middleware'
 
 const COOKIE_NAME = 'skymetrics-auth-token';
 
 const protectedRoutes = ['/exporter', '/forwarder', '/reservas', '/documentos', '/auditoria', '/calendario'];
 const publicRoutes = ['/login', '/register'];
 
+const intlMiddleware = createIntlMiddleware({
+  locales: ['es', 'en'],
+  defaultLocale: 'es'
+});
+
+
 export function middleware(request: NextRequest) {
+  const response = intlMiddleware(request);
+
+  if (response.headers.get('location')) {
+    return response;
+  }
+
+  
   const token = request.cookies.get(COOKIE_NAME)?.value;
   const { pathname } = request.nextUrl;
 
-  if (token && publicRoutes.includes(pathname)) {
-    return NextResponse.redirect(new URL('/exporter', request.url));
+  const localePrefix = request.nextUrl.pathname.split('/')[1];
+  const pathnameWithoutLocale = ['es', 'en'].includes(localePrefix)
+    ? '/' + request.nextUrl.pathname.split('/').slice(2).join('/')
+    : pathname;
+
+
+  if (token && publicRoutes.includes(pathnameWithoutLocale)) {
+    const redirectPath = localePrefix && ['es', 'en'].includes(localePrefix) ? `/${localePrefix}/exporter` : '/exporter';
+    return NextResponse.redirect(new URL(redirectPath, request.url));
+
   }
 
-  const isProtectedRoute = protectedRoutes.some(route => pathname.startsWith(route));
+  const isProtectedRoute = protectedRoutes.some(route => pathnameWithoutLocale.startsWith(route));
   if (!token && isProtectedRoute) {
-    return NextResponse.redirect(new URL('/login', request.url));
+    const redirectPath = localePrefix && ['es', 'en'].includes(localePrefix) ? `/${localePrefix}/login` : '/login';
+    return NextResponse.redirect(new URL(redirectPath, request.url));
   }
 
-  return NextResponse.next();
+  return response || NextResponse.next();
+
 }
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico).*)',
+    // Match only internationalized pathnames and all other paths
+    '/',
+    '/(es|en)/:path*', // next-intl matcher
+    '/((?!_next/static|_next/image|favicon.ico).*)', // original authentication matcher
   ],
+
 };

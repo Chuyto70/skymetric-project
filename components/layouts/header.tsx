@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils"
 import { JSX } from "react"
 import { montserrat } from "@/lib/fonts"
 import { useTranslations } from "next-intl"
+import { logout } from "@/lib/auth.actions"
 
 const navIcons: Record<string, JSX.Element> = {
   "Mis Embarques": <PackageOpen className="w-4 h-4" />,
@@ -211,7 +212,7 @@ const exporterNavLinks: NavLink[] = [
                   <span>Configuración</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem className="cursor-pointer text-red-600 focus:text-red-600">
+                <DropdownMenuItem onClick={logout} className="cursor-pointer text-red-600 focus:text-red-600">
                   <LogOut className="mr-2 h-4 w-4" />
                   <span>Cerrar Sesión</span>
                 </DropdownMenuItem>

@@ -4,43 +4,48 @@ import { CardInfoItem } from "@/components/cards/card-info-item";
 import { InfoCard } from "@/components/cards/info-card";
 import type { Offer } from "@/lib/types";
 import { formatDateTime } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 interface OfferCardProps {
   offer: Offer;
 }
 
 export function OfferCard({ offer }: OfferCardProps) {
+  const t = useTranslations('OfferCard');
  return (
-    <InfoCard
+ <InfoCard
       title={
         <div className="flex items-center gap-2">
-          <span>{offer.route.origin}</span>
+          {/* ANTES: offer.route.origin */}
+          <span>{offer.originName}</span>
           <ArrowRight className="h-4 w-4 text-muted-foreground" />
-          <span>{offer.route.destination}</span>
+          {/* ANTES: offer.route.destination */}
+          <span>{offer.destinationName}</span>
         </div>
       }
       action={
-        <Button size="sm">Ver Detalles</Button>
+        <Button size="sm">{t('OfferCard.detailsButton')}</Button>
       }
     >
-      <CardInfoItem icon={Plane} label={offer.airline.name} />
+      {/* ANTES: offer.airline.name */}
+      <CardInfoItem icon={Plane} label={offer.airlineName} />
       
-      {/* --- INICIO DE CAMBIOS --- */}
       <div className="grid grid-cols-2 gap-x-3 gap-y-2 border-t pt-3 mt-2">
         <CardInfoItem
             icon={PlaneTakeoff}
-            label={formatDateTime(offer.etd)}
+            // Aseguramos que `etd` sea un objeto Date para formatear
+            label={`${t('OfferCard.departure')}: ${formatDateTime(new Date(offer.etd))}`}
         />
         <CardInfoItem
             icon={PlaneLanding}
-            label={formatDateTime(offer.eta)}
+            label={`${t('OfferCard.arrival')}: ${formatDateTime(new Date(offer.eta))}`}
         />
       </div>
-      {/* --- FIN DE CAMBIOS --- */}
 
       <CardInfoItem
         icon={Box}
-        label={`${offer.availableCapacity.value} ${offer.availableCapacity.unit.toUpperCase()}`}
+        // ANTES: offer.availableCapacity.value y .unit
+        label={`${offer.totalCapacity} ${offer.capacityUnit.toUpperCase()}`}
         className="border-t pt-3 mt-2"
       />
       <CardInfoItem

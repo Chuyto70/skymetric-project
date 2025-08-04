@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import createIntlMiddleware from 'next-intl/middleware'
 
-const COOKIE_NAME = 'skymetrics-auth-token';
+const COOKIE_NAME = process.env.NEXT_COOKIE_NAME || 'skymetrics-auth-token';
 
 const protectedRoutes = ['/exporter', '/forwarder', '/reservas', '/documentos', '/auditoria', '/calendario'];
 const publicRoutes = ['/login', '/register'];
@@ -22,6 +22,7 @@ export function middleware(request: NextRequest) {
 
   
   const token = request.cookies.get(COOKIE_NAME)?.value;
+  
   const { pathname } = request.nextUrl;
 
   const localePrefix = request.nextUrl.pathname.split('/')[1];

@@ -35,6 +35,7 @@ import {
 } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { login } from '@/lib/auth.actions'; // Tu Server Action
+import Link from 'next/link';
 
 const loginSchema = z.object({
   email: z.email('Por favor, introduce un email válido.'),
@@ -49,6 +50,7 @@ export function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
 
   useEffect(() => {
     if (searchParams.get('registered') === 'true') {
@@ -65,46 +67,18 @@ export function LoginForm() {
     },
   });
 
-  async function onSubmit() {
+  
+  async function onSubmit(dataForm: z.infer<typeof loginSchema>) {
     setIsLoading(true);
     setError(null);
     setSuccessMessage(null);
 
     try {
-      // SIMULAMOS UNA LLAMADA API
-      const response  = new Response(JSON.stringify({ access_token: "1234567890" }), {
-        status: 200,
-        statusText: 'OK',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        });
+      await login({ email: dataForm.email, password: dataForm.password, role: dataForm.role });
 
-        const dataParse = response
-        console.log("dataParse", dataParse);
-        
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        // El error viene de la API (ej. 'Invalid credentials')
-        throw new Error(data.detail || 'Credenciales incorrectas.');
-      }
-
-      // La API respondió OK, llamamos al Server Action con el token
-      const result = await login({ token: data.access_token });
-      console.log("result", result);
-      
-      if (result?.error) {
-        // El error viene del Server Action (ej. problema al crear la sesión)
-        throw new Error(
-          Array.isArray(result.error)
-            ? result.error.join(', ')
-            : 'Error del servidor al iniciar sesión.',
-        );
-      }
-      // La redirección la maneja el Server Action
     } catch (err: any) {
+      console.log("******** ERROR ********", err);
+      
       setError(err.message);
     } finally {
       setIsLoading(false);
@@ -179,8 +153,8 @@ export function LoginForm() {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="exporter">Exporter</SelectItem>
                       <SelectItem value="forwarder">Forwarder</SelectItem>
+                      <SelectItem value="exporter">Exporter</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -197,9 +171,9 @@ export function LoginForm() {
       <CardFooter className="flex justify-center">
         <p className="text-sm text-muted-foreground">
           ¿No tienes cuenta?{' '}
-          <a href="/register" className="text-primary hover:underline">
+          <Link href="/register" className="text-primary hover:underline">
             Regístrate
-          </a>
+          </Link>
         </p>
       </CardFooter>
     </Card>

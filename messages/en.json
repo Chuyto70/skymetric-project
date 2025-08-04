@@ -22,5 +22,46 @@
   "RequestCard": {
     "bidButton": "Bid",
     "bids": "Bids"
+  },
+   "MyOffers": {
+    "title": "My Offers",
+    "createOffer": "Create Offer",
+    "table": {
+      "route": "Route",
+      "airline": "Airline",
+      "etd": "ETD",
+      "capacity": "Capacity",
+      "cost": "Cost",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "form": {
+      "title": "Create New Offer",
+      "description": "Complete the following fields to publish your space offer.",
+      "airline": "Airline",
+      "selectAirline": "Select an airline",
+      "origin": "Origin Airport",
+      "destination": "Destination Airport",
+      "stops": "Intermediate Stops",
+      "addStop": "Add Stop",
+      "etd": "Estimated Time of Departure (ETD)",
+      "eta": "Estimated Time of Arrival (ETA)",
+      "cargoType": "Cargo Type",
+      "selectCargoType": "Select a cargo type",
+      "capacityUnit": "Unit of Measurement",
+      "totalCapacity": "Total Capacity",
+      "kiloEquivalence": "Kilo Equivalence",
+      "kiloEquivalencePlaceholder": "e.g., 1 pallet = 700kg",
+      "costPerKg": "Cost per Kilo (USD)",
+      "provisionalAWB": "Provisional AWB",
+      "cancellationConditions": "Cancellation Conditions (Optional)",
+      "submit": "Publish Offer",
+      "success": "Offer created successfully!",
+      "error": "There was an error creating the offer."
+    },
+    "errors": {
+      "required": "This field is required",
+      "positiveNumber": "Must be a positive number"
+    }
   }
 }

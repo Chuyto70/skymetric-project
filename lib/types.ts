@@ -1,31 +1,40 @@
 // src/lib/types.ts
 
-export interface Offer {
-  id: string;                         // from: id_oferta
-  forwarderId: string;                // from: id_forwarder
-  
-  airlineName: string;                // from: id_aerolinea (requiere mapeo)
-  originName: string;                 // from: id_origen (requiere mapeo)
-  destinationName: string;            // from: id_destino (requiere mapeo)
-  
-  etd: string | Date;                 // from: fecha_vuelo
-  eta: string | Date;                 // from: fecha_arribo_destino
-  
-  cargoType: string;                  // from: id_tipo_carga (requiere mapeo)
-  
-  totalCapacity: number;              // from: capacidad_total (convertir a número)
-  capacityUnit: 'Kg' | 'Pallet' | 'PMC'; // from: unidad_medida_capacidad
-  kiloEquivalence?: number;           // from: equivalencia_kilos (convertir a número)
-  costPerKg: number;                  // from: costo_por_kilo_usd (convertir a número)
-  
-  provisionalAwb: string;             // from: awb_provisional
-  cancellationConditions?: string;    // from: condiciones_cancelacion
-  offerState: string;                 // from: estado_oferta
-
-  route: { origin: string; destination: string; };
-  airline: { name: string; };
-  availableCapacity: { value: number; unit: string; };
+export interface IUser {
+  acess_token: string;
+  email: string;
+  name: string;
+  role: string;
 }
+
+export interface Offer {
+  // Los siguientes campos se corresponden directamente con los de la API
+  id_oferta: string;
+  id_forwarder: string;
+  id_aerolinea: number; // Mantenemos el ID, el mapeo a nombre de aerolínea se haría en otro lado
+  id_origen: number; // Mantenemos el ID, el mapeo a nombre de origen se haría en otro lado
+  id_destino: number; // Mantenemos el ID, el mapeo a nombre de destino se haría en otro lado
+  id_tipo_carga: number; // Mantenemos el ID, el mapeo a nombre de tipo de carga se haría en otro lado
+
+  fecha_vuelo: string; // La API devuelve un string, puedes manejar la conversión a Date en otro momento
+  fecha_arribo_destino: string; // La API devuelve un string, puedes manejar la conversión a Date en otro momento
+  
+  capacidad_total: string; // La API devuelve un string, puedes convertirlo a número cuando sea necesario
+  unidad_medida_capacidad: 'Kg' | 'Pallets' | 'PMC';
+  equivalencia_kilos: string; // La API devuelve un string, puedes convertirlo a número cuando sea necesario
+  costo_por_kilo_usd: string; // La API devuelve un string, puedes convertirlo a número cuando sea necesario
+  
+  awb_provisional: string;
+  condiciones_cancelacion: string;
+  estado_oferta: string;
+  
+  // Estos campos también vienen directamente de la API
+  fecha_arribo_aeropuerto_mercancia: string;
+  fecha_publicacion: string;
+  fecha_actualizacion: string | null;
+  tiempo_transito_horas: number;
+}
+
 
 export interface Request {
   id: string;

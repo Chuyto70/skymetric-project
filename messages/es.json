@@ -12,7 +12,11 @@
       "settings": "Configuración",
       "logout": "Cerrar Sesión",
       "role": "Rol"
-    }
+    },
+    "Espacios": "Espacios",
+    "Solicitud": "Solicitud",
+    "Embarques": "Embarques",
+    "Reportes": "Reportes"
   },
   "OfferCard": {
     "detailsButton": "Ver Detalles",

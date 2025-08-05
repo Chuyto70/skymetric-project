@@ -3,6 +3,7 @@
 import { cookies } from 'next/headers';
 import apiClient from './api';
 import { CreateOffer, Offer, Promotion } from "@/lib/types";
+import { revalidatePath } from 'next/cache';
 
 
 export async function getOffers(): Promise<{ ok: boolean, data: Offer[], error?: any }> {
@@ -44,35 +45,47 @@ export async function createOffer(data: CreateOffer): Promise<{ ok: boolean, dat
             }
         });
         return { ok: true, data: response.data };
-    } catch (error) {
+    } catch (error: any) {
         
         return { ok: false, data: {
-            id: '',
-            forwarderId: '',
-            airlineName: '',
-            originName: '',
-            destinationName: '',
-            eta: '',
-            etd: '',
-            cargoType: '',
-            totalCapacity: 0,
-            capacityUnit: 'Kg',
-            kiloEquivalence: 0,
-            costPerKg: 0,
-            provisionalAwb: '',
-            cancellationConditions: '',
-            offerState: '',
-            route: {
-                origin: '',
-                destination: ''
-            },
-            airline: {
-                name: ''
-            },
-            availableCapacity: {
-                value: 0,
-                unit: 'Kg'
-            }
+            id_oferta: '',
+            id_forwarder: '',
+            id_aerolinea: 0,
+            id_origen: 0,
+            id_destino: 0,
+            id_tipo_carga: 0,
+            fecha_vuelo: '',
+            fecha_arribo_destino: '',
+            capacidad_total: '',
+            unidad_medida_capacidad: 'Kg',
+            equivalencia_kilos: '',
+            costo_por_kilo_usd: '',
+            awb_provisional: '',
+            condiciones_cancelacion: '',
+            estado_oferta: '',
+            fecha_arribo_aeropuerto_mercancia: '',
+            fecha_publicacion: '',
+            fecha_actualizacion: null,
+            tiempo_transito_horas: 0
         }, error: error.detail };
     }
+}
+
+export async function createOfferAndRevalidate(formData: CreateOffer) {
+  try {
+    const result = await createOffer(formData);
+    
+    if (result.ok) {
+      // Revalida la ruta que renderiza el componente con los datos de las ofertas.
+      // Esto le dice a Next.js que la caché para esta ruta está desactualizada
+      // y debe volver a ejecutar el Server Component `OffersWrapperPage`
+      // en el próximo renderizado.
+      revalidatePath("/offers");
+      return { ok: true };
+    }
+    
+    return result;
+  } catch (error: any) {
+    return { ok: false, error: { message: "Error al crear la oferta." } };
+  }
 }

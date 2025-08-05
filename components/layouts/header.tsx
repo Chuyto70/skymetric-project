@@ -18,8 +18,9 @@ import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { JSX } from "react"
 import { montserrat } from "@/lib/fonts"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { logout } from "@/lib/auth.actions"
+import { IUser } from "@/lib/types"
 
 const navIcons: Record<string, JSX.Element> = {
   "Mis Embarques": <PackageOpen className="w-4 h-4" />,
@@ -38,40 +39,44 @@ type NavLink = {
   badge?: string // Para mostrar notificaciones o contadores
 }
 
-// Mock de datos del usuario y rol
-const MOCK_USER = {
-  role: "forwarder", // Cambia a "exporter" para ver el otro menú
-  name: "Daniel Delgado",
-  email: "daniel.delgado@example.com",
-  avatar: "/placeholder.svg?height=32&width=32",
-}
+export function Header({ user }: {user: IUser}) {
 
-
-
-export function Header() {
   const t = useTranslations('Header');
-
+  const locale = useLocale();
   const pathname = usePathname()
-  const { role, name, email } = MOCK_USER
+  const { role, name, email  } = user
 
   // Menú para el rol "Forwarder"
 const forwarderNavLinks: NavLink[] = [
+  { href: "/forwarder", label: t("requests") },
   { href: "/forwarder/shipments", label: t("shipments") },
-  { href: "/forwarder/requests", label: t("requests"), badge: "3" },
   { href: "/forwarder/offers", label: t("offers") },
   { href: "/forwarder/admin", label: t("adminProcesses") },
 ]
 
 // Menú para el rol "Exporter"
 const exporterNavLinks: NavLink[] = [
-  { href: "/exporter/search", label: "Espacios" },
-  { href: "/exporter/publish", label: "Solicitud" },
-  { href: "/exporter/shipments", label: "Embarques" },
-  { href: "/exporter/reports", label: "Reportes" },
+  { href: "/exporter", label: t("Espacios") },
+  { href: "/exporter/publish", label: t("Solicitud") },
+  { href: "/exporter/shipments", label: t("Embarques") },
+  { href: "/exporter/reports", label: t("Reportes") },
 ]
   const navLinks = role === "forwarder" ? forwarderNavLinks : exporterNavLinks
 
-  const isActiveLink = (href: string) => pathname === href
+  const isActiveLink = (href: string) => {    
+    // Normalizamos el pathname eliminando el prefijo del locale
+    const normalizedPathname = pathname.startsWith(`/${locale}`) 
+      ? pathname.substring(`/${locale}`.length) 
+      : pathname;
+      
+    // Si la ruta raíz es '/', el substring puede dejar una cadena vacía.
+    // Aseguramos que la ruta raíz sea tratada como '/'
+    const finalPathname = normalizedPathname === '' ? '/' : normalizedPathname;
+    
+    // Comparamos el href (que no tiene locale) con el pathname normalizado
+    return finalPathname === href;
+  };
+
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-6">

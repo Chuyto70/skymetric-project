@@ -24,47 +24,27 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, LoaderIcon } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { CreateOffer, Promotion } from "@/lib/types";
-import { createOffer } from "@/lib/offers.actions";
+import {  createOfferAndRevalidate } from "@/lib/offers.actions";
+import { formSchema } from "@/lib/schemas";
+import { useState } from "react";
+import { toast } from "sonner";
+import { es } from 'date-fns/locale';
 
 
-// Definimos un esquema de Zod para validar los campos del formulario.
-// Este esquema se basa en los inputs del formulario, no en la interfaz completa de la API.
-const formSchema = (t: any) => z.object({
-  id_aerolinea: z.number({ error: t("errors.required") }).min(1, t("errors.required")),
-  id_origen: z.number({ error: t("errors.required") }).min(1, t("errors.required")),
-  id_destino: z.number({ error: t("errors.required") }).min(1, t("errors.required")),
-  
-  fecha_vuelo: z.date({ error: t("errors.required") }),
-  fecha_arribo_destino: z.date({ error: t("errors.required") }),
 
-  id_tipo_carga: z.number({ error: t("errors.required") }).min(1, t("errors.required")),
-  
-  capacidad_total: z.number({ error: t("errors.required") }).positive(t("errors.positiveNumber")),
-  unidad_medida_capacidad: z.enum(["Kg", "Pallet", "PMC"], { error: t("errors.required") }),
-  equivalencia_kilos: z.number({ error: t("errors.required") }).optional(),
-  
-  costo_por_kilo_usd: z.number({ error: t("errors.required") }).positive(t("errors.positiveNumber")),
-  
-  awb_provisional: z.string().min(1, t("errors.required")),
-  condiciones_cancelacion: z.string().optional(),
-}).refine(data => {
-  // Validación condicional: si la unidad no es 'Kg', 'equivalencia_kilos' es obligatorio
-  if (data.unidad_medida_capacidad !== 'Kg' && (data.equivalencia_kilos === undefined || data.equivalencia_kilos <= 0)) {
-    return false;
-  }
-  return true;
-}, {
-  message: t("errors.required"),
-  path: ["equivalencia_kilos"],
-});
+type CreateOfferFormProps = {
+  setOpen: (open: boolean) => void;
+  dataPromotion: Promotion;
+};
 
 
-export function CreateOfferForm({ setOpen, dataPromotion }: { setOpen: (open: boolean) => void, dataPromotion: Promotion }) {
+export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps) {
+  const [loading, setLoading] = useState(false);
 
   const t = useTranslations("MyOffers");
   const schema = formSchema(t);
@@ -79,9 +59,9 @@ export function CreateOfferForm({ setOpen, dataPromotion }: { setOpen: (open: bo
       id_origen: dataPromotion.airports[0]?.id_aeropuerto,
       id_destino: dataPromotion.airports[0]?.id_aeropuerto,
       id_tipo_carga: dataPromotion.cargo_types[0]?.id_tipo_carga,
-      capacidad_total: 1, // Cambiado a 1 para pasar la validación .positive()
-      costo_por_kilo_usd: 0.01, // Cambiado a 0.01 para pasar la validación .positive()
-      equivalencia_kilos: 1, // Valor por defecto
+      capacidad_total: 1,
+      costo_por_kilo_usd: 0.01,
+      equivalencia_kilos: 1,
       fecha_vuelo: new Date(),
       fecha_arribo_destino: new Date(),
     },
@@ -91,8 +71,7 @@ export function CreateOfferForm({ setOpen, dataPromotion }: { setOpen: (open: bo
   const capacityUnit = form.watch("unidad_medida_capacidad");
 
   async function onSubmit(values: z.infer<typeof schema>) {
-    // Construimos el payload de la API utilizando la interfaz CreateOffer.
-    // 'fecha_arribo_aeropuerto_mercancia' se asigna al mismo valor que 'fecha_arribo_destino'
+    setLoading(true);
     const payload: CreateOffer = {
       awb_provisional: values.awb_provisional,
       id_aerolinea: values.id_aerolinea,
@@ -102,7 +81,6 @@ export function CreateOfferForm({ setOpen, dataPromotion }: { setOpen: (open: bo
       unidad_medida_capacidad: values.unidad_medida_capacidad,
       capacidad_total: values.capacidad_total,
       costo_por_kilo_usd: values.costo_por_kilo_usd,
-      // Usamos el valor por defecto de 0 si no se ingresa nada y la unidad es 'Kg'
       equivalencia_kilos: values.equivalencia_kilos || 0, 
       fecha_arribo_aeropuerto_mercancia: values.fecha_arribo_destino,
       fecha_arribo_destino: values.fecha_arribo_destino,
@@ -110,17 +88,29 @@ export function CreateOfferForm({ setOpen, dataPromotion }: { setOpen: (open: bo
       condiciones_cancelacion: values.condiciones_cancelacion || ""
     };
     
-
-    const respone = await createOffer(payload);
-    console.log("Respuesta de la API", respone);
-    
-
-    if (respone.ok) {
-      // Si la respuesta es OK, cerramos el modal
-      setOpen(false);
-    } else {
-      // Si la respuesta no es OK, mostramos un mensaje de error
-      alert("Error al crear oferta: " + respone.error);
+    try {
+      
+      const respone = await createOfferAndRevalidate(payload);
+      console.log("Respuesta de la API", respone);
+      
+  
+      if (respone.ok) {
+        // Si la respuesta es OK, cerramos el modal
+        toast.success("Oferta creada correctamente");
+        setOpen(false);
+      } else {
+        // Si la respuesta no es OK, mostramos un mensaje de error
+        if (typeof respone.error === 'string') {
+          toast.error(respone.error);
+        } else {
+          toast.error("Error al crear oferta");
+        }
+      }
+    } catch (error) {
+      console.log("Error al crear oferta", error);
+      
+    }finally {
+      setLoading(false);
     }
   }
 
@@ -189,11 +179,11 @@ export function CreateOfferForm({ setOpen, dataPromotion }: { setOpen: (open: bo
                   <PopoverTrigger asChild>
                     <Button variant={"outline"} className={cn("justify-start text-left font-normal", !field.value && "text-muted-foreground")}>
                       <CalendarIcon className="mr-2 h-4 w-4" />
-                      {field.value ? format(field.value, "PPP") : <span>Elige una fecha</span>}
+                      {field.value ? format(field.value, "PPP", { locale: es }) : <span>Elige una fecha</span>}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar mode="single" selected={field.value} onSelect={field.onChange} initialFocus />
+                    <Calendar mode="single" locale={es} selected={field.value} onSelect={field.onChange}  />
                   </PopoverContent>
                 </Popover>
                 <FormMessage />
@@ -206,11 +196,11 @@ export function CreateOfferForm({ setOpen, dataPromotion }: { setOpen: (open: bo
                   <PopoverTrigger asChild>
                     <Button variant={"outline"} className={cn("justify-start text-left font-normal", !field.value && "text-muted-foreground")}>
                       <CalendarIcon className="mr-2 h-4 w-4" />
-                      {field.value ? format(field.value, "PPP") : <span>Elige una fecha</span>}
+                      {field.value ? format(field.value, "PPP", { locale: es }) : <span>Elige una fecha</span>}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar mode="single" selected={field.value} onSelect={field.onChange} initialFocus />
+                    <Calendar mode="single" locale={es} selected={field.value} onSelect={field.onChange}  />
                   </PopoverContent>
                 </Popover>
                 <FormMessage />
@@ -243,7 +233,7 @@ export function CreateOfferForm({ setOpen, dataPromotion }: { setOpen: (open: bo
                       <FormControl className="w-full"><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
                       <SelectContent>
                           <SelectItem value="Kg">Kilos</SelectItem>
-                          <SelectItem value="Pallet">Pallets</SelectItem>
+                          <SelectItem value="Pallets">Pallets</SelectItem>
                           <SelectItem value="PMC">PMC</SelectItem>
                       </SelectContent>
                   </Select>
@@ -315,7 +305,13 @@ export function CreateOfferForm({ setOpen, dataPromotion }: { setOpen: (open: bo
         )}/>
         
         <div className="flex justify-end">
-            <Button type="submit">{t('form.submit')}</Button>
+            <Button type="submit" disabled={loading}>
+              {
+                loading ?
+                <LoaderIcon className="mr-2" /> :
+                t('form.submit')
+              }
+            </Button>
         </div>
       </form>
     </Form>

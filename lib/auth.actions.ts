@@ -90,12 +90,11 @@ export async function logout() {
 }
 
 export async function getUserSession() {
-    //const cookiesRes = await cookies();
-    // const token = cookiesRes.get(COOKIE_NAME)?.value;
-    // if (!token) {
-    //     return { isAuthenticated: false, user: null };
-    // }
+    const cookieName = process.env.NEXT_COOKIE_NAME || 'skymetrics-auth-token';
+    const cookiesRes = await cookies();
 
-   // const decoded = jwt.decode(token);
-    return { isAuthenticated: true, user: { /* datos decodificados */ } };
+    const userData = cookiesRes.get(cookieName)?.value || '{}';
+    const userDataParsed = JSON.parse(userData);
+
+    return { isAuthenticated: true, user: userDataParsed };
 }

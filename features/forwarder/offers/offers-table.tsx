@@ -1,4 +1,3 @@
-// src/features/forwarder/offers/offers-table.tsx
 "use client";
 
 import { useTranslations } from "next-intl";
@@ -19,6 +18,7 @@ interface OffersTableProps {
 
 export function OffersTable({ offers }: OffersTableProps) {
   const t = useTranslations("MyOffers.table");
+  console.log(offers);
 
   return (
     <Table>
@@ -34,13 +34,15 @@ export function OffersTable({ offers }: OffersTableProps) {
       </TableHeader>
       <TableBody>
         {offers.map((offer) => (
-          <TableRow key={offer.id}>
-            <TableCell>{offer.route.origin} - {offer.route.destination}</TableCell>
-            <TableCell>{offer.airline.name}</TableCell>
-            <TableCell>{new Date(offer.etd).toLocaleDateString()}</TableCell>
-            <TableCell>{offer.availableCapacity.value} {offer.availableCapacity.unit.toUpperCase()}</TableCell>
-            <TableCell>${offer.costPerKg.toFixed(2)}</TableCell>
-            <TableCell><Badge>Activa</Badge></TableCell>
+          <TableRow key={offer.id_oferta}>
+            <TableCell>{offer.id_origen} - {offer.id_destino}</TableCell> 
+            <TableCell>{offer.id_aerolinea}</TableCell>
+            <TableCell>{new Date(offer.fecha_vuelo).toLocaleDateString("es-CL")}</TableCell>
+            <TableCell>{offer.capacidad_total} {offer.unidad_medida_capacidad}</TableCell>
+            <TableCell>${offer.costo_por_kilo_usd}</TableCell>
+            <TableCell>
+              <Badge>{offer.estado_oferta}</Badge>
+            </TableCell>
           </TableRow>
         ))}
       </TableBody>

@@ -4,6 +4,7 @@ import '../globals.css';
 import { ReactNode } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { notFound } from "next/navigation";
+import { Toaster } from "sonner";
 
 
 export const metadata: Metadata = {
@@ -47,6 +48,7 @@ export default async function RootLayout({ children, params: { locale } }: Props
               {children}
            </NextIntlClientProvider>
         </ThemeRegistry>
+        <Toaster />
       </body>
     </html>
   );

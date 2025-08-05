@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import ThemeRegistry from "@/providers/ThemeRegistry";
 import '../globals.css'; 
-import { ReactNode } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { notFound } from "next/navigation";
 import { Toaster } from "sonner";
@@ -11,17 +10,24 @@ export const metadata: Metadata = {
   title: "Skymetrics - Air Cargo Logistics Platform",
   description: "Freight Search and Management",
 };
-type Props = {
-  children: ReactNode;
-  params: { locale: string };
-};
+interface Props {
+  children: React.ReactNode;
+  params: {
+    locale: string;
+  };
+}
+
+
+
 
 const locales = ['es', 'en'];
 
 
 
 
-export default async function RootLayout({ children, params: { locale } }: Props) {
+export default async function RootLayout({ children, params }: Props) {
+  const { locale } =  params;
+
   let messages;
 
   try {

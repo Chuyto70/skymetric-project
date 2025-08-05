@@ -1,5 +1,11 @@
 {
   "Header": {
+    "Panel": "Panel",
+    "Mis Embarques": "My Shipments",
+    "Mis Solicitudes": "Demands",
+    "Buscar Espacio": "Search Space",
+    "Exporter": "Exporter",
+    "Forwarder": "Forwarder",
     "shipments": "My Shipments",
     "requests": "Demands",
     "offers": "My Offers",

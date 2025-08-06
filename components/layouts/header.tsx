@@ -113,7 +113,7 @@ export function Header({ user }: { user: IUser }) {
   );
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <div className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="flex h-20 w-full items-center px-4 relative">
         
         {/* --- Logo y Navegación Principal (Desktop) --- */}
@@ -238,6 +238,6 @@ export function Header({ user }: { user: IUser }) {
           </div>
         </div>
       </div>
-    </header>
+    </div>
   )
 }

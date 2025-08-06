@@ -1,3 +1,4 @@
+
 import { Footer } from '@/components/layouts/footer';
 import { Header } from '@/components/layouts/header';
 import { getUserSession } from '@/lib/auth.actions';

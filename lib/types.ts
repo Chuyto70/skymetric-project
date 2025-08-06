@@ -97,3 +97,17 @@ export interface CargoType {
     id_tipo_carga: number;
     descripcion:   string;
 }
+
+export interface IRequest {
+  id: string;
+  airlineId: number;
+  origin: string;      // Ej: 'CCS'
+  destination: string; // Ej: 'MIA'
+  departure: string;   // Ej: '2024-08-04T02:08:00Z'
+  arrival: string;     // Ej: '2024-08-04T02:08:00Z'
+  availableWeight: number;
+  weightUnit: 'KG' | 'LB';
+  availableVolume?: number;
+  volumeUnit?: 'PMC' | 'CBM';
+  pricePerKg: number;
+}

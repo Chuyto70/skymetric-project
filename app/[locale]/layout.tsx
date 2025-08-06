@@ -12,9 +12,8 @@ export const metadata: Metadata = {
 };
 interface Props {
   children: React.ReactNode;
-  params: {
-    locale: string;
-  };
+  //Convertr parametro params a una promesa
+  params: Promise<{ locale: string }>;
 }
 
 
@@ -26,7 +25,7 @@ const locales = ['es', 'en'];
 
 
 export default async function RootLayout({ children, params }: Props) {
-  const { locale } =  params;
+  const { locale } = await params;
 
   let messages;
 

@@ -66,8 +66,23 @@ export function Header({ user }: { user: IUser }) {
   
   // --- Enlaces para el rol "Forwarder" (puedes actualizarlos después) ---
   const forwarderNavLinks: NavLink[] = [
-    // ... define aquí los links para forwarder cuando sea necesario
-  ]
+  {
+    href: "/forwarder", label: "Panel",
+    icon: navIcons["Panel"]
+  },
+  {
+    href: "/forwarder/requests", label: "requests",
+    icon: navIcons["Mis Embarques"]
+  },
+  {
+    href: "/forwarder/offers", label: "offers",
+    icon: navIcons["Mis Solicitudes"]
+  },
+  {
+    href: "/forwarder/admin", label: "adminProcesses",
+    icon: navIcons["Buscar Espacio"]
+  },
+]
 
   const navLinks = role === "forwarder" ? forwarderNavLinks : exporterNavLinks
 
@@ -157,7 +172,7 @@ export function Header({ user }: { user: IUser }) {
                   <User className="mr-2 h-4 w-4" />
                   <span>Mi Perfil</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem className="cursor-pointer text-red-600 hover:text-red-600">
+                <DropdownMenuItem onClick={logout} className="cursor-pointer text-red-600 hover:text-red-600">
                   <LogOut className="mr-2 h-4 w-4 text-red-600" />
                   <span>Cerrar Sesión</span>
                 </DropdownMenuItem>

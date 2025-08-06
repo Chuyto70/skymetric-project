@@ -1,45 +1,40 @@
-# 1. Etapa de Construcción (Build Stage)
-# Usa una imagen base con Node.js y las herramientas necesarias para la construcción.
+# Usa una imagen oficial de Node.js como base
 FROM node:18-alpine AS builder
 
-# Establece el directorio de trabajo dentro del contenedor.
+# Establece el directorio de trabajo en el contenedor
 WORKDIR /app
 
-# Copia los archivos de configuración del proyecto (package.json y package-lock.json).
-# Esto permite que Docker use el cache de la capa para 'npm install' si estos archivos no cambian.
-COPY package.json package-lock.json ./
+# Copia solo los archivos esenciales para instalar dependencias
+COPY package.json package-lock.json* npm-lock.yaml* ./
 
-# Instala las dependencias del proyecto.
-RUN npm ci
+# Instala las dependencias sin generar archivos innecesarios
+RUN corepack enable && npm install --frozen-lockfile
 
-# Copia el resto de los archivos del proyecto al contenedor.
+# Copia el resto del código
 COPY . .
 
-# Construye la aplicación Next.js para producción.
-# El comando 'next build' generará los archivos estáticos y el servidor de producción.
+# Construye la aplicación Next.js
 RUN npm run build
 
-# 2. Etapa de Producción (Production Stage)
-# Usa una imagen base más ligera para la aplicación final.
-# La imagen 'node:18-alpine' es una excelente opción.
+# ---------------------------------
+# Fase final: Imagen ligera para producción
+# ---------------------------------
 FROM node:18-alpine AS runner
 
-# Establece el directorio de trabajo para la aplicación final.
 WORKDIR /app
 
-# Establece la variable de entorno para que Next.js funcione en modo standalone.
-ENV NEXT_TELEMETRY_DISABLED 1
-
-# Copia únicamente los archivos necesarios de la etapa de construcción.
-# Esto reduce significativamente el tamaño de la imagen final.
-COPY --from=builder /app/next.config.js ./
+# Copia solo los archivos necesarios desde la fase de construcción
 COPY --from=builder /app/public ./public
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/package.json ./package.json
 
-# Exponer el puerto en el que la aplicación escuchará.
+# Establece la variable de entorno para producción
+ENV NODE_ENV=production
+
+# Expone el puerto por defecto de Next.js
 EXPOSE 3000
 
-# El comando a ejecutar cuando el contenedor se inicie.
-# 'node server.js' es el comando para iniciar el servidor de Next.js en modo standalone.
-CMD ["node", "server.js"]
+# Comando para iniciar la aplicación en producción
+CMD ["npm", "start"]
+

@@ -1,4 +1,4 @@
-import {  Request } from "@/lib/types";
+import {  IRequest, Request } from "@/lib/types";
 
 // export const MOCK_OFFERS: Offer[] = [ 
 //   {
@@ -22,85 +22,63 @@ import {  Request } from "@/lib/types";
 // ];
 
 
-export const MOCK_REQUESTS: Request[] = [
+export const MOCK_REQUESTS: IRequest[] = [
   {
     id: 'req_001',
-    exporterName: 'Tropical Fruits Co.',
-    route: {
-      origin: 'Ecuador',
-      destination: 'Países Bajos',
-    },
-    desiredEtd: new Date('2025-08-10T10:00:00Z'),
-    desiredEta: new Date('2025-08-25T18:00:00Z'),
-    product: {
-      description: 'Arándanos frescos',
-      weightKg: 8000,
-      temperature: 'refrigerado',
-    },
-    maxBudgetPerKg: 1.5,
-    forwardersBidding: 3,
+    airlineId: 101, // Added placeholder airlineId
+    origin: 'Ecuador',
+    destination: 'Países Bajos',
+    departure: new Date('2025-08-10T10:00:00Z').toISOString(), // Converted Date to ISO string
+    arrival: new Date('2025-08-25T18:00:00Z').toISOString(),   // Converted Date to ISO string
+    availableWeight: 8000,
+    weightUnit: 'KG', // Added weightUnit
+    pricePerKg: 1.5,
   },
   {
     id: 'req_002',
-    exporterName: 'Textiles del Sur',
-    route: {
-      origin: 'Perú',
-      destination: 'Estados Unidos',
-    },
-    desiredEtd: new Date('2025-09-05T14:30:00Z'),
-    desiredEta: new Date('2025-09-15T09:00:00Z'),
-    product: {
-      description: 'Prendas de algodón',
-      weightKg: 2500,
-      temperature: 'ambiente',
-    },
-    maxBudgetPerKg: 2.1,
-    forwardersBidding: 1,
+    airlineId: 102,
+    origin: 'Perú',
+    destination: 'Estados Unidos',
+    departure: new Date('2025-09-05T14:30:00Z').toISOString(),
+    arrival: new Date('2025-09-15T09:00:00Z').toISOString(),
+    availableWeight: 2500,
+    weightUnit: 'KG',
+    pricePerKg: 2.1,
   },
   {
     id: 'req_003',
-    exporterName: 'Coffee & Grains',
-    route: {
-      origin: 'Colombia',
-      destination: 'Alemania',
-    },
-    desiredEtd: new Date('2025-08-20T08:00:00Z'),
-    product: { // Este no tiene 'desiredEta', 'temperature' ni 'maxBudgetPerKg'
-      description: 'Café tostado en grano',
-      weightKg: 5000,
-    },
-    forwardersBidding: 5,
+    airlineId: 103,
+    origin: 'Colombia',
+    destination: 'Alemania',
+    departure: new Date('2025-08-20T08:00:00Z').toISOString(),
+    // 'desiredEta' was missing, so 'arrival' is omitted as per IRequest's optional property
+    availableWeight: 5000,
+    weightUnit: 'KG',
+    pricePerKg: 0.0,
+    arrival: ""
   },
   {
     id: 'req_004',
-    exporterName: 'Acme Seafood Exports',
-    route: {
-      origin: 'Chile',
-      destination: 'China',
-    },
-    desiredEtd: new Date('2025-09-01T12:00:00Z'),
-    desiredEta: new Date('2025-09-28T05:00:00Z'),
-    product: {
-      description: 'Salmón congelado',
-      weightKg: 10000,
-      temperature: 'refrigerado',
-    },
-    forwardersBidding: 0, // Aún nadie ha ofertado
+    airlineId: 104,
+    origin: 'Chile',
+    destination: 'China',
+    departure: new Date('2025-09-01T12:00:00Z').toISOString(),
+    arrival: new Date('2025-09-28T05:00:00Z').toISOString(),
+    availableWeight: 10000,
+    weightUnit: 'KG',
+    pricePerKg: 0.0, // 'maxBudgetPerKg' was missing, set to 0.0 or another default
   },
   {
     id: 'req_005',
-    exporterName: 'Automotive Parts Ltd.',
-    route: {
-      origin: 'México',
-      destination: 'Canadá',
-    },
-    desiredEtd: new Date('2025-08-15T16:00:00Z'),
-    product: {
-      description: 'Repuestos para autos',
-      weightKg: 3500,
-      temperature: 'ambiente',
-    },
-    maxBudgetPerKg: 3.0,
-    forwardersBidding: 2,
+    airlineId: 105,
+    origin: 'México',
+    destination: 'Canadá',
+    departure: new Date('2025-08-15T16:00:00Z').toISOString(),
+    // 'desiredEta' was missing, so 'arrival' is omitted
+    availableWeight: 3500,
+    weightUnit: 'KG',
+    pricePerKg: 3.0,
+    arrival: ""
   },
 ];
+

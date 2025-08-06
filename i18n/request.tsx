@@ -10,7 +10,6 @@ export default getRequestConfig(async ({ locale }) => {
   // Asegúrate de que 'locale' sea un string.
   // Si 'locale' fuera 'undefined' (muy raro si el routing de next-intl está bien),
   // usaremos el 'defaultLocale'.
-  console.log("locale", locale);
   
   const currentLocale = locale ?? defaultLocale;
 

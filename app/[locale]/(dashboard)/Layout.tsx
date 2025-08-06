@@ -2,7 +2,6 @@
 import { Footer } from '@/components/layouts/footer';
 import { Header } from '@/components/layouts/header';
 import { getUserSession } from '@/lib/auth.actions';
-import { redirect } from 'next/navigation';
 
 export default async function DashboardLayout({
   children,
@@ -10,11 +9,8 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
 
-  const { isAuthenticated, user } = await getUserSession();
-    
-  if (!isAuthenticated) {
-    redirect('/login');
-  }
+  const { user } = await getUserSession();
+  
 
   return (
      <div className="flex min-h-screen w-full flex-col">

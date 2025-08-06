@@ -1,0 +1,77 @@
+{
+  "Header": {
+    "Panel": "Panel",
+    "Mis Embarques": "Embarques",
+    "Mis Solicitudes": "Solicitudes",
+    "Buscar Espacio": "Espacios",
+    "Exporter": "Exportador",
+    "Forwarder": "Forwarder",
+    "shipments": "Mis Embarques",
+    "requests": "Demandas",
+    "offers": "Mis Ofertas",
+    "adminProcesses": "Procesos Administrativos",
+    "searchSpace": "Buscar Espacio",
+    "publishRequest": "Publicar Solicitud",
+    "reports": "Mis Reportes",
+    "userMenu": {
+      "profile": "Perfil",
+      "settings": "Configuración",
+      "logout": "Cerrar Sesión",
+      "role": "Rol"
+    },
+    "Espacios": "Espacios",
+    "Solicitud": "Solicitud",
+    "Embarques": "Embarques",
+    "Reportes": "Reportes"
+  },
+  "OfferCard": {
+    "detailsButton": "Ver Detalles",
+    "departure": "Salida",
+    "arrival": "Llegada"
+  },
+  "RequestCard": {
+    "bidButton": "Ofertar",
+    "bids": "Ofertas"
+  },
+   "MyOffers": {
+    "title": "Mis Ofertas",
+    "createOffer": "Crear Oferta",
+    "table": {
+      "route": "Ruta",
+      "airline": "Aerolínea",
+      "etd": "ETD",
+      "capacity": "Capacidad",
+      "cost": "Costo",
+      "status": "Estado",
+      "actions": "Acciones"
+    },
+    "form": {
+      "title": "Crear Nueva Oferta",
+      "description": "Completa los siguientes campos para publicar tu oferta de espacio.",
+      "airline": "Aerolínea",
+      "selectAirline": "Selecciona una aerolínea",
+      "origin": "Aeropuerto de Origen",
+      "destination": "Aeropuerto de Destino",
+      "stops": "Paradas Intermedias",
+      "addStop": "Añadir Parada",
+      "etd": "Fecha y Hora de Salida (ETD)",
+      "eta": "Fecha y Hora de Llegada (ETA)",
+      "cargoType": "Tipo de Carga",
+      "selectCargoType": "Selecciona un tipo de carga",
+      "capacityUnit": "Unidad de Medida",
+      "totalCapacity": "Capacidad Total",
+      "kiloEquivalence": "Equivalencia en Kilos",
+      "kiloEquivalencePlaceholder": "Ej: 1 pallet = 700kg",
+      "costPerKg": "Costo por Kilo (USD)",
+      "provisionalAWB": "AWB Provisional",
+      "cancellationConditions": "Condiciones de Cancelación (Opcional)",
+      "submit": "Publicar Oferta",
+      "success": "¡Oferta creada exitosamente!",
+      "error": "Hubo un error al crear la oferta."
+    },
+    "errors": {
+      "required": "Este campo es requerido",
+      "positiveNumber": "Debe ser un número positivo"
+    }
+  }
+}

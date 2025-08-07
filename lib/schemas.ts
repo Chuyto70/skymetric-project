@@ -19,6 +19,11 @@ export const formSchema = (t: any) => z.object({
   
   awb_provisional: z.string().min(1, t("errors.required")),
   condiciones_cancelacion: z.string().optional(),
+
+  fecha_salida_aeropuerto: z.date({ error: t("errors.required") }),
+  hora_salida_aeropuerto: z.string().min(1, t("errors.required")),
+  fecha_llegada_aeropuerto: z.date({ error: t("errors.required") }),
+  hora_llegada_aeropuerto: z.string().min(1, t("errors.required")),
 }).refine(data => {
   if (data.unidad_medida_capacidad !== 'Kg' && (data.equivalencia_kilos === undefined || data.equivalencia_kilos <= 0)) {
     return false;

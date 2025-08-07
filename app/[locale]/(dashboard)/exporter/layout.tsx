@@ -17,9 +17,9 @@ export default async function DashboardLayout({
   }
 
   return (
-     <div className="flex min-h-screen w-full flex-col bg-red-500">
+     <div className="flex min-h-screen w-full flex-col">
       <Header user={user} />
-      <main className="flex flex-1 flex-col gap-4 md:gap-8 ">
+      <main className="flex flex-1 flex-col gap-4 md:gap-8 p-4 md:p-8 ">
         {children}
       </main>
       <Footer />

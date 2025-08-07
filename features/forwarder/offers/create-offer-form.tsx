@@ -24,7 +24,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, LoaderIcon } from "lucide-react";
+import { CalendarIcon, ChevronDownIcon, LoaderIcon } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
@@ -34,6 +34,9 @@ import { formSchema } from "@/lib/schemas";
 import { useState } from "react";
 import { toast } from "sonner";
 import { es } from 'date-fns/locale';
+import AirlineSelectContent from "./airline-select-content";
+import AirlineCombobox from "./airline-select-content";
+import AirportCombobox from "./airport-select-content";
 
 
 
@@ -45,6 +48,7 @@ type CreateOfferFormProps = {
 
 export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps) {
   const [loading, setLoading] = useState(false);
+  const [searchAirline, setSearchAirline] = useState("");
 
   const t = useTranslations("MyOffers");
   const schema = formSchema(t);
@@ -62,8 +66,12 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
       capacidad_total: 1,
       costo_por_kilo_usd: 0.01,
       equivalencia_kilos: 1,
-      fecha_vuelo: new Date(),
-      fecha_arribo_destino: new Date(),
+      fecha_vuelo: undefined,
+      fecha_arribo_destino: undefined,
+      fecha_salida_aeropuerto: undefined,
+      hora_salida_aeropuerto: "00:00",
+      fecha_llegada_aeropuerto: undefined,
+      hora_llegada_aeropuerto: "00:00",
     },
     mode: "onChange",
   });
@@ -113,7 +121,11 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
       setLoading(false);
     }
   }
-
+  const filteredAirlines = dataPromotion.airlines.filter(airline =>
+      airline.nombre.toLowerCase().includes(searchAirline.toLowerCase())
+    );
+  console.log("dataPromotion", dataPromotion);
+  
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-6">
@@ -124,18 +136,12 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
           render={({ field }) => (
             <FormItem>
               <FormLabel>{t('form.airline')}</FormLabel>
-              <Select onValueChange={value => field.onChange(Number(value))} defaultValue={String(field.value)}>
-                <FormControl className="w-full">
-                  <SelectTrigger>
-                    <SelectValue placeholder={t('form.selectAirline')} />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {dataPromotion.airlines.map(airline =>
-                    <SelectItem key={airline.id_aerolinea} value={String(airline.id_aerolinea)}>{airline.nombre}</SelectItem>
-                  )}
-                </SelectContent>
-              </Select>
+              <AirlineCombobox
+                airlines={dataPromotion.airlines}
+                value={String(field.value)}
+                onSelect={(id) => field.onChange(Number(id))}
+                placeholder={t('form.selectAirline')}
+              />
               <FormMessage />
             </FormItem>
           )}
@@ -146,31 +152,118 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
             <FormField name="id_origen" control={form.control} render={({ field }) => (
                 <FormItem>
                     <FormLabel>{t('form.origin')}</FormLabel>
-                    <Select onValueChange={value => field.onChange(Number(value))} defaultValue={String(field.value)}>
-                        <FormControl className="w-full"><SelectTrigger><SelectValue placeholder="Selecciona origen"/></SelectTrigger></FormControl>
-                        <SelectContent>
-                            {dataPromotion.airports.map(airport =>
-                                <SelectItem key={airport.id_aeropuerto} value={String(airport.id_aeropuerto)}>{airport.nombre}</SelectItem>
-                            )}
-                        </SelectContent>
-                    </Select>
+                    <AirportCombobox
+                      airports={dataPromotion.airports}
+                      value={String(field.value)}
+                      onSelect={(id) => field.onChange(Number(id))}
+                      placeholder={t('form.selectOrigin')}
+                    />
                     <FormMessage />
                 </FormItem>
             )}/>
             <FormField name="id_destino" control={form.control} render={({ field }) => (
                 <FormItem>
                     <FormLabel>{t('form.destination')}</FormLabel>
-                     <Select onValueChange={value => field.onChange(Number(value))} defaultValue={String(field.value)}>
-                        <FormControl className="w-full"><SelectTrigger><SelectValue placeholder="Selecciona destino"/></SelectTrigger></FormControl>
-                        <SelectContent>
-                            {dataPromotion.airports.map(airport =>
-                                <SelectItem key={airport.id_aeropuerto} value={String(airport.id_aeropuerto)}>{airport.nombre}</SelectItem>
-                            )}
-                        </SelectContent>
-                    </Select>
+                    <AirportCombobox
+                      airports={dataPromotion.airports}
+                      value={String(field.value)}
+                      onSelect={(id) => field.onChange(Number(id))}
+                      placeholder={t('form.selectDestination')}
+                    />
                     <FormMessage />
                 </FormItem>
             )}/>
+
+            <div className="flex gap-4">
+                <div className="flex flex-col gap-3 flex-1">
+                  <FormField control={form.control} name="fecha_salida_aeropuerto" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="px-1">Fecha de salida aeropuerto</FormLabel>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            className="w-32 justify-between font-normal"
+                          >
+                            {field.value ? format(field.value, "MM/dd/yyyy", { locale: es }) : "Fecha"}
+                            <ChevronDownIcon />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            locale={es}
+                            selected={field.value}
+                            onSelect={field.onChange}
+                            captionLayout="dropdown"
+                          />
+                        </PopoverContent>
+                      </Popover>
+                      <FormMessage />
+                    </FormItem>
+                  )}/>
+                </div>
+                <div className="flex flex-col gap-3 flex-1">
+                  <FormField control={form.control} name="hora_salida_aeropuerto" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="px-1">Hora de salida aeropuerto</FormLabel>
+                      <Input
+                        type="time"
+                        step="60"
+                        className="bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
+                        {...field}
+                      />
+                      <FormMessage />
+                    </FormItem>
+                  )}/>
+                </div>
+            </div>
+
+            {/* Fecha y hora de llegada aeropuerto */}
+            <div className="flex gap-4">
+              <div className="flex flex-col gap-3 flex-1">
+                <FormField control={form.control} name="fecha_llegada_aeropuerto" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="px-1">Fecha de llegada aeropuerto</FormLabel>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          className="w-32 justify-between font-normal"
+                        >
+                          {field.value ? format(field.value, "MM/dd/yyyy", { locale: es }) : "Fecha"}
+                          <ChevronDownIcon />
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+                        <Calendar
+                          mode="single"
+                          locale={es}
+                          selected={field.value}
+                          onSelect={field.onChange}
+                          captionLayout="dropdown"
+                        />
+                      </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                  </FormItem>
+                )}/>
+              </div>
+              <div className="flex flex-col gap-3 flex-1">
+                <FormField control={form.control} name="hora_llegada_aeropuerto" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="px-1">Hora de llegada aeropuerto</FormLabel>
+                    <Input
+                      type="time"
+                      step="60"
+                      className="bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
+                      {...field}
+                    />
+                    <FormMessage />
+                  </FormItem>
+                )}/>
+              </div>
+            </div>
             {/* ETD y ETA */}
             <FormField control={form.control} name="fecha_vuelo" render={({ field }) => (
               <FormItem className="flex flex-col">

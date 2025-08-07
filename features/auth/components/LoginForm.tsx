@@ -78,8 +78,9 @@ export function LoginForm() {
 
     } catch (err: any) {
       console.log("******** ERROR ********", err);
-      
-      setError(err.message);
+      if (!err.message.includes("NEXT_REDIRECT")) {
+        setError("Usuario o contraseña incorrectos");
+      }
     } finally {
       setIsLoading(false);
     }

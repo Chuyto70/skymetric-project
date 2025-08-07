@@ -11,7 +11,6 @@ export default async function DashboardLayout({
 }) {
 
   const { isAuthenticated, user } = await getUserSession();
-  console.log("DASHBOARD LAYOUT", isAuthenticated );
       
   if (!isAuthenticated) {
     redirect('/login');

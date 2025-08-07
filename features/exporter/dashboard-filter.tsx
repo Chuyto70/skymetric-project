@@ -52,7 +52,7 @@ export function DashboardFilter() {
       {/* Título (siempre visible) */}
       <div>
         <h1 className="text-xl sm:text-2xl font-bold text-primary">
-          Panel del Exportador
+          Panel del Exportador TEST
         </h1>
       </div>
 

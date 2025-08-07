@@ -1,77 +1,58 @@
-// middleware.ts
-import { NextRequest, NextResponse } from 'next/server';
-import createIntlMiddleware from 'next-intl/middleware';
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+import createIntlMiddleware from 'next-intl/middleware'
 
-// --- CONFIGURACIÓN ---
 const COOKIE_NAME = process.env.NEXT_COOKIE_NAME || 'skymetrics-auth-token';
-const locales = ['es', 'en'];
-const defaultLocale = 'es';
 
-// Rutas que requieren que el usuario NO esté autenticado (ej. login, register)
-const publicOnlyRoutes = ['/login', '/register'];
+const protectedRoutes = ['/exporter', '/forwarder', '/reservas', '/documentos', '/auditoria', '/calendario'];
+const publicRoutes = ['/login', '/register'];
 
-// Rutas que requieren que el usuario SÍ esté autenticado
-// Usamos `startsWith` para cubrir sub-rutas como /exporter/details
-const protectedRoutes = ['/exporter', '/forwarder', '/booking', '/documents', '/audit', '/calendar', '/offers'];
-
-// --- MIDDLEWARE DE INTERNACIONALIZACIÓN (i18n) ---
 const intlMiddleware = createIntlMiddleware({
-  locales: locales,
-  defaultLocale: defaultLocale,
+  locales: ['es', 'en'],
+  defaultLocale: 'es'
 });
 
 
-// --- MIDDLEWARE PRINCIPAL ---
 export function middleware(request: NextRequest) {
-  // 1. Ejecutar el middleware de i18n primero
-  // Este se encarga de la detección de idioma y los prefijos en la URL (ej. /es, /en)
   const response = intlMiddleware(request);
 
-  // Si next-intl necesita redirigir (ej. de / a /es), lo hace y terminamos aquí.
-  if (response.headers.get('x-middleware-next') === '1') {
-      return response;
+  if (response.headers.get('location')) {
+    return response;
   }
 
-  // 2. Lógica de autenticación
+  
   const token = request.cookies.get(COOKIE_NAME)?.value;
+  
   const { pathname } = request.nextUrl;
 
-  // Obtenemos la ruta sin el prefijo del idioma para una comparación más sencilla
-  const pathnameWithoutLocale = pathname.startsWith(`/${defaultLocale}/`) 
-      ? pathname.substring(defaultLocale.length + 1) 
-      : (locales.find(loc => pathname.startsWith(`/${loc}/`)) 
-          ? pathname.substring(3) 
-          : pathname);
+  const localePrefix = request.nextUrl.pathname.split('/')[1];
+  const pathnameWithoutLocale = ['es', 'en'].includes(localePrefix)
+    ? '/' + request.nextUrl.pathname.split('/').slice(2).join('/')
+    : pathname;
 
-  const isAuthenticated = !!token;
 
-  // Comprobar si la ruta actual está protegida
+  if (token && publicRoutes.includes(pathnameWithoutLocale)) {
+    const redirectPath = localePrefix && ['es', 'en'].includes(localePrefix) ? `/${localePrefix}/exporter` : '/exporter';
+    return NextResponse.redirect(new URL(redirectPath, request.url));
+
+  }
+
   const isProtectedRoute = protectedRoutes.some(route => pathnameWithoutLocale.startsWith(route));
-  
-  // Comprobar si la ruta actual es solo para usuarios públicos
-  const isPublicOnlyRoute = publicOnlyRoutes.includes(pathnameWithoutLocale);
-
-  // CASO 1: Usuario autenticado intenta acceder a una ruta solo pública (ej. /login)
-  // Redirigir al dashboard (página principal protegida).
-  if (isAuthenticated && isPublicOnlyRoute) {
-    // Mantenemos el prefijo del idioma en la redirección
-    return NextResponse.redirect(new URL(`/${request.nextUrl.locale}/exporter`, request.url));
+  if (!token && isProtectedRoute) {
+    const redirectPath = localePrefix && ['es', 'en'].includes(localePrefix) ? `/${localePrefix}/login` : '/login';
+    return NextResponse.redirect(new URL(redirectPath, request.url));
   }
 
-  // CASO 2: Usuario no autenticado intenta acceder a una ruta protegida
-  // Redirigir a la página de login.
-  if (!isAuthenticated && isProtectedRoute) {
-    return NextResponse.redirect(new URL(`/${request.nextUrl.locale}/login`, request.url));
-  }
+  return response || NextResponse.next();
 
-  // 3. Si ninguna regla de auth aplica, continuar con la respuesta del middleware de i18n
-  return response;
 }
 
-
-// --- CONFIGURACIÓN DEL MATCHER ---
 export const config = {
-  // El matcher asegura que el middleware se ejecute en casi todas las rutas,
-  // excluyendo archivos estáticos y rutas de API para mayor eficiencia.
-  matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
+  matcher: [
+    // Match only internationalized pathnames and all other paths
+    '/',
+    '/(es|en)/:path*', // next-intl matcher
+    '/((?!_next/static|_next/image|favicon.ico).*)', // original authentication matcher
+  ],
+
 };

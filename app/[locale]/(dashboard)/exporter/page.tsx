@@ -1,4 +1,3 @@
-import { DashboardFilter } from "@/features/exporter/dashboard-filter";
 import { StatsGrid } from "@/features/exporter/stats-grid";
 import { OfferCard } from "@/features/forwarder/offers/offer-card";
 import { getOffers } from "@/lib/offers.actions";
@@ -10,7 +9,7 @@ export default async function ExporterPage() {
   return (
     <div className="mb-8">
       <div className="mb-4 mt-2">
-        <DashboardFilter />
+        {/* <DashboardFilter /> */}
       </div>
       <div className="my-8">
         <StatsGrid /> 

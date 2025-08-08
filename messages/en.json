@@ -73,5 +73,33 @@
       "required": "This field is required",
       "positiveNumber": "Must be a positive number"
     }
+  },
+    "SearchOffers": {
+    "title": "Search for Cargo Space",
+    "subtitle": "Find the best offers for your shipments.",
+    "filtersTitle": "Search Filters",
+    "resultsTitle": "Available Offers",
+    "loading": "Loading offers...",
+    "noResults": "No offers found matching your criteria.",
+    "clearFilters": "Clear Filters",
+    "fields": {
+      "origin": "Origin",
+      "destination": "Destination",
+      "date": "Flight Date",
+      "weight": "Weight (Kg)",
+      "cargoType": "Cargo Type",
+      "temperature": "Temperature",
+      "maxBudget": "Max Budget (USD/kg)",
+      "productDescription": "Product Description",
+      "specialRequirements": "Special Requirements"
+    },
+    "placeholders": {
+      "any": "Any",
+      "selectDate": "Select a date"
+    },
+    "temperatureOptions": {
+      "ambient": "Ambient",
+      "refrigerated": "Refrigerated"
+    }
   }
 }

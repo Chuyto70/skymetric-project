@@ -73,5 +73,33 @@
       "required": "Este campo es requerido",
       "positiveNumber": "Debe ser un número positivo"
     }
+  },
+  "SearchOffers": {
+    "title": "Buscar Espacio de Carga",
+    "subtitle": "Encuentra las mejores ofertas para tus embarques.",
+    "filtersTitle": "Filtros de Búsqueda",
+    "resultsTitle": "Ofertas Disponibles",
+    "loading": "Cargando ofertas...",
+    "noResults": "No se encontraron ofertas que coincidan con tus criterios.",
+    "clearFilters": "Limpiar Filtros",
+    "fields": {
+      "origin": "Origen",
+      "destination": "Destino",
+      "date": "Fecha de Vuelo",
+      "weight": "Peso (Kg)",
+      "cargoType": "Tipo de Carga",
+      "temperature": "Temperatura",
+      "maxBudget": "Presupuesto Máx. (USD/kg)",
+      "productDescription": "Descripción del Producto",
+      "specialRequirements": "Requerimientos Especiales"
+    },
+    "placeholders": {
+      "any": "Cualquiera",
+      "selectDate": "Elige una fecha"
+    },
+    "temperatureOptions": {
+      "ambient": "Ambiente",
+      "refrigerated": "Refrigerado"
+    }
   }
 }

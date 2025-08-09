@@ -124,7 +124,6 @@ export function SearchOffers({ initialOffers, masterData }: SearchOffersProps) {
         }
         if (filters.id_tipo_carga && offer.id_tipo_carga !== filters.id_tipo_carga) return false;
         
-        // El resto de los filtros...
         
         return true;
       });
@@ -239,7 +238,7 @@ export function SearchOffers({ initialOffers, masterData }: SearchOffersProps) {
         ) : filteredOffers.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {filteredOffers.map((offer) => (
-              <OfferCard key={offer.id_oferta} offer={offer} />
+              <OfferCard key={offer.id_oferta} offer={offer} airlines={masterData.airlines} airports={masterData.airports} cargoTypes={masterData.cargo_types} />
             ))}
           </div>
         ) : (

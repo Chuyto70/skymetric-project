@@ -1,6 +1,5 @@
 "use client"
 
-import { ShipmentFilters } from "@/components/ShipmentFilters";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -9,56 +8,33 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { 
-  SlidersHorizontal, 
-  CalendarDays, 
-  Search, 
-  BadgeCheck,
+
   MoreHorizontal // Icono para el menú móvil
 } from "lucide-react";
-import { JSX, useState } from "react";
+import { JSX } from "react";
 
-
-
-export function DashboardFilter() {
-  const [showFilterOptions, setShowFilterOptions] = useState(false);
-
-  const actions: {
+interface DashboardFilterProps {
+  title?: string;
+  actions: {
     label: string;
     icon: JSX.Element;
     variant: "outline" | "default" | "secondary" | "ghost" | "link";
     onClick?: () => void;
     className?: string;
-  }[] = [
-    {
-      label: "Filtros",
-      icon: <SlidersHorizontal className="mr-2 h-4 w-4" />,
-      variant: "outline",
-      onClick: () => setShowFilterOptions((prev) => !prev),
-    },
-    {
-      label: "Calendario",
-      icon: <CalendarDays className="mr-2 h-4 w-4" />,
-      variant: "outline",
-    },
-    {
-      label: "Buscar Carga Aérea",
-      icon: <Search className="mr-2 h-4 w-4" />,
-      variant: "secondary", // Usamos una variante estándar
-      className: "bg-cyan-500 text-white hover:bg-cyan-600",
-    },
-    {
-      label: "Validate Documents",
-      icon: <BadgeCheck className="mr-2 h-4 w-4" />,
-      variant: "default",
-    },
-  ];
+  }[];
+}
+
+export function DashboardPanelOptions({ title, actions }: DashboardFilterProps) {
+  // const [showFilterOptions, setShowFilterOptions] = useState(false);
+
+ 
   return (
     <>
       <div className="flex w-full items-center justify-between rounded-xl bg-background p-4 shadow-sm border">
         {/* Título (siempre visible) */}
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-primary">
-            Opcions de Exportador
+            {title}
           </h1>
         </div>
 
@@ -93,12 +69,12 @@ export function DashboardFilter() {
         </div>
       </div>
       
-      {
+      {/* {
         showFilterOptions && 
           <div className="my-4">
             <ShipmentFilters />
           </div>
-      }
+      } */}
       
     </>
   );

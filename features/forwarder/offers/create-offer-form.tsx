@@ -34,7 +34,6 @@ import { formSchema } from "@/lib/schemas";
 import { useState } from "react";
 import { toast } from "sonner";
 import { es } from 'date-fns/locale';
-import AirlineSelectContent from "./airline-select-content";
 import AirlineCombobox from "./airline-select-content";
 import AirportCombobox from "./airport-select-content";
 
@@ -48,7 +47,6 @@ type CreateOfferFormProps = {
 
 export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps) {
   const [loading, setLoading] = useState(false);
-  const [searchAirline, setSearchAirline] = useState("");
 
   const t = useTranslations("MyOffers");
   const schema = formSchema(t);
@@ -56,44 +54,43 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: {
-      unidad_medida_capacidad: "Kg",
-      condiciones_cancelacion: "",
-      awb_provisional: "",
-      id_aerolinea: dataPromotion.airlines[0]?.id_aerolinea,
-      id_origen: dataPromotion.airports[0]?.id_aeropuerto,
-      id_destino: dataPromotion.airports[0]?.id_aeropuerto,
-      id_tipo_carga: dataPromotion.cargo_types[0]?.id_tipo_carga,
-      capacidad_total: 1,
-      costo_por_kilo_usd: 0.01,
-      equivalencia_kilos: 1,
-      fecha_vuelo: undefined,
-      fecha_arribo_destino: undefined,
-      fecha_salida_aeropuerto: undefined,
-      hora_salida_aeropuerto: "00:00",
-      fecha_llegada_aeropuerto: undefined,
-      hora_llegada_aeropuerto: "00:00",
+      capacity_unit: "Kg",
+      cancellation_conditions: "",
+      temp_awb: "",
+      airline_id: dataPromotion.airlines[0]?.airline_id,
+      origin_id: dataPromotion.airports[0]?.airport_id,
+      destination_id: dataPromotion.airports[0]?.airport_id,
+      cargo_type_id: dataPromotion.cargo_types[0]?.cargo_type_id,
+      capacity_total: 1,
+      cost_per_kg_usd: 0.01,
+      unit_to_kg: 1,
+      flight_departure_date: undefined,
+      flight_landing_date: undefined,
+      cargo_arrival_date: undefined,
+      flight_departure_time: "00:00",
+      flight_landing_time: "00:00",
     },
     mode: "onChange",
   });
 
-  const capacityUnit = form.watch("unidad_medida_capacidad");
+  const capacityUnit = form.watch("capacity_unit");
 
   async function onSubmit(values: z.infer<typeof schema>) {
     setLoading(true);
     const payload: CreateOffer = {
-      awb_provisional: values.awb_provisional,
-      id_aerolinea: values.id_aerolinea,
-      id_destino: values.id_destino,
-      id_origen: values.id_origen,
-      id_tipo_carga: values.id_tipo_carga,
-      unidad_medida_capacidad: values.unidad_medida_capacidad,
-      capacidad_total: values.capacidad_total,
-      costo_por_kilo_usd: values.costo_por_kilo_usd,
-      equivalencia_kilos: values.equivalencia_kilos || 0, 
-      fecha_arribo_aeropuerto_mercancia: values.fecha_arribo_destino,
-      fecha_arribo_destino: values.fecha_arribo_destino,
-      fecha_vuelo: values.fecha_vuelo,
-      condiciones_cancelacion: values.condiciones_cancelacion || ""
+      temp_awb: values.temp_awb,
+      airline_id: values.airline_id,
+      destination_id: values.destination_id,
+      origin_id: values.origin_id,
+      cargo_type_id: values.cargo_type_id,
+      capacity_unit: values.capacity_unit,
+      capacity_total: values.capacity_total,
+      cost_per_kg_usd: values.cost_per_kg_usd,
+      unit_to_kg: values.unit_to_kg || 0,
+      cargo_arrival_date: values.cargo_arrival_date,
+      flight_landing_date: values.cargo_arrival_date,
+      flight_departure_date: values.flight_departure_date,
+      cancellation_conditions: values.cancellation_conditions || ""
     };
     
     try {
@@ -121,9 +118,9 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
       setLoading(false);
     }
   }
-  const filteredAirlines = dataPromotion.airlines.filter(airline =>
-      airline.nombre.toLowerCase().includes(searchAirline.toLowerCase())
-    );
+  // const filteredAirlines = dataPromotion.airlines.filter(airline =>
+  //     airline.name.toLowerCase().includes(searchAirline.toLowerCase())
+  //   );
   console.log("dataPromotion", dataPromotion);
   
   return (
@@ -132,7 +129,7 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
         {/* Aerolínea */}
         <FormField
           control={form.control}
-          name="id_aerolinea"
+          name="airline_id"
           render={({ field }) => (
             <FormItem>
               <FormLabel>{t('form.airline')}</FormLabel>
@@ -149,7 +146,7 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
         
         <div className="grid grid-cols-2 gap-4">
             {/* Origen y Destino */}
-            <FormField name="id_origen" control={form.control} render={({ field }) => (
+            <FormField name="origin_id" control={form.control} render={({ field }) => (
                 <FormItem>
                     <FormLabel>{t('form.origin')}</FormLabel>
                     <AirportCombobox
@@ -161,7 +158,7 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
                     <FormMessage />
                 </FormItem>
             )}/>
-            <FormField name="id_destino" control={form.control} render={({ field }) => (
+            <FormField name="destination_id" control={form.control} render={({ field }) => (
                 <FormItem>
                     <FormLabel>{t('form.destination')}</FormLabel>
                     <AirportCombobox
@@ -176,7 +173,7 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
 
             <div className="flex gap-4">
                 <div className="flex flex-col gap-3 flex-1">
-                  <FormField control={form.control} name="fecha_salida_aeropuerto" render={({ field }) => (
+                  <FormField control={form.control} name="flight_departure_date" render={({ field }) => (
                     <FormItem>
                       <FormLabel className="px-1">Fecha de salida aeropuerto</FormLabel>
                       <Popover>
@@ -204,7 +201,7 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
                   )}/>
                 </div>
                 <div className="flex flex-col gap-3 flex-1">
-                  <FormField control={form.control} name="hora_salida_aeropuerto" render={({ field }) => (
+                  <FormField control={form.control} name="flight_departure_time" render={({ field }) => (
                     <FormItem>
                       <FormLabel className="px-1">Hora de salida aeropuerto</FormLabel>
                       <Input
@@ -222,7 +219,7 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
             {/* Fecha y hora de llegada aeropuerto */}
             <div className="flex gap-4">
               <div className="flex flex-col gap-3 flex-1">
-                <FormField control={form.control} name="fecha_llegada_aeropuerto" render={({ field }) => (
+                <FormField control={form.control} name="flight_landing_date" render={({ field }) => (
                   <FormItem>
                     <FormLabel className="px-1">Fecha de llegada aeropuerto</FormLabel>
                     <Popover>
@@ -250,7 +247,7 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
                 )}/>
               </div>
               <div className="flex flex-col gap-3 flex-1">
-                <FormField control={form.control} name="hora_llegada_aeropuerto" render={({ field }) => (
+                <FormField control={form.control} name="flight_landing_time" render={({ field }) => (
                   <FormItem>
                     <FormLabel className="px-1">Hora de llegada aeropuerto</FormLabel>
                     <Input
@@ -265,7 +262,7 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
               </div>
             </div>
             {/* ETD y ETA */}
-            <FormField control={form.control} name="fecha_vuelo" render={({ field }) => (
+            <FormField control={form.control} name="flight_departure_date" render={({ field }) => (
               <FormItem className="flex flex-col">
                 <FormLabel>{t('form.etd')}</FormLabel>
                 <Popover>
@@ -282,7 +279,7 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
                 <FormMessage />
               </FormItem>
             )}/>
-            <FormField control={form.control} name="fecha_arribo_destino" render={({ field }) => (
+            <FormField control={form.control} name="cargo_arrival_date" render={({ field }) => (
               <FormItem className="flex flex-col">
                 <FormLabel>{t('form.eta')}</FormLabel>
                 <Popover>
@@ -302,14 +299,14 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
         </div>
         
         {/* Tipo de Carga */}
-        <FormField control={form.control} name="id_tipo_carga" render={({ field }) => (
+        <FormField control={form.control} name="cargo_type_id" render={({ field }) => (
             <FormItem>
               <FormLabel>{t('form.cargoType')}</FormLabel>
               <Select onValueChange={value => field.onChange(Number(value))} defaultValue={String(field.value)}>
                   <FormControl className="w-full"><SelectTrigger><SelectValue placeholder={t('form.selectCargoType')}/></SelectTrigger></FormControl>
                   <SelectContent>
                       {dataPromotion.cargo_types.map(type =>
-                          <SelectItem key={type.id_tipo_carga} value={String(type.id_tipo_carga)}>{type.nombre}</SelectItem>
+                          <SelectItem key={type.cargo_type_id} value={String(type.cargo_type_id)}>{type.name}</SelectItem>
                       )}
                   </SelectContent>
               </Select>
@@ -319,7 +316,7 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
 
         {/* Capacidad y Costo */}
         <div className="grid grid-cols-2 gap-4">
-            <FormField control={form.control} name="unidad_medida_capacidad" render={({ field }) => (
+            <FormField control={form.control} name="capacity_unit" render={({ field }) => (
                 <FormItem>
                   <FormLabel>{t('form.capacityUnit')}</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
@@ -335,7 +332,7 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
             )}/>
             <FormField
               control={form.control}
-              name="capacidad_total"
+              name="capacity_total"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{t('form.totalCapacity')}</FormLabel>
@@ -353,7 +350,7 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
             />
             {capacityUnit !== 'Kg' && (
                 <FormField
-                  name="equivalencia_kilos"
+                  name="unit_to_kg"
                   control={form.control}
                   render={({ field }) => (
                     <FormItem className="col-span-2">
@@ -371,7 +368,7 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
         </div>
         
       <FormField
-          name="costo_por_kilo_usd"
+          name="cost_per_kg_usd"
           control={form.control}
           render={({ field }) => (
             <FormItem>
@@ -389,10 +386,10 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
             </FormItem>
           )}
         />
-        <FormField name="awb_provisional" control={form.control} render={({ field }) => (
+        <FormField name="temp_awb" control={form.control} render={({ field }) => (
               <FormItem><FormLabel>{t('form.provisionalAWB')}</FormLabel><Input {...field} /><FormMessage /></FormItem>
         )}/>
-        <FormField name="condiciones_cancelacion" control={form.control} render={({ field }) => (
+        <FormField name="cancellation_conditions" control={form.control} render={({ field }) => (
             <FormItem><FormLabel>{t('form.cancellationConditions')}</FormLabel>
             <Textarea placeholder="..." {...field} /><FormMessage /></FormItem>
         )}/>

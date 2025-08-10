@@ -64,7 +64,7 @@ export function RequestCard({ request }: { request: IRequest }) { // Destructure
         <CardFooter className="flex flex-col items-stretch pt-4">
            <div className="flex items-center justify-center mb-4 p-3 rounded-lg bg-green-500/10 text-green-600 dark:text-green-400">
              <DollarSign className="mr-2 h-5 w-5" />
-             <span className="text-xl font-bold">${request.pricePerKg}</span>
+             <span className="text-xl font-bold">{request.pricePerKg}</span>
              <span className="ml-1.5 text-sm text-muted-foreground self-end">/ kg</span>
            </div>
           <Button className="w-full group-hover:bg-primary/90 transition-colors">

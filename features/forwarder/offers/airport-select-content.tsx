@@ -36,7 +36,7 @@ export default function AirportCombobox({
   const [open, setOpen] = React.useState(false);
 
   const selectedAirport = airports.find(
-    (airport) => String(airport.id_aeropuerto) === value
+    (airport) => String(airport.airport_id) === value
   );
 
   return (
@@ -48,7 +48,7 @@ export default function AirportCombobox({
           aria-expanded={open}
           className="w-full justify-between"
         >
-          {selectedAirport ? selectedAirport.nombre : placeholder}
+          {selectedAirport ? selectedAirport.name : placeholder}
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
@@ -59,14 +59,14 @@ export default function AirportCombobox({
           <CommandGroup>
             {airports.map((airport) => (
               <CommandItem
-                key={airport.id_aeropuerto}
-                value={airport.codigo_iata} // El valor que se usa para buscar
+                key={airport.airport_id}
+                value={airport.iata_code} // El valor que se usa para buscar
                 onSelect={(currentValue) => {
                   const newSelectedAirport = airports.find(
-                    (a) => a.codigo_iata.toLowerCase() === currentValue.toLowerCase()
+                    (a) => a.iata_code.toLowerCase() === currentValue.toLowerCase()
                   );
                   if (newSelectedAirport) {
-                    onSelect(String(newSelectedAirport.id_aeropuerto));
+                    onSelect(String(newSelectedAirport.airport_id));
                     setOpen(false);
                   }
                 }}
@@ -74,10 +74,10 @@ export default function AirportCombobox({
                 <Check
                   className={cn(
                     "mr-2 h-4 w-4",
-                    value === String(airport.id_aeropuerto) ? "opacity-100" : "opacity-0"
+                    value === String(airport.airport_id) ? "opacity-100" : "opacity-0"
                   )}
                 />
-                {airport.codigo_iata} - {airport.nombre}
+                {airport.iata_code} - {airport.name}
               </CommandItem>
             ))}
           </CommandGroup>

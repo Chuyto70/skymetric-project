@@ -47,23 +47,23 @@ export function OfferCard({
   // Usamos useMemo para evitar recalcular estos datos en cada render.
   // Esto busca los nombres correspondientes a los IDs de la oferta.
   const displayData = useMemo(() => {
-    const airline = airlines?.find(a => a.id_aerolinea === offer.id_aerolinea);
-    const origin = airports?.find(a => a.id_aeropuerto === offer.id_origen);
-    const destination = airports?.find(a => a.id_aeropuerto === offer.id_destino);
-    const cargoType = cargoTypes?.find(c => c.id_tipo_carga === offer.id_tipo_carga);
+    const airline = airlines?.find(a => a.airline_id === offer.airline_id);
+    const origin = airports?.find(a => a.airport_id === offer.origin_id);
+    const destination = airports?.find(a => a.airport_id === offer.destination_id);
+    const cargoType = cargoTypes?.find(c => c.cargo_type_id === offer.cargo_type_id);
 
     return {
-      airlineName: airline?.nombre ?? `ID: ${offer.id_aerolinea}`,
-      originCode: origin?.codigo_iata ?? `ID: ${offer.id_origen}`,
-      destinationCode: destination?.codigo_iata ?? `ID: ${offer.id_destino}`,
-      cargoTypeName: cargoType?.nombre ?? `ID: ${offer.id_tipo_carga}`,
+      airlineName: airline?.nombre ?? `ID: ${offer.airline_id}`,
+      originCode: origin?.iata_code ?? `ID: ${offer.origin_id}`,
+      destinationCode: destination?.iata_code ?? `ID: ${offer.destination_id}`,
+      cargoTypeName: cargoType?.nombre ?? `ID: ${offer.cargo_type_id}`,
     };
   }, [offer, airlines, airports, cargoTypes]);
 
   // Convertimos los strings de la API a números para usarlos en cálculos y formato.
-  const costPerKg = parseFloat(offer.costo_por_kilo_usd);
-  const totalCapacity = parseFloat(offer.capacidad_total);
-  const capacityPercentage = ( Number(offer.capacidad_total) / totalCapacity) * 100;
+  const costPerKg = parseFloat(offer.cost_per_kg_usd);
+  const totalCapacity = parseFloat(offer.capacity_total);
+  const capacityPercentage = ( Number(offer.capacity_total) / totalCapacity) * 100;
 
   return (
     <div className="w-full max-w-sm rounded-lg border bg-card text-card-foreground shadow-sm p-6 font-sans">
@@ -77,7 +77,7 @@ export function OfferCard({
       {/* Cuadrícula de Información (2x2) */}
       <div className="grid grid-cols-2 gap-y-5 gap-x-6 mb-6 border-t border-b py-4">
         <InfoBlock title="RUTA" value={`${displayData.originCode} → ${displayData.destinationCode}`} />
-        <InfoBlock title="FLIGHT DATE" value={formatFlightDate(offer.fecha_vuelo)} />
+        <InfoBlock title="FLIGHT DATE" value={formatFlightDate(offer.flight_departure_date)} />
         <InfoBlock title="TRANSIT TIME" value={`${offer.tiempo_transito_horas} hours`} />
         <InfoBlock title="CARGO TYPES" value={displayData.cargoTypeName} />
       </div>
@@ -87,7 +87,7 @@ export function OfferCard({
         <div className="flex justify-between items-center mb-1 text-sm">
           <span className="text-muted-foreground">Capacity</span>
           <span className="font-medium">
-            {`${offer.capacidad_total} / ${totalCapacity.toLocaleString()} ${offer.unidad_medida_capacidad}`}
+            {`${offer.capacity_total} / ${totalCapacity.toLocaleString()} ${offer.capacity_unit}`}
           </span>
         </div>
         <Progress value={capacityPercentage} className="h-2" />

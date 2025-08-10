@@ -43,7 +43,9 @@
       "capacity": "Capacidad",
       "cost": "Costo",
       "status": "Estado",
-      "actions": "Acciones"
+      "actions": "Acciones",
+      "edit": "Editar",
+      "delete": "Eliminar"
     },
     "form": {
       "title": "Crear Nueva Oferta",
@@ -67,7 +69,10 @@
       "cancellationConditions": "Condiciones de Cancelación (Opcional)",
       "submit": "Publicar Oferta",
       "success": "¡Oferta creada exitosamente!",
-      "error": "Hubo un error al crear la oferta."
+      "error": "Hubo un error al crear la oferta.",
+      "selectOrigin": "Selecciona origen",
+      "selectDestination": "Selecciona destino",
+      "selectCapacityUnit": "Selecciona unidad de medida"
     },
     "errors": {
       "required": "Este campo es requerido",

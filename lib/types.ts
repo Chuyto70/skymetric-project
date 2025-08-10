@@ -8,32 +8,27 @@ export interface IUser {
 }
 
 export interface Offer {
-  // Los siguientes campos se corresponden directamente con los de la API
-  id_oferta: string;
-  id_forwarder: string;
-  id_aerolinea: number; // Mantenemos el ID, el mapeo a nombre de aerolínea se haría en otro lado
-  id_origen: number; // Mantenemos el ID, el mapeo a nombre de origen se haría en otro lado
-  id_destino: number; // Mantenemos el ID, el mapeo a nombre de destino se haría en otro lado
-  id_tipo_carga: number; // Mantenemos el ID, el mapeo a nombre de tipo de carga se haría en otro lado
-
-  fecha_vuelo: string; // La API devuelve un string, puedes manejar la conversión a Date en otro momento
-  fecha_arribo_destino: string; // La API devuelve un string, puedes manejar la conversión a Date en otro momento
-  
-  capacidad_total: string; // La API devuelve un string, puedes convertirlo a número cuando sea necesario
-  unidad_medida_capacidad: 'Kg' | 'Pallets' | 'PMC';
-  equivalencia_kilos: string; // La API devuelve un string, puedes convertirlo a número cuando sea necesario
-  costo_por_kilo_usd: string; // La API devuelve un string, puedes convertirlo a número cuando sea necesario
-  
-  awb_provisional: string;
-  condiciones_cancelacion: string;
-  estado_oferta: string;
-  
-  // Estos campos también vienen directamente de la API
-  fecha_arribo_aeropuerto_mercancia: string;
-  fecha_publicacion: string;
-  fecha_actualizacion: string | null;
-  tiempo_transito_horas: number;
+  offer_id: string;
+  forwarder_id: string;
+  airline_id: number;
+  origin_id: number;
+  destination_id: number;
+  cargo_type_id: number;
+  flight_departure_date: string;
+  flight_landing_date: string;
+  cargo_arrival_date: string;
+  creation_date: string;
+  update_at: string | null;
+  transit_time: number;
+  capacity_total: string;
+  capacity_unit: 'Kg' | 'Pallets' | 'PMC';
+  unit_to_kg: string;
+  cost_per_kg_usd: string;
+  temp_awb: string;
+  cancellation_conditions: string;
+  offer_status: string;
 }
+
 
 
 export interface Request {
@@ -56,19 +51,19 @@ export interface Request {
 }
 
 export interface CreateOffer {
-    id_aerolinea:                      number;
-    id_origen:                         number;
-    id_destino:                        number;
-    fecha_vuelo:                       Date;
-    fecha_arribo_aeropuerto_mercancia: Date;
-    fecha_arribo_destino:              Date;
-    id_tipo_carga:                     number;
-    capacidad_total:                   number;
-    unidad_medida_capacidad:           string;
-    equivalencia_kilos:                number;
-    costo_por_kilo_usd:                number;
-    awb_provisional:                   string;
-    condiciones_cancelacion:           string;
+    airline_id:                      number;
+    origin_id:                         number;
+    destination_id:                        number;
+    flight_departure_date:                       Date;
+    cargo_arrival_date: Date;
+    flight_landing_date:              Date;
+    cargo_type_id:                     number;
+    capacity_total:                   number;
+    capacity_unit:           string;
+    unit_to_kg:                number;
+    cost_per_kg_usd:                number;
+    temp_awb:                   string;
+    cancellation_conditions:           string;
 }
 
 export interface Promotion {
@@ -78,24 +73,24 @@ export interface Promotion {
 }
 
 export interface Airline {
-    opera_en_chile: boolean;
-    id_aerolinea:   number;
-    nombre:         string;
-    codigo_iata:    string;
+    chile_operation: boolean;
+    airline_id:   number;
+    name:         string;
+    iata_code:    string;
 }
 
 export interface Airport {
-    ciudad:        string;
-    id_aeropuerto: number;
-    nombre:        string;
-    codigo_iata:   string;
-    pais:          string;
+    city_id:        string;
+    airport_id:   number;
+    name:        string;
+    iata_code:   string;
+    country:          string;
 }
 
 export interface CargoType {
-    nombre:        string;
-    id_tipo_carga: number;
-    descripcion:   string;
+    name:        string;
+    cargo_type_id: number;
+    description:   string;
 }
 
 export interface IRequest {
@@ -111,3 +106,32 @@ export interface IRequest {
   volumeUnit?: 'PMC' | 'CBM';
   pricePerKg: number;
 }
+
+export interface PendingBookingRequest {
+  id: string; 
+  exporterName: string;
+  proposedAwb: string;
+  weightKg: number;
+  productDescription: string;
+  requestedFlight: {
+    origin: string;
+    destination: string;
+    date: Date;
+  };
+  status: 'Pendiente';
+}
+
+export interface ActiveShipment {
+  awb: string;
+  status: 'En Progreso' | 'Confirmado' | 'Volado'; // Puedes expandir los estados
+  exporterName: string;
+  route: {
+    origin: string;
+    destination: string;
+  };
+  etd: Date;
+  weightKg: number;
+  productDescription: string;
+}
+
+

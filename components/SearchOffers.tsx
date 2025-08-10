@@ -27,9 +27,9 @@ interface SearchOffersProps {
 
 // Esquema de validación para los filtros (todos opcionales)
 // const filterSchema = z.object({
-//   id_origen: z.number().optional(),
-//   id_destino: z.number().optional(),
-//   fecha_vuelo: z.date().optional(),
+//   origin_id: z.number().optional(),
+//   destination_id: z.number().optional(),
+//   flight_departure_date: z.date().optional(),
 //   // Nuevo campo para el peso solicitado
 //   peso_solicitado: z.preprocess(
 //     (val) => (val === "" ? undefined : Number(val)),
@@ -41,7 +41,7 @@ interface SearchOffersProps {
 //     z.number().optional()
 //   ),
 //   // Nuevo campo para el tipo de carga
-//   id_tipo_carga: z.number().optional(),
+//   cargo_type_id: z.number().optional(),
 //   // Nuevo campo para la temperatura
 //   temperatura: z.enum(['refrigerado', 'ambiente']).optional(),
 //   // Nuevos campos para dimensiones, no hay una interfaz clara en `Offer`
@@ -51,11 +51,11 @@ interface SearchOffersProps {
 //   alto: z.number().optional(),
 // });
 const filterSchema = z.object({
-  id_origen: z.number().optional(),
-  id_destino: z.number().optional(),
-  fecha_vuelo: z.date().optional(),
+  origin_id: z.number().optional(),
+  destination_id: z.number().optional(),
+  flight_departure_date: z.date().optional(),
   peso_solicitado: z.number().optional(),
-  id_tipo_carga: z.number().optional(),
+  cargo_type_id: z.number().optional(),
   presupuesto_maximo_usd: z.number().optional(),
   temperatura: z.enum(['refrigerado', 'ambiente']).optional(),
   largo: z.number().optional(),
@@ -75,11 +75,11 @@ export function SearchOffers({ initialOffers, masterData }: SearchOffersProps) {
   const form = useForm<FilterValues>({
     resolver: zodResolver(filterSchema),
     defaultValues: {
-      id_origen: undefined,
-      id_destino: undefined,
-      fecha_vuelo: undefined,
+      origin_id: undefined,
+      destination_id: undefined,
+      flight_departure_date: undefined,
       peso_solicitado: undefined,
-      id_tipo_carga: undefined,
+      cargo_type_id: undefined,
       temperatura: undefined,
       largo: undefined,
       ancho: undefined,
@@ -107,22 +107,22 @@ export function SearchOffers({ initialOffers, masterData }: SearchOffersProps) {
       await new Promise(resolve => setTimeout(resolve, 500));
 
       const offers = initialOffers.filter(offer => {
-        if (filters.id_origen && offer.id_origen !== filters.id_origen) return false;
-        if (filters.id_destino && offer.id_destino !== filters.id_destino) return false;
-        if (filters.fecha_vuelo) {
-          const offerDate = new Date(offer.fecha_vuelo).toDateString();
-          const filterDate = filters.fecha_vuelo.toDateString();
+        if (filters.origin_id && offer.origin_id !== filters.origin_id) return false;
+        if (filters.destination_id && offer.destination_id !== filters.destination_id) return false;
+        if (filters.flight_departure_date) {
+          const offerDate = new Date(offer.flight_departure_date).toDateString();
+          const filterDate = filters.flight_departure_date.toDateString();
           if (offerDate !== filterDate) return false;
         }
         if (filters.peso_solicitado) {
-          const equivalenciaKilos = parseFloat(offer.equivalencia_kilos);
+          const equivalenciaKilos = parseFloat(offer.unit_to_kg);
           if (equivalenciaKilos < filters.peso_solicitado) return false;
         }
         if (filters.presupuesto_maximo_usd) {
-          const costoPorKilo = parseFloat(offer.costo_por_kilo_usd);
+          const costoPorKilo = parseFloat(offer.cost_per_kg_usd);
           if (costoPorKilo > filters.presupuesto_maximo_usd) return false;
         }
-        if (filters.id_tipo_carga && offer.id_tipo_carga !== filters.id_tipo_carga) return false;
+        if (filters.cargo_type_id && offer.cargo_type_id !== filters.cargo_type_id) return false;
         
         
         return true;
@@ -148,19 +148,19 @@ export function SearchOffers({ initialOffers, masterData }: SearchOffersProps) {
         </div>
         <Form {...form}>
           <form className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            <FormField control={form.control} name="id_origen" render={({ field }) => (
+            <FormField control={form.control} name="origin_id" render={({ field }) => (
               <FormItem>
                 <FormLabel>{t('fields.origin')}</FormLabel>
                 <AirportCombobox onSelect={field.onChange} value={String(field.value || '')} placeholder={t('placeholders.any')} airports={masterData.airports}/>
               </FormItem>
             )}/>
-            <FormField control={form.control} name="id_destino" render={({ field }) => (
+            <FormField control={form.control} name="destination_id" render={({ field }) => (
               <FormItem>
                 <FormLabel>{t('fields.destination')}</FormLabel>
                 <AirportCombobox onSelect={field.onChange} value={String(field.value || '')} placeholder={t('placeholders.any')} airports={masterData.airports}/>
               </FormItem>
             )}/>
-            <FormField control={form.control} name="fecha_vuelo" render={({ field }) => (
+            <FormField control={form.control} name="flight_departure_date" render={({ field }) => (
               <FormItem>
                 <FormLabel>{t('fields.date')}</FormLabel>
                 <Popover>
@@ -188,7 +188,7 @@ export function SearchOffers({ initialOffers, masterData }: SearchOffersProps) {
               </FormItem>
             )}/>
             {/* Nuevo campo: Tipo de Carga */}
-            <FormField control={form.control} name="id_tipo_carga" render={({ field }) => (
+            <FormField control={form.control} name="cargo_type_id" render={({ field }) => (
               <FormItem>
                 <FormLabel>{t('fields.cargoType')}</FormLabel>
                 <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString()}>
@@ -199,8 +199,8 @@ export function SearchOffers({ initialOffers, masterData }: SearchOffersProps) {
                   </FormControl>
                   <SelectContent>
                     {masterData.cargo_types.map(cargoType => (
-                      <SelectItem key={cargoType.id_tipo_carga} value={cargoType.id_tipo_carga.toString()}>
-                        {cargoType.nombre}
+                      <SelectItem key={cargoType.cargo_type_id} value={cargoType.cargo_type_id.toString()}>
+                        {cargoType.name}
                       </SelectItem>
                     ))}
                   </SelectContent>

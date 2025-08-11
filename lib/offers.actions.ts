@@ -3,7 +3,7 @@
 "use server";
 import { cookies } from 'next/headers';
 import apiClient from './api';
-import { CreateOffer, Offer, Promotion } from "@/lib/types";
+import { CreateOffer, EditOffer, Offer, Promotion } from "@/lib/types";
 import { revalidatePath } from 'next/cache';
 
 
@@ -94,17 +94,45 @@ export async function createOfferAndRevalidate(formData: CreateOffer) {
   }
 }
 
-export async function updateOfferAndRevalidate(id_oferta: number | string, values: any) {
-  // Simula una llamada a API con un pequeño delay
-  return new Promise<{ ok: boolean; error?: string }>((resolve) => {
-    setTimeout(() => {
-      // Puedes agregar lógica de validación aquí si lo deseas
-      if (!id_oferta) {
-        resolve({ ok: false, error: "ID de oferta inválido" });
-      } else {
-        // Simula éxito
-        resolve({ ok: true });
-      }
-    }, 800); // 800ms de delay simulado
-  });
+export async function updateOfferAndRevalidate(id_oferta: number | string, data: EditOffer) {
+  try {
+    const cookieName = process.env.NEXT_COOKIE_NAME || 'skymetrics-auth-token';
+    const cookiesRes = await cookies();
+    const userData = cookiesRes.get(cookieName)?.value || '{}';
+    const token = JSON.parse(userData)?.access_token;
+    const dataToSend = JSON.stringify(data);
+
+    console.log("Sending offer update request:", token);
+    console.log("PAYLOAD UPDATED", dataToSend);
+
+    const response = await apiClient.put(`/offers/${id_oferta}`, dataToSend, {
+            headers: {
+                "Accept": "application/json",
+                'Content-Type': 'application/json',
+            }
+        });
+      console.log("RESPUESTA AL EDITAR", response.data);
+      
+      revalidatePath("/offers");
+      return { ok: true, data: response.data };
+  } catch (error) {
+    console.log("Error al actualizar la oferta:", error);
+    return { ok: false, error: { message: "Error al actualizar la oferta." } };
+  }
+
+
+}
+
+export async function deleteOfferAndRevalidate(id_oferta: number | string) {
+
+  try {
+    const response = await apiClient.delete(`/offers/${id_oferta}`);
+    console.log("RESPUESTA AL ELIMINAR", response.data);
+    
+    revalidatePath("/offers");
+    return { ok: true };
+  } catch (error) {
+    console.log("Error al eliminar la oferta:", error);
+    return { ok: false, error: { message: "Error al eliminar la oferta." } };
+  }
 }

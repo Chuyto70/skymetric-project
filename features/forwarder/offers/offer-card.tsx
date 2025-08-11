@@ -45,7 +45,7 @@ export function OfferCard({
   
   
   // Usamos useMemo para evitar recalcular estos datos en cada render.
-  // Esto busca los nombres correspondientes a los IDs de la oferta.
+  // Esto busca los names correspondientes a los IDs de la oferta.
   const displayData = useMemo(() => {
     const airline = airlines?.find(a => a.airline_id === offer.airline_id);
     const origin = airports?.find(a => a.airport_id === offer.origin_id);
@@ -53,10 +53,10 @@ export function OfferCard({
     const cargoType = cargoTypes?.find(c => c.cargo_type_id === offer.cargo_type_id);
 
     return {
-      airlineName: airline?.nombre ?? `ID: ${offer.airline_id}`,
+      airlineName: airline?.name ?? `ID: ${offer.airline_id}`,
       originCode: origin?.iata_code ?? `ID: ${offer.origin_id}`,
       destinationCode: destination?.iata_code ?? `ID: ${offer.destination_id}`,
-      cargoTypeName: cargoType?.nombre ?? `ID: ${offer.cargo_type_id}`,
+      cargoTypeName: cargoType?.name ?? `ID: ${offer.cargo_type_id}`,
     };
   }, [offer, airlines, airports, cargoTypes]);
 
@@ -68,7 +68,7 @@ export function OfferCard({
   return (
     <div className="w-full max-w-sm rounded-lg border bg-card text-card-foreground shadow-sm p-6 font-sans">
       
-      {/* Encabezado: Nombre de la aerolínea y precio */}
+      {/* Encabezado: name de la aerolínea y precio */}
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-xl font-bold">{displayData.airlineName}</h2>
         <span className="text-lg font-bold text-blue-600">{`$${costPerKg.toFixed(2)}/kg`}</span>
@@ -78,7 +78,7 @@ export function OfferCard({
       <div className="grid grid-cols-2 gap-y-5 gap-x-6 mb-6 border-t border-b py-4">
         <InfoBlock title="RUTA" value={`${displayData.originCode} → ${displayData.destinationCode}`} />
         <InfoBlock title="FLIGHT DATE" value={formatFlightDate(offer.flight_departure_date)} />
-        <InfoBlock title="TRANSIT TIME" value={`${offer.tiempo_transito_horas} hours`} />
+        <InfoBlock title="TRANSIT TIME" value={`${offer.transit_time} hours`} />
         <InfoBlock title="CARGO TYPES" value={displayData.cargoTypeName} />
       </div>
 

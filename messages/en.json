@@ -43,7 +43,23 @@
       "capacity": "Capacity",
       "cost": "Cost",
       "status": "Status",
-      "actions": "Actions"
+      "actions": "Actions",
+      "form": {
+        "title": "Create New Offer",
+        "titleEdit": "Edit Offer",
+        "titleDelete": "Delete Offer",
+        "descriptionDelete": "Are you sure you want to delete this offer?",
+        "confirmDelete": "Delete",
+        "cancel": "Cancel",
+        "delete": "Delete",
+        "description": "Complete the following fields to publish your space offer.",
+        "airline": "Airline"
+      }
+    },
+    "status": {
+      "completed": "Completed",
+      "canceled": "Canceled",
+      "published": "Published"
     },
     "form": {
       "title": "Create New Offer",
@@ -67,7 +83,12 @@
       "cancellationConditions": "Cancellation Conditions (Optional)",
       "submit": "Publish Offer",
       "success": "Offer created successfully!",
-      "error": "There was an error creating the offer."
+      "error": "There was an error creating the offer.",
+      "selectOrigin": "Select an airport",
+      "selectDestination": "Select an airport",
+      "selectCapacityUnit": "Select capacity unit",
+      "save": "Save",
+      "offerStatus": "Offer Status"
     },
     "errors": {
       "required": "This field is required",

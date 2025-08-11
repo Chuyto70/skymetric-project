@@ -51,20 +51,38 @@ export interface Request {
 }
 
 export interface CreateOffer {
-    airline_id:                      number;
-    origin_id:                         number;
-    destination_id:                        number;
-    flight_departure_date:                       Date;
-    cargo_arrival_date: Date;
-    flight_landing_date:              Date;
-    cargo_type_id:                     number;
-    capacity_total:                   number;
-    capacity_unit:           string;
+    airline_id:                number;
+    origin_id:                 number;
+    destination_id:            number;
+    flight_departure_date:     string;
+    cargo_arrival_date:        string;
+    flight_landing_date:       string;
+    cargo_type_id:             number;
+    capacity_total:            number;
+    capacity_unit:             string;
     unit_to_kg:                number;
-    cost_per_kg_usd:                number;
-    temp_awb:                   string;
-    cancellation_conditions:           string;
+    cost_per_kg_usd:           number;
+    temp_awb:                  string;
+    cancellation_conditions:   string;
 }
+
+export interface EditOffer {
+    airline_id:                number;
+    origin_id:                 number;
+    destination_id:            number;
+    flight_departure_date:     string;
+    cargo_arrival_date:        string;
+    flight_landing_date:       string;
+    cargo_type_id:             number;
+    capacity_total:            number;
+    capacity_unit:             string;
+    unit_to_kg:                number;
+    cost_per_kg_usd:           number;
+    temp_awb:                  string;
+    cancellation_conditions:   string;
+    offer_status:              string;
+}
+
 
 export interface Promotion {
     airlines:    Airline[];

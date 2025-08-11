@@ -23,8 +23,10 @@ export const formSchema = (t: any) =>
       temp_awb: z.string().min(1, t('errors.required')),
       cancellation_conditions: z.string().optional(),
 
-      flight_departure_time: z.string().min(1, t('errors.required')),
-      flight_landing_time: z.string().min(1, t('errors.required')),
+      // flight_departure_time: z.string().min(1, t('errors.required')),
+      // flight_landing_time: z.string().min(1, t('errors.required')),
+
+      offer_status: z.string().optional()
     })
     .refine(
       (data) => {

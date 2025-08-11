@@ -26,7 +26,7 @@ export async function login(dataForm: { email: string, password: string, role: s
   // SIMULAMOS UNA LLAMADA API
   const response = new Response(
     JSON.stringify({
-      access_token: '014ffbb0-5af9-4a31-9dc2-5c125c9ce3f2',
+      access_token: 'c83820ff-c51f-4812-bcad-75635607bf23',
       role: dataForm.role, // Usamos el rol del formulario en lugar de uno fijo
       id: 'user123',
       name: 'John Doe',

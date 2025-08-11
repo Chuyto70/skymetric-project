@@ -37,17 +37,62 @@
     "title": "Mis Ofertas",
     "createOffer": "Crear Oferta",
     "table": {
+      "title": "Mis Ofertas",
+      "description": "Aquí puedes ver y gestionar tus ofertas de espacio.",
+      "pagination": {
+        "rowsPerPage": "Filas por página",
+        "page": "Página {page} de {totalPages}",
+        "showing": "Mostrando {start} - {end} de {total} resultados"
+      },
       "route": "Ruta",
       "airline": "Aerolínea",
-      "etd": "ETD",
       "capacity": "Capacidad",
       "cost": "Costo",
       "status": "Estado",
       "actions": "Acciones",
       "edit": "Editar",
-      "delete": "Eliminar"
+      "delete": "Eliminar",
+      "form": {
+        "title": "Crear Nueva Oferta",
+        "titleEdit": "Editar Oferta",
+        "titleDelete": "Eliminar Oferta",
+        "descriptionDelete": "¿Estás seguro de que deseas eliminar esta oferta?",
+        "confirmDelete": "Eliminar",
+        "cancel": "Cancelar",
+        "delete": "Eliminar",
+        "description": "Completa los siguientes campos para publicar tu oferta de espacio.",
+        "airline": "Aerolínea"
+      },
+      "selectAirline": "Selecciona una aerolínea",
+      "origin": "Aeropuerto de Origen",
+      "destination": "Aeropuerto de Destino",
+      "stops": "Paradas Intermedias",
+      "addStop": "Añadir Parada",
+      "etd": "Fecha y Hora de Salida (ETD)",
+      "eta": "Fecha y Hora de Llegada (ETA)",
+      "cargoType": "Tipo de Carga",
+      "selectCargoType": "Selecciona un tipo de carga",
+      "capacityUnit": "Unidad de Medida",
+      "totalCapacity": "Capacidad Total",
+      "kiloEquivalence": "Equivalencia en Kilos",
+      "kiloEquivalencePlaceholder": "Ej: 1 pallet = 700kg",
+      "costPerKg": "Costo por Kilo (USD)",
+      "provisionalAWB": "AWB Provisional",
+      "cancellationConditions": "Condiciones de Cancelación (Opcional)",
+      "submit": "Publicar Oferta",
+      "success": "¡Oferta creada exitosamente!",
+      "error": "Hubo un error al crear la oferta.",
+      "selectOrigin": "Selecciona origen",
+      "selectDestination": "Selecciona destino",
+      "selectCapacityUnit": "Selecciona unidad de medida",
+      "save": "Guardar"
     },
-    "form": {
+    "status": {
+      "completed": "Completado",
+      "canceled": "Cancelado",
+      "published": "Publicado"
+    },
+    "form":{
       "title": "Crear Nueva Oferta",
       "description": "Completa los siguientes campos para publicar tu oferta de espacio.",
       "airline": "Aerolínea",
@@ -72,7 +117,9 @@
       "error": "Hubo un error al crear la oferta.",
       "selectOrigin": "Selecciona origen",
       "selectDestination": "Selecciona destino",
-      "selectCapacityUnit": "Selecciona unidad de medida"
+      "selectCapacityUnit": "Selecciona unidad de medida",
+      "save": "Guardar",
+      "offerStatus": "Estado de la Oferta"
     },
     "errors": {
       "required": "Este campo es requerido",

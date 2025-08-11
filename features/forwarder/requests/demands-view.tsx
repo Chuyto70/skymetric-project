@@ -112,7 +112,16 @@ export default function DemandsView({ initialDemands, masterData }: DemandsViewP
                       {field.value ? format(field.value, "PPP") : <span>{t('placeholders.selectDate')}</span>}
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={field.value} onSelect={field.onChange} /></PopoverContent>
+                  <PopoverContent className="w-auto p-0">
+                    <Calendar 
+                      mode="single" 
+                      selected={field.value} 
+                      onSelect={field.onChange}
+                      disabled={{
+                        before: new Date()
+                      }}
+                    />
+                  </PopoverContent>
                 </Popover>
               </FormItem>
             )}/>
@@ -120,7 +129,7 @@ export default function DemandsView({ initialDemands, masterData }: DemandsViewP
               <FormItem>
                 <FormLabel>{t('fields.cargoType')}</FormLabel>
                 <Select onValueChange={field.onChange} value={String(field.value || '')}>
-                  <FormControl><SelectTrigger className="w-full"><SelectValue placeholder={t('placeholders.any')} /></SelectTrigger></FormControl>(
+                  <FormControl><SelectTrigger className="w-full"><SelectValue placeholder={t('placeholders.any')} /></SelectTrigger></FormControl>
                   <SelectContent>{masterData.cargo_types.map((c, index) => <SelectItem key={index} value={String(c.cargo_type_id)}>{c.name}</SelectItem>)}</SelectContent>
                 </Select>
               </FormItem>

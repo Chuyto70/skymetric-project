@@ -36,6 +36,7 @@ import { toast } from "sonner";
 import { es } from 'date-fns/locale';
 import AirlineCombobox from "./airline-select-content";
 import AirportCombobox from "./airport-select-content";
+import { DateTimePicker } from "@/components/date-time-picker";
 
 
 
@@ -67,8 +68,6 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
       flight_departure_date: undefined,
       flight_landing_date: undefined,
       cargo_arrival_date: undefined,
-      flight_departure_time: "00:00",
-      flight_landing_time: "00:00",
     },
     mode: "onChange",
   });
@@ -87,9 +86,11 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
       capacity_total: values.capacity_total,
       cost_per_kg_usd: values.cost_per_kg_usd,
       unit_to_kg: values.unit_to_kg || 0,
-      cargo_arrival_date: values.cargo_arrival_date,
-      flight_landing_date: values.cargo_arrival_date,
-      flight_departure_date: values.flight_departure_date,
+      cargo_arrival_date: values.cargo_arrival_date ? values.cargo_arrival_date.toISOString().replace('Z', '') : "",
+      flight_landing_date: values.flight_landing_date ? values.flight_landing_date.toISOString().replace('Z', '') : "",
+      flight_departure_date: values.flight_departure_date ? values.flight_departure_date.toISOString().replace('Z', '') : "",
+
+
       cancellation_conditions: values.cancellation_conditions || ""
     };
     
@@ -121,11 +122,11 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
   // const filteredAirlines = dataPromotion.airlines.filter(airline =>
   //     airline.name.toLowerCase().includes(searchAirline.toLowerCase())
   //   );
-  console.log("dataPromotion", dataPromotion);
+  
   
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-6 py-4 overflow-y-auto pr-6">
         {/* Aerolínea */}
         <FormField
           control={form.control}
@@ -144,7 +145,7 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
           )}
         />
         
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Origen y Destino */}
             <FormField name="origin_id" control={form.control} render={({ field }) => (
                 <FormItem>
@@ -172,94 +173,31 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
             )}/>
 
             <div className="flex gap-4">
-                <div className="flex flex-col gap-3 flex-1">
-                  <FormField control={form.control} name="flight_departure_date" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="px-1">Fecha de salida aeropuerto</FormLabel>
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <Button
-                            variant="outline"
-                            className="w-32 justify-between font-normal"
-                          >
-                            {field.value ? format(field.value, "MM/dd/yyyy", { locale: es }) : "Fecha"}
-                            <ChevronDownIcon />
-                          </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto overflow-hidden p-0" align="start">
-                          <Calendar
-                            mode="single"
-                            locale={es}
-                            selected={field.value}
-                            onSelect={field.onChange}
-                            captionLayout="dropdown"
-                          />
-                        </PopoverContent>
-                      </Popover>
-                      <FormMessage />
-                    </FormItem>
-                  )}/>
-                </div>
-                <div className="flex flex-col gap-3 flex-1">
-                  <FormField control={form.control} name="flight_departure_time" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="px-1">Hora de salida aeropuerto</FormLabel>
-                      <Input
-                        type="time"
-                        step="60"
-                        className="bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
-                        {...field}
-                      />
-                      <FormMessage />
-                    </FormItem>
-                  )}/>
-                </div>
+              <div className="flex flex-col gap-3 flex-1">
+                <FormField
+                  control={form.control}
+                  name="flight_departure_date" // Un solo campo para fecha y hora
+                  render={({ field }) => (
+                    <DateTimePicker
+                      field={field}
+                      label="Fecha y hora de salida aeropuerto"
+                    />
+                  )}
+                />
+              </div>
             </div>
 
             {/* Fecha y hora de llegada aeropuerto */}
             <div className="flex gap-4">
-              <div className="flex flex-col gap-3 flex-1">
-                <FormField control={form.control} name="flight_landing_date" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="px-1">Fecha de llegada aeropuerto</FormLabel>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <Button
-                          variant="outline"
-                          className="w-32 justify-between font-normal"
-                        >
-                          {field.value ? format(field.value, "MM/dd/yyyy", { locale: es }) : "Fecha"}
-                          <ChevronDownIcon />
-                        </Button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto overflow-hidden p-0" align="start">
-                        <Calendar
-                          mode="single"
-                          locale={es}
-                          selected={field.value}
-                          onSelect={field.onChange}
-                          captionLayout="dropdown"
-                        />
-                      </PopoverContent>
-                    </Popover>
-                    <FormMessage />
-                  </FormItem>
-                )}/>
-              </div>
-              <div className="flex flex-col gap-3 flex-1">
-                <FormField control={form.control} name="flight_landing_time" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="px-1">Hora de llegada aeropuerto</FormLabel>
-                    <Input
-                      type="time"
-                      step="60"
-                      className="bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
-                      {...field}
-                    />
-                    <FormMessage />
-                  </FormItem>
-                )}/>
-              </div>
+                <div className="flex flex-col gap-3 flex-1">
+              <FormField control={form.control} name="flight_landing_date" 
+              render={({ field }) => (
+                <DateTimePicker
+                  field={field}
+                  label="Fecha y hora de llegada aeropuerto"
+                />
+              )}/>
+            </div>
             </div>
             {/* ETD y ETA */}
             <FormField control={form.control} name="flight_departure_date" render={({ field }) => (
@@ -273,7 +211,15 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar mode="single" locale={es} selected={field.value} onSelect={field.onChange}  />
+                    <Calendar 
+                      mode="single" 
+                      locale={es} 
+                      selected={field.value} 
+                      onSelect={field.onChange}
+                      disabled={{
+                        before: new Date()
+                      }}  
+                    />
                   </PopoverContent>
                 </Popover>
                 <FormMessage />
@@ -290,7 +236,15 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar mode="single" locale={es} selected={field.value} onSelect={field.onChange}  />
+                    <Calendar 
+                      mode="single" 
+                      locale={es} 
+                      selected={field.value} 
+                      onSelect={field.onChange}  
+                      disabled={{
+                        before: new Date()
+                      }}
+                    />
                   </PopoverContent>
                 </Popover>
                 <FormMessage />
@@ -315,7 +269,7 @@ export function CreateOfferForm({ setOpen, dataPromotion }:CreateOfferFormProps)
         )}/>
 
         {/* Capacidad y Costo */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField control={form.control} name="capacity_unit" render={({ field }) => (
                 <FormItem>
                   <FormLabel>{t('form.capacityUnit')}</FormLabel>

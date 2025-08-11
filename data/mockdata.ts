@@ -4,22 +4,22 @@ import type { Offer, Airline, Airport, CargoType, PendingBookingRequest, ActiveS
 // --- Datos Maestros ---
 
 export const mockAirlines: Airline[] = [
-  { airline_id: 1, nombre: "AeroCarga Express", iata_code: "ACE", chile_operation: true },
-  { airline_id: 2, nombre: "Global Wings Logistics", iata_code: "GWL", chile_operation: false },
-  { airline_id: 3, nombre: "SkyLink Freight", iata_code: "SKF", chile_operation: true },
+  { airline_id: 1, name: "AeroCarga Express", iata_code: "ACE", chile_operation: true },
+  { airline_id: 2, name: "Global Wings Logistics", iata_code: "GWL", chile_operation: false },
+  { airline_id: 3, name: "SkyLink Freight", iata_code: "SKF", chile_operation: true },
 ];
 
 export const mockAirports: Airport[] = [
-  { airport_id: 101, nombre: "El Dorado International", iata_code: "BOG", ciudad: "Bogotá", pais: "Colombia" },
-  { airport_id: 102, nombre: "Miami International", iata_code: "MIA", ciudad: "Miami", pais: "Estados Unidos" },
-  { airport_id: 103, nombre: "Tocumen International", iata_code: "PTY", ciudad: "Panamá", pais: "Panamá" },
-  { airport_id: 104, nombre: "Jorge Chávez International", iata_code: "LIM", ciudad: "Lima", pais: "Perú" },
+  { airport_id: 101, name: "El Dorado International", iata_code: "BOG", city_id: "Bogotá", country: "Colombia" },
+  { airport_id: 102, name: "Miami International", iata_code: "MIA", city_id: "Miami", country: "Estados Unidos" },
+  { airport_id: 103, name: "Tocumen International", iata_code: "PTY", city_id: "Panamá", country: "Panamá" },
+  { airport_id: 104, name: "Jorge Chávez International", iata_code: "LIM", city_id: "Lima", country: "Perú" },
 ];
 
 export const mockCargoTypes: CargoType[] = [
-  { cargo_type_id: 1, nombre: "General Cargo", descripcion: "Carga general sin requisitos especiales." },
-  { cargo_type_id: 2, nombre: "Perecederos", descripcion: "Productos que requieren condiciones especiales de transporte." },
-  { cargo_type_id: 3, nombre: "Carga Peligrosa", descripcion: "Materiales que presentan riesgos para la salud o seguridad." },
+  { cargo_type_id: 1, name: "General Cargo", description: "Carga general sin requisitos especiales." },
+  { cargo_type_id: 2, name: "Perecederos", description: "Productos que requieren condiciones especiales de transporte." },
+  { cargo_type_id: 3, name: "Carga Peligrosa", description: "Materiales que presentan riesgos para la salud o seguridad." },
 ];
 
 

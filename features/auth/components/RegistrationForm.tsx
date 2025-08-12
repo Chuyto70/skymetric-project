@@ -33,6 +33,8 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { registerUser } from '@/lib/auth.actions';
+import { toast } from 'sonner';
 
 // 1. Esquema de validación con Zod, basado en tus modelos Pydantic
 const formSchema = z
@@ -123,16 +125,12 @@ export function RegistrationForm() {
     };
 
     try {
-      const response = await fetch('https://api-skymetrics.com/auth/register', { // Endpoint de registro
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
+      const response = await registerUser({ email: values.email, password: values.password, user_type: values.role });
 
-      const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.detail || 'Ocurrió un error en el registro.');
+      if (!response.success) {
+        toast.error('Error en el registro: ' + (response.error || 'Error desconocido'));
+        throw new Error(response.message || 'Ocurrió un error en el registro.');
       }
 
       // Registro exitoso, redirigir al login

@@ -3,14 +3,16 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import apiClient from './api';
+import { error } from 'console';
 
 
 const loginSchema = z.object({
   email: z.email('Por favor, introduce un email válido.'),
   password: z.string().min(1, 'La contraseña es requerida.'),
-  role: z.enum(['exporter', 'forwarder'], {
-    error: 'Debes seleccionar un rol.',
-  }),
+  // role: z.enum(['exporter', 'forwarder'], {
+  //   error: 'Debes seleccionar un rol.',
+  // }),
 });
 const COOKIE_NAME = 'skymetrics-auth-token';
 
@@ -23,25 +25,12 @@ export async function login(dataForm: { email: string, password: string, role: s
     return { success: false, error: validation.error.flatten().fieldErrors };
   }
 
-  // SIMULAMOS UNA LLAMADA API
-  const response = new Response(
-    JSON.stringify({
-      access_token: 'c83820ff-c51f-4812-bcad-75635607bf23',
-      role: dataForm.role, // Usamos el rol del formulario en lugar de uno fijo
-      id: 'user123',
-      name: 'John Doe',
-      email: dataForm.email,
-    }),
-    {
-      status: 200,
-      statusText: 'OK',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    },
-  );   
-    
-  const data = await response.json();
+  const response = await apiClient.post('/auth/token', {
+    email: dataForm.email,
+    password: dataForm.password,
+  });
+
+  const data = await response.data;
 
   const {  access_token, role, id, name, email } = data;
 
@@ -73,6 +62,26 @@ export async function login(dataForm: { email: string, password: string, role: s
     redirect('/exporter');
   } else {
     redirect('/forwarder');
+  }
+}
+
+export async function registerUser(dataForm: { email: string, password: string, user_type: string }) {
+  // De momento hacemos un registro basico con esto ya que el backend aun le falta 
+  try {
+    
+    const response = await apiClient.post('/users/', {
+      email: dataForm.email,
+      password: dataForm.password,
+      user_type: dataForm.user_type,
+    });
+  
+    if(response.status === 201) {
+      return { success: true, message: 'Registro exitoso.' };
+    }
+    return { success: false, message: 'Error al registrar el usuario.' };
+  } catch (error) {
+    console.error('Error al registrar el usuario:', error);
+    return { success: false, message: 'Error al registrar el usuario.', error: error };
   }
 }
 

@@ -143,7 +143,8 @@
       "temperature": "Temperatura",
       "maxBudget": "Presupuesto Máx. (USD/kg)",
       "productDescription": "Descripción del Producto",
-      "specialRequirements": "Requerimientos Especiales"
+      "specialRequirements": "Requerimientos Especiales",
+      "airline": "Aerolínea"
     },
     "placeholders": {
       "any": "Cualquiera",
@@ -153,5 +154,64 @@
       "ambient": "Ambiente",
       "refrigerated": "Refrigerado"
     }
+  },
+   "form_validation": {
+    "firstNameMinLength": "El nombre debe tener al menos 2 caracteres.",
+    "lastNameMinLength": "El apellido debe tener al menos 2 caracteres.",
+    "invalidEmail": "Email inválido.",
+    "invalidPhoneNumber": "Número de teléfono inválido.",
+    "rutRequired": "El RUT o ID tributario es requerido.",
+    "passwordMinLength": "La contraseña debe tener al menos 8 caracteres.",
+    "passwordsMismatch": "Las contraseñas no coinciden."
+  },
+  "registration_form": {
+    "cardTitle": "Crear una Cuenta",
+    "cardDescription": "Completa el formulario para registrarte en Skymetrics.",
+    "errorTitle": "Error",
+    "unknownErrorMessage": "Error desconocido",
+    "registrationErrorMessage": "Error en el registro: ",
+    "registrationGenericError": "Ocurrió un error en el registro.",
+    "registrationFailed": "No se pudo completar el registro.",
+    "registrationSuccessToast": "¡Registro exitoso! Serás redirigido al login.",
+    "firstNameLabel": "Nombre",
+    "firstNamePlaceholder": "Juan",
+    "lastNameLabel": "Apellido",
+    "lastNamePlaceholder": "Pérez",
+    "emailLabel": "Email",
+    "emailPlaceholder": "juan.perez@ejemplo.com",
+    "phoneNumberLabel": "Teléfono",
+    "phoneNumberPlaceholder": "+56 9 1234 5678",
+    "rutLabel": "RUT / ID Tributario",
+    "rutPlaceholder": "76.123.456-7",
+    "passwordLabel": "Contraseña",
+    "passwordPlaceholder": "••••••••",
+    "passwordConfirmLabel": "Confirmar Contraseña",
+    "passwordConfirmPlaceholder": "••••••••",
+    "userTypeLabel": "Tu Rol",
+    "userTypePlaceholder": "Selecciona tu rol",
+    "exporterOption": "Exportador",
+    "forwarderOption": "Agente de Carga",
+    "submitButton": "Registrarse",
+    "alreadyHaveAccount": "¿Ya tienes cuenta?",
+    "signInLink": "Inicia sesión"
+  },
+  "login_validation": {
+    "invalidEmail": "Por favor, introduce un email válido.",
+    "passwordRequired": "La contraseña es requerida."
+  },
+  "login_form": {
+    "cardTitle": "Skymetrics",
+    "cardDescription": "¡Bienvenido de nuevo!",
+    "successMessageRegistered": "¡Registro exitoso! Por favor, inicia sesión.",
+    "errorTitleLogin": "Error de inicio de sesión",
+    "errorMessageIncorrectCredentials": "Usuario o contraseña incorrectos",
+    "successTitle": "Éxito",
+    "emailLabel": "Email",
+    "emailPlaceholder": "tu@email.com",
+    "passwordLabel": "Contraseña",
+    "passwordPlaceholder": "••••••••",
+    "submitButton": "Iniciar Sesión",
+    "noAccountYet": "¿No tienes cuenta?",
+    "registerLink": "Regístrate"
   }
 }

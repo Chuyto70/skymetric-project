@@ -9,6 +9,8 @@ const [masterData, initialOffers] = await Promise.all([
     getPromotion(),
     getOffers()
   ]);
+  console.log("initial values:", initialOffers);
+
 
 
   return (

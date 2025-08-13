@@ -112,7 +112,8 @@
       "temperature": "Temperature",
       "maxBudget": "Max Budget (USD/kg)",
       "productDescription": "Product Description",
-      "specialRequirements": "Special Requirements"
+      "specialRequirements": "Special Requirements",
+      "airline": "Airline"
     },
     "placeholders": {
       "any": "Any",
@@ -122,5 +123,64 @@
       "ambient": "Ambient",
       "refrigerated": "Refrigerated"
     }
+  },
+  "form_validation": {
+    "firstNameMinLength": "First name must be at least 2 characters.",
+    "lastNameMinLength": "Last name must be at least 2 characters.",
+    "invalidEmail": "Invalid email.",
+    "invalidPhoneNumber": "Invalid phone number.",
+    "rutRequired": "RUT or Tax ID is required.",
+    "passwordMinLength": "Password must be at least 8 characters.",
+    "passwordsMismatch": "Passwords do not match."
+  },
+  "registration_form": {
+    "cardTitle": "Create an Account",
+    "cardDescription": "Complete the form to register with Skymetrics.",
+    "errorTitle": "Error",
+    "unknownErrorMessage": "Unknown error",
+    "registrationErrorMessage": "Registration error: ",
+    "registrationGenericError": "An error occurred during registration.",
+    "registrationFailed": "Could not complete registration.",
+    "registrationSuccessToast": "Registration successful! You will be redirected to login.",
+    "firstNameLabel": "First Name",
+    "firstNamePlaceholder": "John",
+    "lastNameLabel": "Last Name",
+    "lastNamePlaceholder": "Doe",
+    "emailLabel": "Email",
+    "emailPlaceholder": "john.doe@example.com",
+    "phoneNumberLabel": "Phone Number",
+    "phoneNumberPlaceholder": "+1 555 123 4567",
+    "rutLabel": "RUT / Tax ID",
+    "rutPlaceholder": "12.345.678-9",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "••••••••",
+    "passwordConfirmLabel": "Confirm Password",
+    "passwordConfirmPlaceholder": "••••••••",
+    "userTypeLabel": "Your Role",
+    "userTypePlaceholder": "Select your role",
+    "exporterOption": "Exporter",
+    "forwarderOption": "Freight Forwarder",
+    "submitButton": "Register",
+    "alreadyHaveAccount": "Already have an account?",
+    "signInLink": "Sign in"
+  },
+  "login_validation": {
+    "invalidEmail": "Please enter a valid email.",
+    "passwordRequired": "Password is required."
+  },
+  "login_form": {
+    "cardTitle": "Skymetrics",
+    "cardDescription": "Welcome back!",
+    "successMessageRegistered": "Registration successful! Please log in.",
+    "errorTitleLogin": "Login Error",
+    "errorMessageIncorrectCredentials": "Incorrect username or password",
+    "successTitle": "Success",
+    "emailLabel": "Email",
+    "emailPlaceholder": "your@email.com",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "••••••••",
+    "submitButton": "Log In",
+    "noAccountYet": "Don't have an account?",
+    "registerLink": "Register"
   }
 }

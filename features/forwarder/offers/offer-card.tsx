@@ -41,7 +41,6 @@ export function OfferCard({
   airports,
   cargoTypes,
 }: OfferCardProps) {
-  console.log("OfferCard render", offer);
   
   
   // Usamos useMemo para evitar recalcular estos datos en cada render.

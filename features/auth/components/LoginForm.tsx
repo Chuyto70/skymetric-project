@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -36,14 +36,9 @@ import {
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { login } from '@/lib/auth.actions'; // Tu Server Action
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 
-const loginSchema = z.object({
-  email: z.email('Por favor, introduce un email válido.'),
-  password: z.string().min(1, 'La contraseña es requerida.'),
-  role: z.enum(['exporter', 'forwarder'], {
-    error: 'Debes seleccionar un rol.',
-  }),
-});
+
 
 export function LoginForm() {
   const searchParams = useSearchParams();
@@ -51,59 +46,67 @@ export function LoginForm() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
+  const t = useTranslations();
+  const router = useRouter();
 
-  useEffect(() => {
-    if (searchParams.get('registered') === 'true') {
-      setSuccessMessage('¡Registro exitoso! Por favor, inicia sesión.');
-    }
-  }, [searchParams]);
+  const loginSchema = z.object({
+  email: z.string().email(t('login_validation.invalidEmail')),
+  password: z.string().min(1, t('login_validation.passwordRequired')),
+});
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: '',
       password: '',
-      role: 'exporter',
     },
   });
 
-  
   async function onSubmit(dataForm: z.infer<typeof loginSchema>) {
     setIsLoading(true);
     setError(null);
     setSuccessMessage(null);
 
     try {
-      await login({ email: dataForm.email, password: dataForm.password, role: dataForm.role });
+      const result = await login({ email: dataForm.email, password: dataForm.password });
 
+      if (result.success) {
+        // Recargamos para que el middleware automáticamente lleve al panel
+        window.location.reload();
+      }
     } catch (err: any) {
       console.log("******** ERROR ********", err);
       if (!err.message.includes("NEXT_REDIRECT")) {
-        setError("Usuario o contraseña incorrectos");
+        setError(t('login_form.errorMessageIncorrectCredentials'));
       }
     } finally {
       setIsLoading(false);
     }
   }
 
+  useEffect(() => {
+    if (searchParams.get('registered') === 'true') {
+      setSuccessMessage(t('login_form.successMessageRegistered'));
+    }
+  }, [searchParams]);
   return (
     <Card className="w-full max-w-sm">
       <CardHeader className="text-center">
-        <CardTitle className="text-2xl">Skymetrics</CardTitle>
-        <CardDescription>¡Bienvenido de nuevo!</CardDescription>
+        <CardTitle className="text-2xl">{t('login_form.cardTitle')}</CardTitle>
+        <CardDescription>{t('login_form.cardDescription')}</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             {error && (
               <Alert variant="destructive">
-                <AlertTitle>Error de inicio de sesión</AlertTitle>
+                <AlertTitle>{t('login_form.errorTitleLogin')}</AlertTitle>
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
             {successMessage && (
               <Alert>
-                <AlertTitle>Éxito</AlertTitle>
+                <AlertTitle>{t('login_form.successTitle')}</AlertTitle>
                 <AlertDescription>{successMessage}</AlertDescription>
               </Alert>
             )}
@@ -112,11 +115,11 @@ export function LoginForm() {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel>{t('login_form.emailLabel')}</FormLabel>
                   <FormControl>
                     <Input
                       type="email"
-                      placeholder="tu@email.com"
+                      placeholder={t('login_form.emailPlaceholder')}
                       {...field}
                     />
                   </FormControl>
@@ -129,51 +132,27 @@ export function LoginForm() {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Contraseña</FormLabel>
+                  <FormLabel>{t('login_form.passwordLabel')}</FormLabel>
                   <FormControl>
-                    <Input type="password" placeholder="••••••••" {...field} />
+                    <Input type="password" placeholder={t('login_form.passwordPlaceholder')} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="role"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Rol</FormLabel>
-                  <Select
-                    
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Selecciona un rol" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="forwarder">Forwarder</SelectItem>
-                      <SelectItem value="exporter">Exporter</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+          
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Iniciar Sesión
+              {t('login_form.submitButton')}
             </Button>
           </form>
         </Form>
       </CardContent>
       <CardFooter className="flex justify-center">
         <p className="text-sm text-muted-foreground">
-          ¿No tienes cuenta?{' '}
+          {t('login_form.noAccountYet')}{' '}
           <Link href="/register" className="text-primary hover:underline">
-            Regístrate
+            {t('login_form.registerLink')}
           </Link>
         </p>
       </CardFooter>

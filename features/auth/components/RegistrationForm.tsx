@@ -29,115 +29,94 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { registerUser } from '@/lib/auth.actions';
 import { toast } from 'sonner';
+import { ErrorApiResponse } from '@/lib/types';
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 
-// 1. Esquema de validación con Zod, basado en tus modelos Pydantic
-const formSchema = z
-  .object({
-    // User fields
-    firstName: z.string().min(2, 'El nombre debe tener al menos 2 caracteres.'),
-    lastName: z.string().min(2, 'El apellido debe tener al menos 2 caracteres.'),
-    email: z.string().email('Email inválido.'),
-    phone: z.string().min(5, 'Número de teléfono inválido.'),
-    role: z.enum(['forwarder', 'exporter', 'admin']),
-    password: z.string().min(8, 'La contraseña debe tener al menos 8 caracteres.'),
-    passwordConfirm: z.string(),
+// 1. Esquema de validación con Zod, adaptado a la nueva estructura del backend.
 
-    // Company fields
-    companyName: z.string().min(2, 'El nombre de la empresa es requerido.'),
-    companyTaxId: z.string().min(5, 'El RUT o ID tributario es requerido.'),
-    companyType: z.enum(['freight_forwarder', 'exporter', 'logistics', 'other']),
-    
-    // Address fields
-    street: z.string().min(3, 'La calle es requerida.'),
-    city: z.string().min(2, 'La ciudad es requerida.'),
-    state: z.string().min(2, 'El estado/provincia es requerido.'),
-    postalCode: z.string().min(3, 'El código postal es requerido.'),
-    country: z.string().min(2, 'El país es requerido.'),
-  })
-  .refine((data) => data.password === data.passwordConfirm, {
-    message: 'Las contraseñas no coinciden.',
-    path: ['passwordConfirm'], // Asigna el error al campo de confirmación
-  });
 
 export function RegistrationForm() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  // 2. Definir el formulario con React Hook Form y Zod
+  const t = useTranslations();
+
+  const formSchema = z
+  .object({
+    firstName: z.string().min(2, t('form_validation.firstNameMinLength')),
+    lastName: z.string().min(2, t('form_validation.lastNameMinLength')),
+    email: z.string().email(t('form_validation.invalidEmail')),
+    phoneNumber: z.string().min(5, t('form_validation.invalidPhoneNumber')),
+    userType: z.enum(['forwarder', 'exporter']),
+    rut: z.string().min(5, t('form_validation.rutRequired')),
+    password: z.string().min(8, t('form_validation.passwordMinLength')),
+    passwordConfirm: z.string(),
+  })
+  .refine((data) => data.password === data.passwordConfirm, {
+    message: t('form_validation.passwordsMismatch'),
+    path: ['passwordConfirm'], // Asigna el error al campo de confirmación
+  });
+
+  // 2. Definir el formulario con React Hook Form y el nuevo schema de Zod
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       firstName: '',
       lastName: '',
       email: '',
-      phone: '',
-      role: 'exporter',
+      phoneNumber: '',
+      userType: 'exporter',
+      rut: '',
       password: '',
       passwordConfirm: '',
-      companyName: '',
-      companyTaxId: '',
-      companyType: 'exporter',
-      street: '',
-      city: '',
-      state: '',
-      postalCode: '',
-      country: '',
     },
+    mode: 'onChange',
   });
 
-  // 3. Lógica para manejar el envío del formulario
+  // 3. Lógica para manejar el envío del formulario con el payload simplificado
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     setError(null);
 
-    // Construimos el payload que espera la API, anidando los objetos
+    // Construimos el payload que espera el backend
     const payload = {
-        // UserCreate data
+        user_type: values.userType,
+        rut: values.rut,
         first_name: values.firstName,
         last_name: values.lastName,
         email: values.email,
-        phone: values.phone,
-        role: values.role,
+        phone_number: values.phoneNumber,
         password: values.password,
-        password_confirm: values.passwordConfirm,
-        // Company data (la API debe procesar esto)
-        company: {
-            name: values.companyName,
-            tax_id: values.companyTaxId,
-            company_type: values.companyType,
-            phone: values.phone,
-            email: values.email,
-            address: {
-                street: values.street,
-                city: values.city,
-                state: values.state,
-                postal_code: values.postalCode,
-                country: values.country,
-            },
-        },
     };
 
     try {
-      const response = await registerUser({ email: values.email, password: values.password, user_type: values.role });
-
+      // La función registerUser ahora recibe el payload directamente
+      const response = await registerUser(payload);
 
       if (!response.success) {
-        toast.error('Error en el registro: ' + (response.error || 'Error desconocido'));
-        throw new Error(response.message || 'Ocurrió un error en el registro.');
+        const errorMessage = response.error?.detail || t('registration_form.unknownErrorMessage');
+        toast.error(t('registration_form.registrationErrorMessage') + errorMessage);
+        // Lanzamos el error para que sea capturado por el bloque catch
+        throw new Error(response.message || t('registration_form.registrationGenericError'));
       }
 
-      // Registro exitoso, redirigir al login
+      // Si el registro es exitoso, mostramos un toast y redirigimos
+      toast.success(t('registration_form.registrationSuccessToast'));
       router.push('/login?registered=true');
 
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      // Capturamos el error y lo mostramos en el estado
+      const apiError = err as ErrorApiResponse;
+      setError(apiError.detail || (err as Error).message || t('registration_form.registrationFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -146,169 +125,102 @@ export function RegistrationForm() {
   return (
     <Card className="w-full max-w-2xl mx-auto my-8">
       <CardHeader>
-        <CardTitle>Crear una Cuenta</CardTitle>
+        <CardTitle>{t('registration_form.cardTitle')}</CardTitle>
         <CardDescription>
-          Completa el formulario para registrarte en Skymetrics.
+          {t('registration_form.cardDescription')}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             {error && (
               <Alert variant="destructive">
-                <AlertTitle>Error</AlertTitle>
+                <AlertTitle>{t('registration_form.errorTitle')}</AlertTitle>
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
 
-            {/* SECCIÓN: INFORMACIÓN DE USUARIO */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-medium">Información de Usuario</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <FormField control={form.control} name="firstName" render={({ field }) => (
+            {/* Campos del formulario simplificados */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField control={form.control} name="firstName" render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('registration_form.firstNameLabel')}</FormLabel>
+                  <FormControl><Input placeholder={t('registration_form.firstNamePlaceholder')} {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}/>
+              <FormField control={form.control} name="lastName" render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nombre</FormLabel>
-                    <FormControl><Input placeholder="Juan" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}/>
-                <FormField control={form.control} name="lastName" render={({ field }) => (
-                   <FormItem>
-                    <FormLabel>Apellido</FormLabel>
-                    <FormControl><Input placeholder="Pérez" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}/>
-                <FormField control={form.control} name="email" render={({ field }) => (
-                   <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl><Input type="email" placeholder="juan.perez@ejemplo.com" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}/>
-                 <FormField control={form.control} name="phone" render={({ field }) => (
-                   <FormItem>
-                    <FormLabel>Teléfono</FormLabel>
-                    <FormControl><Input placeholder="+56 9 1234 5678" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}/>
-                 <FormField control={form.control} name="password" render={({ field }) => (
-                   <FormItem>
-                    <FormLabel>Contraseña</FormLabel>
-                    <FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}/>
-                 <FormField control={form.control} name="passwordConfirm" render={({ field }) => (
-                   <FormItem>
-                    <FormLabel>Confirmar Contraseña</FormLabel>
-                    <FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}/>
-                 <FormField control={form.control} name="role" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Tu Rol</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl><SelectTrigger><SelectValue placeholder="Selecciona tu rol" /></SelectTrigger></FormControl>
-                      <SelectContent>
-                        <SelectItem value="exporter">Exportador</SelectItem>
-                        <SelectItem value="forwarder">Agente de Carga</SelectItem>
-                        {/* El rol de Admin probablemente no debería ser auto-asignado */}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}/>
-              </div>
-            </div>
-
-            {/* SECCIÓN: INFORMACIÓN DE LA EMPRESA */}
-            <div className="space-y-4 pt-4 border-t">
-              <h3 className="text-lg font-medium">Información de la Empresa</h3>
-               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                 <FormField control={form.control} name="companyName" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Nombre de la Empresa</FormLabel>
-                    <FormControl><Input placeholder="Exportaciones Globales S.A." {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}/>
-                 <FormField control={form.control} name="companyTaxId" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>RUT / ID Tributario</FormLabel>
-                    <FormControl><Input placeholder="76.123.456-7" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}/>
-                  <FormField control={form.control} name="companyType" render={({ field }) => (
+                  <FormLabel>{t('registration_form.lastNameLabel')}</FormLabel>
+                  <FormControl><Input placeholder={t('registration_form.lastNamePlaceholder')} {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}/>
+              <FormField control={form.control} name="email" render={({ field }) => (
                   <FormItem className="md:col-span-2">
-                    <FormLabel>Tipo de Empresa</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl><SelectTrigger><SelectValue placeholder="Selecciona un tipo" /></SelectTrigger></FormControl>
-                      <SelectContent>
-                        <SelectItem value="freight_forwarder">Agente de Carga</SelectItem>
-                        <SelectItem value="exporter">Exportador</SelectItem>
-                        <SelectItem value="logistics">Logística</SelectItem>
-                        <SelectItem value="other">Otro</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}/>
-              </div>
-            </div>
-            
-            {/* SECCIÓN: DIRECCIÓN */}
-            <div className="space-y-4 pt-4 border-t">
-               <h3 className="text-lg font-medium">Dirección de la Empresa</h3>
-                 <FormField control={form.control} name="street" render={({ field }) => (
+                  <FormLabel>{t('registration_form.emailLabel')}</FormLabel>
+                  <FormControl><Input type="email" placeholder={t('registration_form.emailPlaceholder')} {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}/>
+              <FormField control={form.control} name="phoneNumber" render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Calle y Número</FormLabel>
-                    <FormControl><Input placeholder="Av. del Libertador 1234" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}/>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField control={form.control} name="city" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Ciudad</FormLabel>
-                      <FormControl><Input placeholder="Buenos Aires" {...field} /></FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}/>
-                  <FormField control={form.control} name="state" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Provincia / Estado</FormLabel>
-                      <FormControl><Input placeholder="CABA" {...field} /></FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}/>
-                  <FormField control={form.control} name="postalCode" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Código Postal</FormLabel>
-                      <FormControl><Input placeholder="C1426" {...field} /></FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}/>
-                  <FormField control={form.control} name="country" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>País</FormLabel>
-                      <FormControl><Input placeholder="Argentina" {...field} /></FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}/>
-                </div>
+                  <FormLabel>{t('registration_form.phoneNumberLabel')}</FormLabel>
+                  <FormControl><Input placeholder={t('registration_form.phoneNumberPlaceholder')} {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}/>
+               <FormField control={form.control} name="rut" render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('registration_form.rutLabel')}</FormLabel>
+                  <FormControl><Input placeholder={t('registration_form.rutPlaceholder')} {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}/>
+              <FormField control={form.control} name="password" render={({ field }) => (
+                  <FormItem>
+                  <FormLabel>{t('registration_form.passwordLabel')}</FormLabel>
+                  <FormControl><Input type="password" placeholder={t('registration_form.passwordPlaceholder')} {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}/>
+              <FormField control={form.control} name="passwordConfirm" render={({ field }) => (
+                  <FormItem>
+                  <FormLabel>{t('registration_form.passwordConfirmLabel')}</FormLabel>
+                  <FormControl><Input type="password" placeholder={t('registration_form.passwordConfirmPlaceholder')} {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}/>
+              <FormField control={form.control} name="userType" render={({ field }) => (
+                <FormItem className="md:col-span-2">
+                  <FormLabel>{t('registration_form.userTypeLabel')}</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl><SelectTrigger><SelectValue placeholder={t('registration_form.userTypePlaceholder')} /></SelectTrigger></FormControl>
+                    <SelectContent>
+                      <SelectItem value="exporter">{t('registration_form.exporterOption')}</SelectItem>
+                      <SelectItem value="forwarder">{t('registration_form.forwarderOption')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}/>
             </div>
-
 
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Registrarse
+              {t('registration_form.submitButton')}
             </Button>
           </form>
         </Form>
+        {/* Componente para volver al login */}
+        <CardFooter className="flex justify-center mt-2">
+          <p className="text-sm text-muted-foreground">
+            {t('registration_form.alreadyHaveAccount')}{' '}
+            <Link href="/login" className="text-primary hover:underline">
+              {t('registration_form.signInLink')}
+            </Link>
+          </p>
+        </CardFooter>
       </CardContent>
     </Card>
   );

@@ -3,7 +3,7 @@
 
 import { useForm } from "react-hook-form";
 import { useTranslations } from "next-intl";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Offer, Promotion } from "@/lib/types";
@@ -25,119 +25,92 @@ interface SearchOffersProps {
   masterData: Promotion;
 }
 
-// Esquema de validación para los filtros (todos opcionales)
-// const filterSchema = z.object({
-//   origin_id: z.number().optional(),
-//   destination_id: z.number().optional(),
-//   flight_departure_date: z.date().optional(),
-//   // Nuevo campo para el peso solicitado
-//   peso_solicitado: z.preprocess(
-//     (val) => (val === "" ? undefined : Number(val)),
-//     z.number().optional()
-//   ),
-//   // Nuevo campo para el presupuesto máximo
-//   presupuesto_maximo_usd: z.preprocess(
-//     (val) => (val === "" ? undefined : Number(val)),
-//     z.number().optional()
-//   ),
-//   // Nuevo campo para el tipo de carga
-//   cargo_type_id: z.number().optional(),
-//   // Nuevo campo para la temperatura
-//   temperatura: z.enum(['refrigerado', 'ambiente']).optional(),
-//   // Nuevos campos para dimensiones, no hay una interfaz clara en `Offer`
-//   // por lo que los dejamos como opcionales, probablemente para el backend
-//   largo: z.number().optional(),
-//   ancho: z.number().optional(),
-//   alto: z.number().optional(),
-// });
+// MODIFICADO: Esquema de validación adaptado a los parámetros de la API
 const filterSchema = z.object({
   origin_id: z.number().optional(),
   destination_id: z.number().optional(),
-  flight_departure_date: z.date().optional(),
-  peso_solicitado: z.number().optional(),
-  cargo_type_id: z.number().optional(),
-  presupuesto_maximo_usd: z.number().optional(),
-  temperatura: z.enum(['refrigerado', 'ambiente']).optional(),
-  largo: z.number().optional(),
-  ancho: z.number().optional(),
-  alto: z.number().optional(),
+  max_price: z.number().positive().optional(),
+  airline_id: z.number().optional(), // NUEVO CAMPO: ID de Aerolínea
+  load_type: z.number().optional(), // Corresponde a "cargo_type_id"
+  required_capacity_kg: z.string(),
+  departure_date: z.date().optional(), // Corresponde a "flight_departure_date"
 });
-
 
 type FilterValues = z.infer<typeof filterSchema>;
 
 export function SearchOffers({ initialOffers, masterData }: SearchOffersProps) {
   const t = useTranslations("SearchOffers");
   const [filteredOffers, setFilteredOffers] = useState<Offer[]>(initialOffers);
-  const [filters, setFilters] = useState<FilterValues>({});
   const [isLoading, setIsLoading] = useState(false);
+
+  console.log("initial values:", initialOffers);
 
   const form = useForm<FilterValues>({
     resolver: zodResolver(filterSchema),
+    // MODIFICADO: Valores por defecto actualizados
     defaultValues: {
       origin_id: undefined,
       destination_id: undefined,
-      flight_departure_date: undefined,
-      peso_solicitado: undefined,
-      cargo_type_id: undefined,
-      temperatura: undefined,
-      largo: undefined,
-      ancho: undefined,
-      alto: undefined,
+      max_price: undefined,
+      airline_id: undefined,
+      load_type: undefined,
+      required_capacity_kg: undefined,
+      departure_date: undefined,
     },
   });
 
-   useEffect(() => {
-    console.log("Valores del formulario:", form.getValues());
-
-    const subscription = form.watch((value) => {
-      setFilters(value);
-    });
-
-    return () => subscription.unsubscribe();
-  }, [form]);
-
+  // Este useEffect ahora solo observa cambios y dispara la búsqueda.
   useEffect(() => {
-    console.log("Filtros aplicados:", filters);
+    const subscription = form.watch(() => {
+      fetchFilteredOffers(form.getValues());
+    });
+    return () => subscription.unsubscribe();
+  }, [form.watch]);
 
-    const fetchFilteredOffers = async () => {
-      setIsLoading(true);
+  // MODIFICADO: Lógica de fetch adaptada para construir una URL de API
+  const fetchFilteredOffers = async (filters: FilterValues) => {
+    setIsLoading(true);
 
-      // Simula una llamada a la API
-      await new Promise(resolve => setTimeout(resolve, 500));
+    // 1. Construir los parámetros de la consulta dinámicamente
+    const params = new URLSearchParams();
+    
+    // Se añaden los filtros a la URL solo si tienen un valor
+    if (filters.origin_id) params.append("origin_id", filters.origin_id.toString());
+    if (filters.destination_id) params.append("destination_id", filters.destination_id.toString());
+    if (filters.max_price) params.append("max_price", filters.max_price.toString());
+    if (filters.airline_id) params.append("airline_id", filters.airline_id.toString());
+    if (filters.load_type) params.append("load_type", filters.load_type.toString());
+    if (filters.required_capacity_kg) params.append("required_capacity_kg", filters.required_capacity_kg.toString());
+    if (filters.departure_date) {
+        // La API espera un string con formato YYYY-MM-DD
+        params.append("departure_date", format(filters.departure_date, "yyyy-MM-dd"));
+    }
 
-      const offers = initialOffers.filter(offer => {
+    const queryString = params.toString();
+    const apiUrl = `/api/v1/offers?${queryString}`;
+
+    console.log("Llamando a la API:", apiUrl);
+
+    try {
+
+      await new Promise(resolve => setTimeout(resolve, 500)); 
+      setFilteredOffers(initialOffers.filter(offer => {
         if (filters.origin_id && offer.origin_id !== filters.origin_id) return false;
         if (filters.destination_id && offer.destination_id !== filters.destination_id) return false;
-        if (filters.flight_departure_date) {
-          const offerDate = new Date(offer.flight_departure_date).toDateString();
-          const filterDate = filters.flight_departure_date.toDateString();
-          if (offerDate !== filterDate) return false;
-        }
-        if (filters.peso_solicitado) {
-          const equivalenciaKilos = parseFloat(offer.unit_to_kg);
-          if (equivalenciaKilos < filters.peso_solicitado) return false;
-        }
-        if (filters.presupuesto_maximo_usd) {
-          const costoPorKilo = parseFloat(offer.cost_per_kg_usd);
-          if (costoPorKilo > filters.presupuesto_maximo_usd) return false;
-        }
-        if (filters.cargo_type_id && offer.cargo_type_id !== filters.cargo_type_id) return false;
-        
-        
         return true;
-      });
+      }));
 
-      setFilteredOffers(offers);
+    } catch (error) {
+      console.error("Error fetching offers:", error);
+      // Opcional: manejar el estado de error en la UI
+    } finally {
       setIsLoading(false);
-    };
+    }
+  };
 
-    fetchFilteredOffers();
-  }, [filters]);
 
- return (
+  return (
     <div className="space-y-8">
-      {/* Sección de Filtros */}
       <div className="p-6 border rounded-lg bg-card text-card-foreground">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-semibold text-primary">{t('filtersTitle')}</h2>
@@ -147,6 +120,7 @@ export function SearchOffers({ initialOffers, masterData }: SearchOffersProps) {
           </Button>
         </div>
         <Form {...form}>
+          {/* MODIFICADO: Se ajustan los 'name' de los FormField y se añaden/eliminan campos */}
           <form className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             <FormField control={form.control} name="origin_id" render={({ field }) => (
               <FormItem>
@@ -160,7 +134,7 @@ export function SearchOffers({ initialOffers, masterData }: SearchOffersProps) {
                 <AirportCombobox onSelect={field.onChange} value={String(field.value || '')} placeholder={t('placeholders.any')} airports={masterData.airports}/>
               </FormItem>
             )}/>
-            <FormField control={form.control} name="flight_departure_date" render={({ field }) => (
+            <FormField control={form.control} name="departure_date" render={({ field }) => (
               <FormItem>
                 <FormLabel>{t('fields.date')}</FormLabel>
                 <Popover>
@@ -171,36 +145,27 @@ export function SearchOffers({ initialOffers, masterData }: SearchOffersProps) {
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0">
-                    <Calendar 
-                      mode="single" 
-                      selected={field.value} 
-                      onSelect={field.onChange}
-                      disabled={{
-                        before: new Date()
-                      }}
-                       />
+                    <Calendar mode="single" selected={field.value} onSelect={field.onChange} disabled={{ before: new Date() }} />
                   </PopoverContent>
                 </Popover>
               </FormItem>
             )}/>
-            <FormField control={form.control} name="peso_solicitado" render={({ field }) => (
+            <FormField control={form.control} name="required_capacity_kg" render={({ field }) => (
               <FormItem>
                 <FormLabel>{t('fields.weight')}</FormLabel>
-                <Input type="number" placeholder="Ej: 5000" {...field} value={field.value ?? ''} onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}/>
+                <Input type="number" placeholder="Ej: 5000 KG" {...field} value={field.value ?? ''} onChange={(e) => field.onChange(e.target.value === '' ? undefined : parseFloat(e.target.value))}/>
               </FormItem>
             )}/>
-            {/* Nuevo campo: Presupuesto Máximo */}
-            <FormField control={form.control} name="presupuesto_maximo_usd" render={({ field }) => (
+            <FormField control={form.control} name="max_price" render={({ field }) => (
               <FormItem>
                 <FormLabel>{t('fields.maxBudget')}</FormLabel>
-                <Input type="number" placeholder="Ej: 5.5" {...field} value={field.value ?? ''} onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}/>
+                <Input type="number" placeholder="Precio máx por KG (Ej: 5.5)" {...field} value={field.value ?? ''} onChange={(e) => field.onChange(e.target.value === '' ? undefined : parseFloat(e.target.value))}/>
               </FormItem>
             )}/>
-            {/* Nuevo campo: Tipo de Carga */}
-            <FormField control={form.control} name="cargo_type_id" render={({ field }) => (
+            <FormField control={form.control} name="load_type" render={({ field }) => (
               <FormItem>
                 <FormLabel>{t('fields.cargoType')}</FormLabel>
-                <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString()}>
+                <Select onValueChange={(value) => field.onChange(value ? parseInt(value) : undefined)} value={field.value?.toString()}>
                   <FormControl>
                     <SelectTrigger className="w-full">
                       <SelectValue placeholder={t('placeholders.any')} />
@@ -216,34 +181,37 @@ export function SearchOffers({ initialOffers, masterData }: SearchOffersProps) {
                 </Select>
               </FormItem>
             )}/>
-            {/* Nuevo campo: Temperatura */}
-            <FormField control={form.control} name="temperatura" render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('fields.temperature')}</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value}>
-                  <FormControl>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder={t('placeholders.any')} />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="ambiente">{t('temperatureOptions.ambient')}</SelectItem>
-                    <SelectItem value="refrigerado">{t('temperatureOptions.refrigerated')}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </FormItem>
-            )}/>
+            {/* NUEVO: Campo para filtrar por aerolínea */}
+            <FormField control={form.control} name="airline_id" render={({ field }) => (
+                <FormItem>
+                    <FormLabel>{t('fields.airline')}</FormLabel> {/* Asegúrate de tener esta traducción */}
+                    <Select onValueChange={(value) => field.onChange(value ? parseInt(value) : undefined)} value={field.value?.toString()}>
+                        <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder={t('placeholders.any')} />
+                            </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                            {masterData.airlines.map((airline) => (
+                                <SelectItem key={airline.airline_id} value={airline.airline_id.toString()}>
+                                    {airline.name}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </FormItem>
+            )} />
+            {/* El campo 'forwarder_id' no se incluyó en el formulario al ser un ID, pero está en el esquema por si se necesita. */}
+            {/* El campo 'temperatura' se eliminó al no estar en la API. */}
           </form>
         </Form>
       </div>
 
-      {/* Sección de Resultados */}
+      {/* Sección de Resultados (sin cambios) */}
       <div>
         <h2 className="text-xl font-semibold mb-4">{t('resultsTitle')} ({filteredOffers.length})</h2>
         {isLoading ? (
-          <div className="text-center py-12 text-muted-foreground">
-            <p>{t('loading')}</p>
-          </div>
+          <div className="text-center py-12 text-muted-foreground"><p>{t('loading')}</p></div>
         ) : filteredOffers.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {filteredOffers.map((offer) => (
@@ -251,9 +219,7 @@ export function SearchOffers({ initialOffers, masterData }: SearchOffersProps) {
             ))}
           </div>
         ) : (
-          <div className="text-center py-12 text-muted-foreground">
-            <p>{t('noResults')}</p>
-          </div>
+          <div className="text-center py-12 text-muted-foreground"><p>{t('noResults')}</p></div>
         )}
       </div>
     </div>

@@ -152,4 +152,86 @@ export interface ActiveShipment {
   productDescription: string;
 }
 
+export interface IAuthUserRegister {
+  user_type: 'exporter' | 'forwarder';
+  rut: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone_number: string;
+  password: string;
+}
 
+export interface ErrorApiResponse {
+    status:   number;
+    type:     string;
+    title:    string;
+    detail:   string;
+    instance: string;
+}
+
+export interface SuccessApiResponse {
+    success: true;
+    // Agrega aquí cualquier otra propiedad que la API devuelva en caso de éxito
+    message: string;
+}
+
+export interface FailureApiResponse {
+    success: false;
+    error?: ErrorApiResponse;
+    message?: string;
+}
+
+// Un tipo combinado para la respuesta completa
+export type RegisterUserResponse = SuccessApiResponse | FailureApiResponse;
+
+// En /lib/types.ts
+
+// ... tus otras interfaces ...
+
+// Interfaz para la vista de "Mis Embarques" del Exportador
+export interface ExporterShipment {
+  id: string; // ID único del embarque/orden
+  awb: string;
+  forwarderName: string;
+  route: {
+    origin: string;
+    destination: string;
+  };
+  etd: Date;
+  status: 'Pendiente Documentos' | 'Documentos Cargados' | 'En Tránsito' | 'Aterrizado' | 'Auditado';
+  documents: {
+    invoice: boolean; // true si está cargado
+    packingList: boolean;
+    phytosanitaryCertificate?: boolean;
+  };
+}
+
+// Datos Mock para simular la respuesta de la API
+export const MOCK_EXPORTER_SHIPMENTS: ExporterShipment[] = [
+  {
+    id: 'ORD-001',
+    awb: 'AWB12345678',
+    forwarderName: 'Agencia Global',
+    route: { origin: 'SCL', destination: 'MIA' },
+    etd: new Date('2025-09-15T10:00:00Z'),
+    status: 'Pendiente Documentos',
+    documents: {
+      invoice: true,
+      packingList: false,
+    }
+  },
+  {
+    id: 'ORD-002',
+    awb: 'AWB98765432',
+    forwarderName: 'Cargo Express',
+    route: { origin: 'SCL', destination: 'JFK' },
+    etd: new Date('2025-09-18T15:30:00Z'),
+    status: 'En Tránsito',
+    documents: {
+      invoice: true,
+      packingList: true,
+      phytosanitaryCertificate: true,
+    }
+  },
+];

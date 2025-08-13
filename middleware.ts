@@ -22,7 +22,17 @@ export function middleware(request: NextRequest) {
 
   
   const token = request.cookies.get(COOKIE_NAME)?.value;
-  
+  let userRole = null;
+
+  if (token) {
+    try {
+      const userData = JSON.parse(token);
+      userRole = userData.role; 
+    } catch (e) {
+      console.error('Error parsing user data from cookie', e);
+    }
+  }
+
   const { pathname } = request.nextUrl;
 
   const localePrefix = request.nextUrl.pathname.split('/')[1];
@@ -32,8 +42,13 @@ export function middleware(request: NextRequest) {
 
 
   if (token && publicRoutes.includes(pathnameWithoutLocale)) {
-    const redirectPath = localePrefix && ['es', 'en'].includes(localePrefix) ? `/${localePrefix}/exporter` : '/exporter';
+    let redirectPath = userRole === 'forwarder' ? '/forwarder' : '/exporter';
+
+    if (localePrefix && ['es', 'en'].includes(localePrefix)) {
+      redirectPath = `/${localePrefix}${redirectPath}`;
+    }
     return NextResponse.redirect(new URL(redirectPath, request.url));
+
 
   }
 

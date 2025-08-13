@@ -24,7 +24,7 @@ export default function MyOffersPage({ offers, error, dataPromotion }: { offers:
   return (
     <div className="space-y-6 p-4 md:p-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">{t('title')}</h1>
+        <h1 className="text-2xl font-bold text-primary">{t('title')}</h1>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button>{t('createOffer')}</Button>
@@ -48,7 +48,7 @@ export default function MyOffersPage({ offers, error, dataPromotion }: { offers:
       )}
 
       {/* Pasa las ofertas al componente de la tabla */}
-      <OffersTable offers={offers} />
+      <OffersTable offers={offers} dataPromotion={dataPromotion} />
     </div>
   );
 }

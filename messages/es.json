@@ -37,15 +37,62 @@
     "title": "Mis Ofertas",
     "createOffer": "Crear Oferta",
     "table": {
+      "title": "Mis Ofertas",
+      "description": "Aquí puedes ver y gestionar tus ofertas de espacio.",
+      "pagination": {
+        "rowsPerPage": "Filas por página",
+        "page": "Página {page} de {totalPages}",
+        "showing": "Mostrando {start} - {end} de {total} resultados"
+      },
       "route": "Ruta",
       "airline": "Aerolínea",
-      "etd": "ETD",
       "capacity": "Capacidad",
       "cost": "Costo",
       "status": "Estado",
-      "actions": "Acciones"
+      "actions": "Acciones",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "form": {
+        "title": "Crear Nueva Oferta",
+        "titleEdit": "Editar Oferta",
+        "titleDelete": "Eliminar Oferta",
+        "descriptionDelete": "¿Estás seguro de que deseas eliminar esta oferta?",
+        "confirmDelete": "Eliminar",
+        "cancel": "Cancelar",
+        "delete": "Eliminar",
+        "description": "Completa los siguientes campos para publicar tu oferta de espacio.",
+        "airline": "Aerolínea"
+      },
+      "selectAirline": "Selecciona una aerolínea",
+      "origin": "Aeropuerto de Origen",
+      "destination": "Aeropuerto de Destino",
+      "stops": "Paradas Intermedias",
+      "addStop": "Añadir Parada",
+      "etd": "Fecha y Hora de Salida (ETD)",
+      "eta": "Fecha y Hora de Llegada (ETA)",
+      "cargoType": "Tipo de Carga",
+      "selectCargoType": "Selecciona un tipo de carga",
+      "capacityUnit": "Unidad de Medida",
+      "totalCapacity": "Capacidad Total",
+      "kiloEquivalence": "Equivalencia en Kilos",
+      "kiloEquivalencePlaceholder": "Ej: 1 pallet = 700kg",
+      "costPerKg": "Costo por Kilo (USD)",
+      "provisionalAWB": "AWB Provisional",
+      "cancellationConditions": "Condiciones de Cancelación (Opcional)",
+      "submit": "Publicar Oferta",
+      "success": "¡Oferta creada exitosamente!",
+      "error": "Hubo un error al crear la oferta.",
+      "selectOrigin": "Selecciona origen",
+      "selectDestination": "Selecciona destino",
+      "selectCapacityUnit": "Selecciona unidad de medida",
+      "save": "Guardar"
     },
-    "form": {
+    "status": {
+      "completed": "Completado",
+      "canceled": "Cancelado",
+      "published": "Publicado"
+    },
+    "form":{
       "title": "Crear Nueva Oferta",
       "description": "Completa los siguientes campos para publicar tu oferta de espacio.",
       "airline": "Aerolínea",
@@ -67,11 +114,104 @@
       "cancellationConditions": "Condiciones de Cancelación (Opcional)",
       "submit": "Publicar Oferta",
       "success": "¡Oferta creada exitosamente!",
-      "error": "Hubo un error al crear la oferta."
+      "error": "Hubo un error al crear la oferta.",
+      "selectOrigin": "Selecciona origen",
+      "selectDestination": "Selecciona destino",
+      "selectCapacityUnit": "Selecciona unidad de medida",
+      "save": "Guardar",
+      "offerStatus": "Estado de la Oferta"
     },
     "errors": {
       "required": "Este campo es requerido",
       "positiveNumber": "Debe ser un número positivo"
     }
+  },
+  "SearchOffers": {
+    "title": "Buscar Espacio de Carga",
+    "subtitle": "Encuentra las mejores ofertas para tus embarques.",
+    "filtersTitle": "Filtros de Búsqueda",
+    "resultsTitle": "Ofertas Disponibles",
+    "loading": "Cargando ofertas...",
+    "noResults": "No se encontraron ofertas que coincidan con tus criterios.",
+    "clearFilters": "Limpiar Filtros",
+    "fields": {
+      "origin": "Origen",
+      "destination": "Destino",
+      "date": "Fecha de Vuelo",
+      "weight": "Peso (Kg)",
+      "cargoType": "Tipo de Carga",
+      "temperature": "Temperatura",
+      "maxBudget": "Presupuesto Máx. (USD/kg)",
+      "productDescription": "Descripción del Producto",
+      "specialRequirements": "Requerimientos Especiales",
+      "airline": "Aerolínea"
+    },
+    "placeholders": {
+      "any": "Cualquiera",
+      "selectDate": "Elige una fecha"
+    },
+    "temperatureOptions": {
+      "ambient": "Ambiente",
+      "refrigerated": "Refrigerado"
+    }
+  },
+   "form_validation": {
+    "firstNameMinLength": "El nombre debe tener al menos 2 caracteres.",
+    "lastNameMinLength": "El apellido debe tener al menos 2 caracteres.",
+    "invalidEmail": "Email inválido.",
+    "invalidPhoneNumber": "Número de teléfono inválido.",
+    "rutRequired": "El RUT o ID tributario es requerido.",
+    "passwordMinLength": "La contraseña debe tener al menos 8 caracteres.",
+    "passwordsMismatch": "Las contraseñas no coinciden."
+  },
+  "registration_form": {
+    "cardTitle": "Crear una Cuenta",
+    "cardDescription": "Completa el formulario para registrarte en Skymetrics.",
+    "errorTitle": "Error",
+    "unknownErrorMessage": "Error desconocido",
+    "registrationErrorMessage": "Error en el registro: ",
+    "registrationGenericError": "Ocurrió un error en el registro.",
+    "registrationFailed": "No se pudo completar el registro.",
+    "registrationSuccessToast": "¡Registro exitoso! Serás redirigido al login.",
+    "firstNameLabel": "Nombre",
+    "firstNamePlaceholder": "Juan",
+    "lastNameLabel": "Apellido",
+    "lastNamePlaceholder": "Pérez",
+    "emailLabel": "Email",
+    "emailPlaceholder": "juan.perez@ejemplo.com",
+    "phoneNumberLabel": "Teléfono",
+    "phoneNumberPlaceholder": "+56 9 1234 5678",
+    "rutLabel": "RUT / ID Tributario",
+    "rutPlaceholder": "76.123.456-7",
+    "passwordLabel": "Contraseña",
+    "passwordPlaceholder": "••••••••",
+    "passwordConfirmLabel": "Confirmar Contraseña",
+    "passwordConfirmPlaceholder": "••••••••",
+    "userTypeLabel": "Tu Rol",
+    "userTypePlaceholder": "Selecciona tu rol",
+    "exporterOption": "Exportador",
+    "forwarderOption": "Agente de Carga",
+    "submitButton": "Registrarse",
+    "alreadyHaveAccount": "¿Ya tienes cuenta?",
+    "signInLink": "Inicia sesión"
+  },
+  "login_validation": {
+    "invalidEmail": "Por favor, introduce un email válido.",
+    "passwordRequired": "La contraseña es requerida."
+  },
+  "login_form": {
+    "cardTitle": "Skymetrics",
+    "cardDescription": "¡Bienvenido de nuevo!",
+    "successMessageRegistered": "¡Registro exitoso! Por favor, inicia sesión.",
+    "errorTitleLogin": "Error de inicio de sesión",
+    "errorMessageIncorrectCredentials": "Usuario o contraseña incorrectos",
+    "successTitle": "Éxito",
+    "emailLabel": "Email",
+    "emailPlaceholder": "tu@email.com",
+    "passwordLabel": "Contraseña",
+    "passwordPlaceholder": "••••••••",
+    "submitButton": "Iniciar Sesión",
+    "noAccountYet": "¿No tienes cuenta?",
+    "registerLink": "Regístrate"
   }
 }

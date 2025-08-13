@@ -36,7 +36,7 @@ export default function AirlineCombobox({
   const [open, setOpen] = React.useState(false);
 
   const selectedAirline = airlines.find(
-    (airline) => String(airline.id_aerolinea) === value
+    (airline) => String(airline.airline_id) === value
   );
 
   return (
@@ -48,7 +48,7 @@ export default function AirlineCombobox({
           aria-expanded={open}
           className="w-full justify-between"
         >
-          {selectedAirline ? selectedAirline.nombre : placeholder}
+          {selectedAirline ? selectedAirline.name : placeholder}
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
@@ -59,16 +59,16 @@ export default function AirlineCombobox({
           <CommandGroup>
             {airlines.map((airline) => (
               <CommandItem
-                key={airline.id_aerolinea}
-                value={airline.codigo_iata} // El valor que se usa para buscar
+                key={airline.airline_id}
+                value={airline.iata_code} // El valor que se usa para buscar
                 onSelect={(currentValue) => {
                     console.log("Selected value:", currentValue);
                     
                   const newSelectedAirline = airlines.find(
-                    (a) => a.codigo_iata.toLowerCase() === currentValue.toLowerCase()
+                    (a) => a.iata_code.toLowerCase() === currentValue.toLowerCase()
                   );
                   if (newSelectedAirline) {
-                    onSelect(String(newSelectedAirline.id_aerolinea));
+                    onSelect(String(newSelectedAirline.airline_id));
                     setOpen(false);
                   }
                 }}
@@ -76,10 +76,10 @@ export default function AirlineCombobox({
                 <Check
                   className={cn(
                     "mr-2 h-4 w-4",
-                    value === String(airline.id_aerolinea) ? "opacity-100" : "opacity-0"
+                    value === String(airline.airline_id) ? "opacity-100" : "opacity-0"
                   )}
                 />
-                {airline.codigo_iata} - {airline.nombre}
+                {airline.iata_code} - {airline.name}
               </CommandItem>
             ))}
           </CommandGroup>

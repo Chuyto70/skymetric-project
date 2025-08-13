@@ -1,8 +1,9 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use server";
 import { cookies } from 'next/headers';
 import apiClient from './api';
-import { CreateOffer, Offer, Promotion } from "@/lib/types";
+import { CreateOffer, EditOffer, Offer, Promotion } from "@/lib/types";
 import { revalidatePath } from 'next/cache';
 
 
@@ -37,7 +38,10 @@ export async function createOffer(data: CreateOffer): Promise<{ ok: boolean, dat
         const userData = cookiesRes.get(cookieName)?.value || '{}';
         const token = JSON.parse(userData)?.access_token;
         const dataToSend = JSON.stringify(data);
+        console.log("Sending offer creation request:", token);
+        console.log("PAYLOAD", dataToSend);
         
+
         const response = await apiClient.post('/offers/?current_user_id=' + token, dataToSend, {
             headers: {
                 "Accept": "application/json",
@@ -48,25 +52,25 @@ export async function createOffer(data: CreateOffer): Promise<{ ok: boolean, dat
     } catch (error: any) {
         
         return { ok: false, data: {
-            id_oferta: '',
-            id_forwarder: '',
-            id_aerolinea: 0,
-            id_origen: 0,
-            id_destino: 0,
-            id_tipo_carga: 0,
-            fecha_vuelo: '',
-            fecha_arribo_destino: '',
-            capacidad_total: '',
-            unidad_medida_capacidad: 'Kg',
-            equivalencia_kilos: '',
-            costo_por_kilo_usd: '',
-            awb_provisional: '',
-            condiciones_cancelacion: '',
-            estado_oferta: '',
-            fecha_arribo_aeropuerto_mercancia: '',
-            fecha_publicacion: '',
-            fecha_actualizacion: null,
-            tiempo_transito_horas: 0
+          offer_id: '',
+          forwarder_id: '',
+          airline_id: 0,
+          origin_id: 0,
+          destination_id: 0,
+          cargo_type_id: 0,
+          flight_departure_date: '',
+          flight_landing_date: '',
+          cargo_arrival_date: '',
+          creation_date: '',
+          update_at: null,
+          transit_time: 0,
+          capacity_total: '',
+          capacity_unit: 'Kg',
+          unit_to_kg: '',
+          cost_per_kg_usd: '',
+          temp_awb: '',
+          cancellation_conditions: '',
+          offer_status: ''
         }, error: error.detail };
     }
 }
@@ -87,5 +91,48 @@ export async function createOfferAndRevalidate(formData: CreateOffer) {
     return result;
   } catch (error: any) {
     return { ok: false, error: { message: "Error al crear la oferta." } };
+  }
+}
+
+export async function updateOfferAndRevalidate(id_oferta: number | string, data: EditOffer) {
+  try {
+    const cookieName = process.env.NEXT_COOKIE_NAME || 'skymetrics-auth-token';
+    const cookiesRes = await cookies();
+    const userData = cookiesRes.get(cookieName)?.value || '{}';
+    const token = JSON.parse(userData)?.access_token;
+    const dataToSend = JSON.stringify(data);
+
+    console.log("Sending offer update request:", token);
+    console.log("PAYLOAD UPDATED", dataToSend);
+
+    const response = await apiClient.put(`/offers/${id_oferta}`, dataToSend, {
+            headers: {
+                "Accept": "application/json",
+                'Content-Type': 'application/json',
+            }
+        });
+      console.log("RESPUESTA AL EDITAR", response.data);
+      
+      revalidatePath("/offers");
+      return { ok: true, data: response.data };
+  } catch (error) {
+    console.log("Error al actualizar la oferta:", error);
+    return { ok: false, error: { message: "Error al actualizar la oferta." } };
+  }
+
+
+}
+
+export async function deleteOfferAndRevalidate(id_oferta: number | string) {
+
+  try {
+    const response = await apiClient.delete(`/offers/${id_oferta}`);
+    console.log("RESPUESTA AL ELIMINAR", response.data);
+    
+    revalidatePath("/offers");
+    return { ok: true };
+  } catch (error) {
+    console.log("Error al eliminar la oferta:", error);
+    return { ok: false, error: { message: "Error al eliminar la oferta." } };
   }
 }

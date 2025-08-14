@@ -37,6 +37,16 @@
     "title": "My Offers",
     "createOffer": "Create Offer",
     "table": {
+      "title": "My Offers",
+      "description": "Manage your offers effectively.",
+      "pagination": {
+        "showing": "Showing",
+        "rowsPerPage": "Rows per page",
+        "previous": "Previous",
+        "next": "Next",
+        "page": "Page",
+        "of": "of"
+      },
       "route": "Route",
       "airline": "Airline",
       "etd": "ETD",
@@ -113,7 +123,8 @@
       "maxBudget": "Max Budget (USD/kg)",
       "productDescription": "Product Description",
       "specialRequirements": "Special Requirements",
-      "airline": "Airline"
+      "airline": "Airline",
+      "minCapacity": "Min Capacity (Kg)"
     },
     "placeholders": {
       "any": "Any",

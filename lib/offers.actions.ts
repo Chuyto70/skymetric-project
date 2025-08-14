@@ -16,6 +16,15 @@ export async function getOffers(): Promise<{ ok: boolean, data: Offer[], error?:
     }
 }
 
+export async function getOffersWithParams(params: any): Promise<{ ok: boolean, data: Offer[], error?: any }> {
+    try {
+        const response = await apiClient.get('/offers', { params });
+        return { ok: true, data: response.data };
+    } catch (error) {
+        return { ok: false, data: [], error: error };
+    }
+}
+
 export async function getPromotion(): Promise<{ ok: boolean, data: Promotion, error?: any }> {
     try {
         const response = await apiClient.get('/master-data');

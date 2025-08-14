@@ -55,7 +55,7 @@ export default function ForwarderPage() {
 
   return (
 
-      <div className="p-4 md:p-8 ">
+      <div className="">
         <div className="mb-8">
           <DashboardPanelOptions title="Opciones de Forwarder" actions={actions} />
         </div>

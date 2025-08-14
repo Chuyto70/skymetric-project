@@ -114,9 +114,9 @@ export function OffersTable({ offers, dataPromotion }: OffersTableProps) {
   };
 
   return (
-    <>
-      <Card>
-        <CardHeader>
+    <div className="space-y-6 h-full flex-1 flex w-full">
+      <Card className="w-full justify-between">
+        <CardHeader className="hidden">
           <CardTitle className="hidden">{t('title')}</CardTitle>
           <CardDescription className="hidden">{t('description')}</CardDescription>
         </CardHeader>
@@ -228,8 +228,6 @@ export function OffersTable({ offers, dataPromotion }: OffersTableProps) {
                 </div>
             </div>
         </CardFooter>
-      </Card>
-
       {/* --- Dialogs for Edit and Delete --- */}
       <Dialog open={openEditDialog} onOpenChange={setOpenEditDialog}>
         <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
@@ -257,6 +255,8 @@ export function OffersTable({ offers, dataPromotion }: OffersTableProps) {
           </div>
         </DialogContent>
       </Dialog>
-    </>
+      </Card>
+
+    </div>
   );
 }

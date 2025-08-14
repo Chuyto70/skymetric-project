@@ -144,7 +144,8 @@
       "maxBudget": "Presupuesto Máx. (USD/kg)",
       "productDescription": "Descripción del Producto",
       "specialRequirements": "Requerimientos Especiales",
-      "airline": "Aerolínea"
+      "airline": "Aerolínea",
+      "minCapacity": "Capacidad Mínima (Kg)"
     },
     "placeholders": {
       "any": "Cualquiera",

@@ -1,5 +1,5 @@
 
-import type { Offer, Airline, Airport, CargoType, PendingBookingRequest, ActiveShipment, Request, IRequest } from "@/lib/types"; // Ajusta la ruta a tus tipos
+import type { Offer, Airline, Airport, CargoType, PendingBookingRequest, ActiveShipment, Request, IRequest, ForwarderOffer } from "@/lib/types"; // Ajusta la ruta a tus tipos
 
 // --- Datos Maestros ---
 
@@ -148,4 +148,63 @@ export const MOCK_REQUESTS: IRequest[] = [
       weightUnit: "KG",
       pricePerKg: 2.5
     }
+];
+
+export const MOCK_RAW_REQUESTS = [
+  {
+    origin_id: 101, // SCL
+    destination_id: 102, // MIA
+    departure_date: "2025-09-20T10:00:00Z",
+    capacity_requested: "5000",
+    cargo_type_id: 1, // Fruta Fresca
+    product_description: "Cajas de arándanos frescos",
+    request_id: "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+    exporter_id: "exp-001",
+    request_status: "Abierta",
+    created_date: "2025-08-16T16:50:45.077Z",
+  },
+  {
+    origin_id: 101, // SCL
+    destination_id: 103, // JFK
+    departure_date: "2025-09-22T15:30:00Z",
+    capacity_requested: "800",
+    cargo_type_id: 2, // Electrónicos
+    product_description: "Componentes de alta sensibilidad",
+    request_id: "b2c3d4e5-f6a7-8901-2345-67890abcdef1",
+    exporter_id: "exp-001",
+    request_status: "Cerrada",
+    created_date: "2025-08-15T11:20:00.000Z",
+  }
+];
+
+export const MOCK_FORWARDER_OFFERS: ForwarderOffer[] = [
+  {
+    offerId: 'OFF-FWD-001',
+    forwarderName: 'Agencia Global',
+    costPerKg: 2.45,
+    airline: 'LATAM Cargo',
+    etd: new Date('2025-09-20T10:00:00Z'),
+    eta: new Date('2025-09-21T08:30:00Z'),
+    totalCapacityOfferedKg: 5000,
+    notes: 'Tarifa válida por 24 horas. Incluye todos los cargos locales en origen.'
+  },
+  {
+    offerId: 'OFF-FWD-002',
+    forwarderName: 'Cargo Express',
+    costPerKg: 2.55,
+    airline: 'Atlas Air',
+    etd: new Date('2025-09-20T14:00:00Z'),
+    eta: new Date('2025-09-21T12:00:00Z'),
+    totalCapacityOfferedKg: 5000,
+  },
+  {
+    offerId: 'OFF-FWD-003',
+    forwarderName: 'Logística Rápida',
+    costPerKg: 2.30,
+    airline: 'Avianca Cargo',
+    etd: new Date('2025-09-21T09:00:00Z'),
+    eta: new Date('2025-09-22T07:00:00Z'),
+    totalCapacityOfferedKg: 3000, // Oferta parcial
+    notes: 'Ofrecemos 3000kg en este vuelo. Podemos cubrir el resto en un vuelo posterior.'
+  }
 ];

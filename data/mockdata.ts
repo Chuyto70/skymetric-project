@@ -41,7 +41,12 @@ export const mockOffers: Offer[] = [
     cost_per_kg_usd: "2.50",
     temp_awb: "AWB-789123",
     cancellation_conditions: "Cancelación con 48h de antelación sin penalidad.",
-    offer_status: "Publicada",
+    status_offer: {
+      status_name: "Publicada",
+      step: 1,
+      status_id: 1,
+      description:"Descripcion"
+    },
     cargo_arrival_date: "2024-10-24T10:00:00Z",
     creation_date: "2024-10-01T09:00:00Z",
     transit_time: 4,
@@ -62,7 +67,12 @@ export const mockOffers: Offer[] = [
     cost_per_kg_usd: "2.50",
     temp_awb: "AWB-789123",
     cancellation_conditions: "Cancelación con 48h de antelación sin penalidad.",
-    offer_status: "Publicada",
+    status_offer: {
+      status_name: "Publicada",
+      step: 1,
+      status_id: 1,
+      description:"Descripcion"
+    },
     cargo_arrival_date: "2024-10-24T10:00:00Z",
     creation_date: "2024-10-01T09:00:00Z",
     transit_time: 4,
@@ -83,7 +93,12 @@ export const mockOffers: Offer[] = [
     cost_per_kg_usd: "2.50",
     temp_awb: "AWB-789123",
     cancellation_conditions: "Cancelación con 48h de antelación sin penalidad.",
-    offer_status: "Publicada",
+    status_offer: {
+      status_name: "Publicada",
+      step: 1,
+      status_id: 1,
+      description:"Descripcion"
+    },
     cargo_arrival_date: "2024-10-24T10:00:00Z",
     creation_date: "2024-10-01T09:00:00Z",
     transit_time: 4,

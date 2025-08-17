@@ -65,7 +65,7 @@ export function EditOfferDialog({ setOpen, dataPromotion, offer }: EditOfferDial
       flight_departure_date: offer.flight_departure_date ? new Date(offer.flight_departure_date) : undefined,
       flight_landing_date: offer.flight_landing_date ? new Date(offer.flight_landing_date) : undefined,
       cargo_arrival_date: offer.cargo_arrival_date ? new Date(offer.cargo_arrival_date) : undefined,
-      offer_status: offer.offer_status
+      offer_status: offer.status_offer?.status_name || "Publicada",
     },
     mode: "onChange",
   });

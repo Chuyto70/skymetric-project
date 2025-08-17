@@ -16,6 +16,15 @@ export async function getOffers(): Promise<{ ok: boolean, data: Offer[], error?:
     }
 }
 
+export async function getOfferById(offerId: string): Promise<{ ok: boolean, data: Offer | null, error?: any }> {
+    try {
+        const response = await apiClient.get(`/offers/${offerId}`);
+        return { ok: true, data: response.data };
+    } catch (error) {
+        return { ok: false, data: null, error: error };
+    }
+}
+
 export async function getOffersWithParams(params: any): Promise<{ ok: boolean, data: Offer[], error?: any }> {
     try {
         const response = await apiClient.get('/offers', { params });
@@ -79,7 +88,7 @@ export async function createOffer(data: CreateOffer): Promise<{ ok: boolean, dat
           cost_per_kg_usd: '',
           temp_awb: '',
           cancellation_conditions: '',
-          offer_status: ''
+          status_offer: undefined
         }, error: error.detail };
     }
 }

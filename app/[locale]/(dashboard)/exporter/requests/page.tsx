@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { getTranslations } from "next-intl/server";
-import { ExporterRequest, Promotion } from "@/lib/types";
+import { ExporterRequest, IRequest_V2, Promotion } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
 import Link from "next/link";
@@ -9,8 +9,7 @@ import { getPromotion } from "@/lib/offers.actions";
 import { getRequests } from "@/lib/requests.actions";
 
 
-// Esta función mapea los datos crudos del backend a la estructura que usará la UI
-function mapRequests(rawRequests: any[], masterData: Promotion): ExporterRequest[] {
+function mapRequests(rawRequests: IRequest_V2[], masterData: Promotion): ExporterRequest[] {
     // En un caso real, necesitaríamos un endpoint que nos diga cuántas ofertas tiene cada solicitud.
     // Por ahora, lo simulamos.
     const mockOffersCount: { [key: string]: number } = {
@@ -27,7 +26,12 @@ function mapRequests(rawRequests: any[], masterData: Promotion): ExporterRequest
         departureDate: raw.departure_date,
         capacityRequested: parseInt(raw.capacity_requested, 10) || 0,
         productDescription: raw.product_description,
-        requestStatus: raw.request_status,
+        requestStatus: 
+            raw.status_request?.status_name === "Abierta" ||
+            raw.status_request?.status_name === "Cerrada" ||
+            raw.status_request?.status_name === "Parcialmente Cubierta"
+                ? raw.status_request.status_name
+                : "Abierta",
         offersCount: mockOffersCount[raw.request_id] || 0,
     }));
 }

@@ -297,6 +297,9 @@ export function RequestForm({ masterData, initialData }: RequestFormProps) {
               </FormItem>
             )}
           />
+          <FormField control={form.control} name="volumetric_dimensions" render={({ field }) => (
+                <FormItem className="md:col-span-2"><FormLabel>Dimensiones Volumétricas</FormLabel><Input placeholder="Ej: 120x100x80 cm" {...field} /><FormMessage /></FormItem>
+            )}/>
         </div>
         <FormField
           control={form.control}

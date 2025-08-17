@@ -144,8 +144,8 @@ export function OffersTable({ offers, dataPromotion }: OffersTableProps) {
                       <TableCell className="hidden sm:table-cell">{offer.capacity_total} {offer.capacity_unit}</TableCell>
                       <TableCell>${offer.cost_per_kg_usd}</TableCell>
                       <TableCell>
-                        <Badge variant={getStatusBadgeVariant(offer.offer_status)}>
-                          {offer.offer_status}
+                        <Badge variant={getStatusBadgeVariant(offer.status_offer?.status_name || 'unknown')}>
+                          {offer.status_offer?.status_name || 'Desconocido'}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right space-x-2">

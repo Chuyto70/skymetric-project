@@ -26,7 +26,7 @@ export interface Offer {
   cost_per_kg_usd: string;
   temp_awb: string;
   cancellation_conditions: string;
-  offer_status: string;
+  status_offer: StatusOffer | undefined;
 }
 
 
@@ -49,6 +49,20 @@ export interface ExporterRequest {
   offersCount: number; 
 }
 
+export interface StatusRequest {
+    status_name: string;
+    step:        number;
+    description: string;
+    status_id:   number;
+}
+
+export interface StatusOffer {
+    status_name: string;
+    step:        number;
+    description: string;
+    status_id:   number;
+}
+
 export interface IRequest_V2 {
     origin_id:             number;
     destination_id:        number;
@@ -63,7 +77,7 @@ export interface IRequest_V2 {
     special_requests:      string;
     request_id:            string;
     exporter_id:           string;
-    request_status:        string;
+    status_request:        StatusRequest | undefined;
     created_date:          Date;
     updated_at:            Date;
 }
@@ -81,6 +95,16 @@ export interface CreateRequest {
     max_cost_usd:          number | undefined;
     special_requests:      string | undefined;
 }
+
+export interface RequestFromOfferPayload {
+  offer_id: string;
+  capacity_requested: number;
+  product_description: string;
+  required_temperature?: string;
+  volumetric_dimensions?: string;
+  special_requests?: string;
+}
+
 
 // Interfaz para la oferta específica de un forwarder a una solicitud
 export interface ForwarderOffer {

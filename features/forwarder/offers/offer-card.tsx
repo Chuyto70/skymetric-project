@@ -1,8 +1,11 @@
 // OfferCard.tsx
 // Reemplaza tu componente con este código.
 
+import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress"; // De shadcn/ui
 import type { Offer, Airline, Airport, CargoType } from "@/lib/types"; // Importa tus tipos
+import { Send } from "lucide-react";
+import Link from "next/link";
 import { useMemo } from "react";
 
 // Pequeño componente auxiliar (sin cambios)
@@ -28,8 +31,6 @@ function formatFlightDate(dateString: string): string {
 // Las nuevas props que el componente espera
 interface OfferCardProps {
   offer: Offer;
-  // Este dato no viene en el objeto `Offer`, así que debe pasarse por separado.
-  // Podría ser un valor calculado o un dato fijo. Mira la nota abajo.
   airlines: Airline[];
   airports: Airport[];
   cargoTypes: CargoType[];
@@ -43,7 +44,6 @@ export function OfferCard({
 }: OfferCardProps) {
   
   
-  // Usamos useMemo para evitar recalcular estos datos en cada render.
   // Esto busca los names correspondientes a los IDs de la oferta.
   const displayData = useMemo(() => {
     const airline = airlines?.find(a => a.airline_id === offer.airline_id);
@@ -90,6 +90,15 @@ export function OfferCard({
           </span>
         </div>
         <Progress value={capacityPercentage} className="h-2" />
+      </div>
+
+      <div className="mt-6 flex w-full">
+        <Button asChild className="w-full">
+          <Link href={`/exporter/requests/from-offer/${offer.offer_id}`}>
+            <Send className="mr-2 h-4 w-4" />
+            Solicitar
+          </Link>
+        </Button>
       </div>
     </div>
   );

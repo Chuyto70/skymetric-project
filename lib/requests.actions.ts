@@ -51,7 +51,38 @@ export async function createRequest(data: CreateRequest): Promise<{ ok: boolean,
             special_requests: "",
             request_id: "",
             exporter_id: "",
-            request_status: "",
+            status_request: undefined,
+            created_date: new Date(),
+            updated_at: new Date()
+        }, error: error.detail };
+    }
+}
+
+export async function createRequestFromOffer(data: any): Promise<{ ok: boolean, data: IRequest_V2, error?: any }> {
+    try {
+        const response = await apiClient.post("/requests/request-offer", data, {
+            headers: {
+                "Accept": "application/json",
+                'Content-Type': 'application/json',
+            }
+        });
+        return { ok: true, data: response.data };
+    } catch (error: any) {
+        return { ok: false, data: {
+            origin_id: 0,
+            destination_id: 0,
+            destination_city: 0,
+            departure_date: new Date(),
+            capacity_requested: "",
+            cargo_type_id: 0,
+            product_description: "",
+            required_temperature: "",
+            volumetric_dimensions: "",
+            max_cost_usd: "",
+            special_requests: "",
+            request_id: "",
+            exporter_id: "",
+            status_request: undefined,
             created_date: new Date(),
             updated_at: new Date()
         }, error: error.detail };
@@ -102,9 +133,9 @@ export async function updateRequest(id: string, data: CreateRequest): Promise<{ 
             special_requests: "",
             request_id: "",
             exporter_id: "",
-            request_status: "",
             created_date: new Date(),
-            updated_at: new Date()
+            updated_at: new Date(),
+            status_request: undefined
         }, error: error.detail };
     }
 }

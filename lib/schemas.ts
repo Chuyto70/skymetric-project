@@ -61,3 +61,16 @@ export const offerFilterSchema = z.object({
 
 export type OfferFilterValues = z.infer<typeof offerFilterSchema>;
 
+export const requestFilterSchema = z.object({
+  origin_id: z.number().optional(),
+
+  destination_id: z.number().optional(),
+
+  departure_date: z.date().optional(),
+
+  cargo_type_id: z.number().optional(),
+});
+
+
+export type RequestFilterValues = z.infer<typeof requestFilterSchema>;
+

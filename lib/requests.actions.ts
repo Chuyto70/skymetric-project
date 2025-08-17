@@ -23,6 +23,16 @@ export async function getRequestById(id: string): Promise<{ ok: boolean, data: I
     }
 }
 
+export async function getRequestsWithParams(params: Record<string, any>): Promise<{ ok: boolean, data: IRequest_V2[], error?: any }> {
+    try {
+        const response = await apiClient.get('/requests', { params });
+        
+        return { ok: true, data: response.data };
+    } catch (error) {
+        return { ok: false, data: [], error: error };
+    }
+}
+
 export async function createRequest(data: CreateRequest): Promise<{ ok: boolean, data: IRequest_V2, error?: any }> {
     
     try {

@@ -1,75 +1,88 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowRight, Plane, Calendar, Weight, DollarSign, Building } from "lucide-react";
+import { ArrowRight, Calendar, Scale, DollarSign, Tag, FileText, Send } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { IRequest } from "@/lib/types";
-import { Separator } from "@radix-ui/react-select";
-
+import { IRequest_V2, Promotion } from "@/lib/types";
+import { Separator } from "@/components/ui/separator";
+import { useMemo } from "react";
 
 // Helper para formatear fechas
-const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('es-VE', { month: 'short', day: 'numeric' }) + ' - ' + date.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit', hour12: false });
+const formatDate = (date: Date) => {
+  if (!date) return "N/A";
+  return new Date(date).toLocaleDateString('es-VE', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-export function RequestCard({ request }: { request: IRequest }) { // Destructured props for clarity
+// Nuevas props que incluyen los datos maestros para mapeo
+interface RequestCardProps {
+  request: IRequest_V2;
+  masterData: Promotion; // Necesario para obtener los nombres de los aeropuertos
+}
 
+export function RequestCard({ request, masterData }: RequestCardProps) {
+
+  // Mapeamos los IDs a nombres para una visualización clara
+  const displayData = useMemo(() => {
+    const origin = masterData.airports.find(a => a.airport_id === request.origin_id);
+    const destination = masterData.airports.find(a => a.airport_id === request.destination_id);
+    return {
+      originCode: origin?.iata_code ?? `ID: ${request.origin_id}`,
+      destinationCode: destination?.iata_code ?? `ID: ${request.destination_id}`,
+    };
+  }, [request, masterData.airports]);
+
+  const capacityRequested = parseFloat(request.capacity_requested);
+  const maxCost = request.max_cost_usd ? parseFloat(request.max_cost_usd) : null;
 
   return (
     <motion.div
-      initial="hidden" // Apply initial state
-      animate="visible" // Animate to visible state
-      className="h-full" // Ensure motion.div takes full height if in a grid/flex container
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+      className="h-full"
     >
-      <Card className="flex flex-col h-full bg-card/70 backdrop-blur-sm border-border/80 hover:bg-card hover:shadow-lg transition-all duration-300 group">
+      <Card className="flex flex-col h-full bg-card/80 backdrop-blur-sm border-border/80 hover:border-primary/80 hover:shadow-lg transition-all duration-300 group">
         <CardHeader className="pb-4">
           <div className="flex justify-between items-start">
-            <CardTitle className="text-base font-bold flex items-center gap-3">
-              {request.origin || 'N/A'} <ArrowRight className="h-5 w-5 text-primary" /> {request.destination || 'N/A'}
+            <CardTitle className="text-lg font-bold flex items-center gap-2">
+              {displayData.originCode} <ArrowRight className="h-5 w-5 text-muted-foreground" /> {displayData.destinationCode}
             </CardTitle>
-            <Badge variant="outline" className="flex items-center gap-1.5">
-              <Plane className="h-3 w-3" /> ID: {request.airlineId}
+            <Badge variant="outline">
+              {request.status_request?.status_name || 'Abierta'}
             </Badge>
           </div>
         </CardHeader>
 
-        <CardContent className="flex-grow space-y-4">
-          <div className="flex items-center text-sm text-muted-foreground">
-            <Calendar className="mr-2 h-4 w-4" />
-            <div>
-              <p><span className="font-medium text-foreground">Salida:</span> {formatDate(request.departure)}</p>
-              <p><span className="font-medium text-foreground">Llegada:</span> {formatDate(request.arrival)}</p>
+        <CardContent className="flex-grow space-y-3 text-sm">
+            <div className="flex items-center text-muted-foreground">
+                <Tag className="mr-2 h-4 w-4" />
+                <span className="font-medium text-foreground">{request.product_description}</span>
             </div>
-          </div>
-          <Separator />
-          <div className="flex justify-between items-center text-sm">
-            <div className="flex items-center">
-              <Weight className="mr-2 h-4 w-4 text-muted-foreground" />
-              <span className="font-bold text-foreground text-lg">{request.availableWeight}</span>
-              <span className="ml-1 text-muted-foreground">{request.weightUnit}</span>
+             <div className="flex items-center text-muted-foreground">
+                <Scale className="mr-2 h-4 w-4" />
+                <span>Capacidad solicitada:</span>
+                <span className="font-bold text-foreground ml-1.5">{capacityRequested.toLocaleString('es-CL')} kg</span>
             </div>
-             {request.availableVolume && (
-               <div className="flex items-center">
-                  <Building className="mr-2 h-4 w-4 text-muted-foreground" />
-                  <span className="font-bold text-foreground text-lg">{request.availableVolume}</span>
-                  <span className="ml-1 text-muted-foreground">{request.volumeUnit}</span>
-               </div>
-             )}
-          </div>
+            <div className="flex items-center text-muted-foreground">
+                <Calendar className="mr-2 h-4 w-4" />
+                <span>Fecha deseada:</span>
+                <span className="font-medium text-foreground ml-1.5">{formatDate(request.departure_date)}</span>
+            </div>
         </CardContent>
         
         <CardFooter className="flex flex-col items-stretch pt-4">
-           <div className="flex items-center justify-center mb-4 p-3 rounded-lg bg-green-500/10 text-green-600 dark:text-green-400">
-             <DollarSign className="mr-2 h-5 w-5" />
-             <span className="text-xl font-bold">{request.pricePerKg}</span>
-             <span className="ml-1.5 text-sm text-muted-foreground self-end">/ kg</span>
-           </div>
-          <Button className="w-full group-hover:bg-primary/90 transition-colors">
-            Ver Detalles
-            <ArrowRight className="ml-2 h-4 w-4 transform transition-transform duration-300 group-hover:translate-x-1" />
+            {maxCost && (
+              <div className="flex items-center justify-center mb-3 p-2 rounded-md bg-muted text-muted-foreground text-xs">
+                <DollarSign className="mr-2 h-4 w-4" />
+                <span>Presupuesto Máx:</span>
+                <span className="font-semibold text-foreground ml-1.5">${maxCost.toFixed(2)} / kg</span>
+              </div>
+            )}
+          <Button className="w-full">
+            <Send className="mr-2 h-4 w-4" />
+            Hacer Oferta
           </Button>
         </CardFooter>
       </Card>

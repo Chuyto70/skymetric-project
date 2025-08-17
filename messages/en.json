@@ -39,6 +39,7 @@
     "table": {
       "title": "My Offers",
       "description": "Manage your offers effectively.",
+      "requests": "Requests",
       "pagination": {
         "showing": "Showing",
         "rowsPerPage": "Rows per page",

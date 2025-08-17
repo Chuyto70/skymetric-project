@@ -28,10 +28,11 @@ import {
 } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Edit, Trash, ChevronLeft, ChevronRight } from "lucide-react";
+import { Edit, Trash, ChevronLeft, ChevronRight, Inbox } from "lucide-react";
 import { EditOfferDialog } from "./edit-offer-form";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { deleteOfferAndRevalidate } from "@/lib/offers.actions";
+import Link from "next/link";
 
 interface OffersTableProps {
   offers: Offer[];
@@ -131,6 +132,7 @@ export function OffersTable({ offers, dataPromotion }: OffersTableProps) {
                   <TableHead className="hidden sm:table-cell">{t('capacity')}</TableHead>
                   <TableHead>{t('cost')}</TableHead>
                   <TableHead>{t('status')}</TableHead>
+                  <TableHead>{t('requests')}</TableHead>
                   <TableHead className="text-right">{t('actions')}</TableHead>
                 </TableRow>
               </TableHeader>
@@ -143,11 +145,21 @@ export function OffersTable({ offers, dataPromotion }: OffersTableProps) {
                       <TableCell className="hidden md:table-cell">{new Date(offer.flight_departure_date).toLocaleDateString("es-CL")}</TableCell>
                       <TableCell className="hidden sm:table-cell">{offer.capacity_total} {offer.capacity_unit}</TableCell>
                       <TableCell>${offer.cost_per_kg_usd}</TableCell>
-                      <TableCell>
+                      <TableCell> 
                         <Badge variant={getStatusBadgeVariant(offer.status_offer?.status_name || 'unknown')}>
                           {offer.status_offer?.status_name || 'Desconocido'}
                         </Badge>
                       </TableCell>
+                      <TableCell>
+                          <Button variant="ghost" asChild size="sm">
+                            <Link href={`/forwarder/offers/${offer.offer_id}`}>
+                              <Badge variant={1 > 0 ? "default" : "secondary"}>
+                                <Inbox className="mr-2 h-3 w-3" />
+                                {1}
+                              </Badge>
+                            </Link>
+                          </Button>
+                        </TableCell>
                       <TableCell className="text-right space-x-2">
                         <Button onClick={() => handleEdit(offer)} variant="outline" size="icon">
                           <Edit className="h-4 w-4" />

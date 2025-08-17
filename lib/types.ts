@@ -29,6 +29,13 @@ export interface Offer {
   status_offer: StatusOffer | undefined;
 }
 
+export interface ReceivedRequest {
+  requestId: string;
+  exporterName: string;
+  productDescription: string;
+  capacityRequestedKg: number;
+  status: 'Pendiente';
+}
 
 export interface ExporterRequest {
   requestId: string;

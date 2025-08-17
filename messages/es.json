@@ -39,6 +39,7 @@
     "table": {
       "title": "Mis Ofertas",
       "description": "Aquí puedes ver y gestionar tus ofertas de espacio.",
+      "requests": "Solicitudes",
       "pagination": {
         "rowsPerPage": "Filas por página",
         "page": "Página {page} de {totalPages}",

@@ -1,5 +1,5 @@
 
-import type { Offer, Airline, Airport, CargoType, PendingBookingRequest, ActiveShipment, Request, IRequest, ForwarderOffer } from "@/lib/types"; // Ajusta la ruta a tus tipos
+import type { Offer, Airline, Airport, CargoType, PendingBookingRequest, ActiveShipment, Request, IRequest, ForwarderOffer, ReceivedRequest } from "@/lib/types"; // Ajusta la ruta a tus tipos
 
 // --- Datos Maestros ---
 
@@ -138,6 +138,23 @@ export const MOCK_ACTIVE_SHIPMENTS: ActiveShipment[] = [
     productDescription: 'Cerezas Frescas',
   },
   // ... puedes añadir más embarques aquí
+];
+
+export const MOCK_RECEIVED_REQUESTS: ReceivedRequest[] = [
+  {
+    requestId: 'REQ-EXP-A01',
+    exporterName: 'Frutas del Sur S.A.',
+    productDescription: 'Cerezas Frescas de Exportación',
+    capacityRequestedKg: 2500,
+    status: 'Pendiente',
+  },
+  {
+    requestId: 'REQ-EXP-B02',
+    exporterName: 'Andes Harvest',
+    productDescription: 'Arándanos Premium',
+    capacityRequestedKg: 1500,
+    status: 'Pendiente',
+  },
 ];
 
 export const MOCK_REQUESTS: IRequest[] = [

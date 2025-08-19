@@ -20,7 +20,7 @@ export default async function RequestFromOfferPage({ params }: { params: Promise
     <div className="space-y-6 w-full mx-auto">
       <div>
         <Button variant="ghost" asChild className="mb-4">
-          <Link href="/exporter/search">
+          <Link href="/exporter/search-space">
             <ArrowLeft className="mr-2 h-4 w-4" />
             Volver a la Búsqueda
           </Link>

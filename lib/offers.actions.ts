@@ -3,13 +3,41 @@
 "use server";
 import { cookies } from 'next/headers';
 import apiClient from './api';
-import { CreateOffer, EditOffer, Offer, Promotion } from "@/lib/types";
+import { CreateOffer, EditOffer, IRequest_V2, Offer, Promotion } from "@/lib/types";
 import { revalidatePath } from 'next/cache';
 
 
 export async function getOffers(): Promise<{ ok: boolean, data: Offer[], error?: any }> {
     try {
         const response = await apiClient.get('/offers');
+        return { ok: true, data: response.data };
+    } catch (error) {
+        return { ok: false, data: [], error: error };
+    }
+}
+
+export async function getOfferById(offerId: string): Promise<{ ok: boolean, data: Offer | null, error?: any }> {
+    try {
+        const response = await apiClient.get(`/offers/${offerId}`);
+        return { ok: true, data: response.data };
+    } catch (error) {
+        return { ok: false, data: null, error: error };
+    }
+}
+
+export async function getRequestsForOffer(offerId: string): Promise<{ ok: boolean, data: IRequest_V2[], error?: any }> {
+    try {
+        const response = await apiClient.get(`/offers/${offerId}/requests`);
+
+        return { ok: true, data: response.data };
+    } catch (error) {
+        return { ok: false, data: [], error: error };
+    }
+} 
+
+export async function getOffersWithParams(params: any): Promise<{ ok: boolean, data: Offer[], error?: any }> {
+    try {
+        const response = await apiClient.get('/offers', { params });
         return { ok: true, data: response.data };
     } catch (error) {
         return { ok: false, data: [], error: error };
@@ -70,7 +98,7 @@ export async function createOffer(data: CreateOffer): Promise<{ ok: boolean, dat
           cost_per_kg_usd: '',
           temp_awb: '',
           cancellation_conditions: '',
-          offer_status: ''
+          status_offer: undefined
         }, error: error.detail };
     }
 }

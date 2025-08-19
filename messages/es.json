@@ -39,6 +39,7 @@
     "table": {
       "title": "Mis Ofertas",
       "description": "Aquí puedes ver y gestionar tus ofertas de espacio.",
+      "requests": "Solicitudes",
       "pagination": {
         "rowsPerPage": "Filas por página",
         "page": "Página {page} de {totalPages}",
@@ -144,7 +145,8 @@
       "maxBudget": "Presupuesto Máx. (USD/kg)",
       "productDescription": "Descripción del Producto",
       "specialRequirements": "Requerimientos Especiales",
-      "airline": "Aerolínea"
+      "airline": "Aerolínea",
+      "minCapacity": "Capacidad Mínima (Kg)"
     },
     "placeholders": {
       "any": "Cualquiera",

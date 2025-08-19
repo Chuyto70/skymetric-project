@@ -1,3 +1,5 @@
+/* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -5,67 +7,82 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Promotion, IRequest } from "@/lib/types";
+import { format } from "date-fns";
+import { CalendarIcon, XCircle } from "lucide-react";
+import { Promotion, IRequest_V2 } from "@/lib/types";
+import { getRequestsWithParams } from "@/lib/requests.actions"; 
+import { useDebounce } from "@/hooks/use-debounce"; 
+import { requestFilterSchema, RequestFilterValues } from "@/lib/schemas";
+
+// Componentes UI
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
-import { CalendarIcon, XCircle } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { format } from "date-fns";
 import { RequestCard } from "@/features/exporter/request-card";
 import AirportCombobox from "../offers/airport-select-content";
-import { MOCK_REQUESTS } from "@/data/mockdata";
+import { cn } from "@/lib/utils";
 
 // Tipos para las props del componente
 interface DemandsViewProps {
-  initialDemands: IRequest[];
+  initialDemands: IRequest_V2[];
   masterData: Promotion;
 }
 
-// Esquema de validación para los filtros
-const filterSchema = z.object({
-  origin_id: z.number().optional(),
-  destination_id: z.number().optional(),
-  flight_departure_date: z.date().optional(),
-  cargo_type_id: z.number().optional(),
-});
-
-type FilterValues = z.infer<typeof filterSchema>;
-
 export default function DemandsView({ initialDemands, masterData }: DemandsViewProps) {
-  const t = useTranslations("SearchOffers"); // Reutilizamos traducciones de la búsqueda
-  const [filteredDemands, setFilteredDemands] = useState<IRequest[]>(initialDemands);
+  const t = useTranslations("SearchOffers");
+  const [filteredDemands, setFilteredDemands] = useState<IRequest_V2[]>(initialDemands);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const form = useForm<FilterValues>({
-    resolver: zodResolver(filterSchema),
+  
+  const form = useForm<RequestFilterValues>({
+    resolver: zodResolver(requestFilterSchema),
+    defaultValues: {},
   });
 
-  const filters = form.watch();
+  const watchedFilters = form.watch();
+  const debouncedFilters = useDebounce(watchedFilters, 500);
 
-  // Lógica de filtrado
   useEffect(() => {
-    let demands = [...initialDemands];
+    console.log("Filtros aplicados:", debouncedFilters);
 
-    if (filters.origin_id) {
-      const originName = masterData.airports.find(a => a.airport_id === filters.origin_id)?.name;
-      demands = demands.filter(req => req.origin === originName);
-    }
-    if (filters.destination_id) {
-      const destName = masterData.airports.find(a => a.airport_id === filters.destination_id)?.name;
-      demands = demands.filter(req => req.destination === destName);
-    }
-    if (filters.flight_departure_date) {
-      demands = demands.filter(req =>
-          new Date(req.arrival).toDateString() === filters.flight_departure_date?.toDateString()
-      );
-    }
-    // NOTA: El filtro por tipo de carga requeriría añadir ese campo a la interfaz de Request.
-    // Lo omitimos por ahora para ser consistentes con la interfaz actual.
-
-    setFilteredDemands(demands);
+    if (Object.values(debouncedFilters).every(v => v === undefined || !v)) return;
+    fetchFilteredDemands(debouncedFilters);
+  }, [JSON.stringify(debouncedFilters)]);
+  
+  useEffect(() => {
+    fetchFilteredDemands(debouncedFilters);
   }, []);
+
+  const fetchFilteredDemands = async (filters: RequestFilterValues) => {
+    setIsLoading(true); 
+    
+    // Prepara los parámetros para la API, formateando la fecha si existe
+    const paramsToSend: Record<string, any> = { ...filters };
+    if (filters.departure_date) {
+      paramsToSend.departure_date = format(filters.departure_date, "yyyy-MM-dd");
+    }
+
+    try {
+      // Llama a tu server action para obtener los datos
+      const result = await getRequestsWithParams(paramsToSend);
+      if (result.ok) {
+        setFilteredDemands(result.data);
+      } else {
+        console.error("Error fetching demands:", result.error);
+      }
+    } catch (error) {
+      console.error("Critical error fetching demands:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleClearFilters = () => {
+    form.reset();
+    setFilteredDemands(initialDemands);
+  };
 
   return (
     <div className="space-y-8">
@@ -73,7 +90,7 @@ export default function DemandsView({ initialDemands, masterData }: DemandsViewP
       <div className="p-6 border rounded-lg bg-card text-card-foreground">
         <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-semibold">{t('filtersTitle')}</h2>
-            <Button variant="ghost" size="sm" onClick={() => form.reset()}>
+            <Button variant="ghost" size="sm" onClick={handleClearFilters}>
                 <XCircle className="mr-2 h-4 w-4"/>
                 {t('clearFilters')}
             </Button>
@@ -85,7 +102,7 @@ export default function DemandsView({ initialDemands, masterData }: DemandsViewP
                 <FormLabel>{t('fields.origin')}</FormLabel>
                 <AirportCombobox
                   airports={masterData.airports}
-                  onSelect={field.onChange}
+                  onSelect={(value) => field.onChange(value ? Number(value) : undefined)}
                   placeholder={t('placeholders.any')}
                   value={String(field.value || '')}
                 />
@@ -95,14 +112,14 @@ export default function DemandsView({ initialDemands, masterData }: DemandsViewP
               <FormItem>
                 <FormLabel>{t('fields.destination')}</FormLabel>
                 <AirportCombobox
-                    airports={masterData.airports}
-                    onSelect={field.onChange}
-                    placeholder={t('placeholders.any')}
-                    value={String(field.value || '')}
-                 />
+                  airports={masterData.airports}
+                  onSelect={(value) => field.onChange(value ? Number(value) : undefined)}
+                  placeholder={t('placeholders.any')}
+                  value={String(field.value || '')}
+                />
               </FormItem>
             )}/>
-            <FormField control={form.control} name="flight_departure_date" render={({ field }) => (
+            <FormField control={form.control} name="departure_date" render={({ field }) => (
               <FormItem>
                 <FormLabel>{t('fields.date')}</FormLabel>
                 <Popover>
@@ -113,24 +130,17 @@ export default function DemandsView({ initialDemands, masterData }: DemandsViewP
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0">
-                    <Calendar 
-                      mode="single" 
-                      selected={field.value} 
-                      onSelect={field.onChange}
-                      disabled={{
-                        before: new Date()
-                      }}
-                    />
+                    <Calendar mode="single" selected={field.value} onSelect={field.onChange} disabled={{ before: new Date() }}/>
                   </PopoverContent>
                 </Popover>
               </FormItem>
             )}/>
-             <FormField control={form.control} name="cargo_type_id" render={({ field }) => (
+            <FormField control={form.control} name="cargo_type_id" render={({ field }) => (
               <FormItem>
                 <FormLabel>{t('fields.cargoType')}</FormLabel>
-                <Select onValueChange={field.onChange} value={String(field.value || '')}>
-                  <FormControl><SelectTrigger className="w-full"><SelectValue placeholder={t('placeholders.any')} /></SelectTrigger></FormControl>
-                  <SelectContent>{masterData.cargo_types.map((c, index) => <SelectItem key={index} value={String(c.cargo_type_id)}>{c.name}</SelectItem>)}</SelectContent>
+                <Select onValueChange={(value) => field.onChange(value ? Number(value) : undefined)} value={String(field.value || '')}>
+                  <FormControl><SelectTrigger className="w-full"><SelectValue placeholder={t('placeholders.any')}/></SelectTrigger></FormControl>
+                  <SelectContent>{masterData.cargo_types.map((c) => <SelectItem key={c.cargo_type_id} value={String(c.cargo_type_id)}>{c.name}</SelectItem>)}</SelectContent>
                 </Select>
               </FormItem>
             )}/>
@@ -141,10 +151,12 @@ export default function DemandsView({ initialDemands, masterData }: DemandsViewP
       {/* Sección de Resultados */}
       <div>
         <h2 className="text-xl font-semibold mb-4">Demandas de Espacio ({filteredDemands?.length})</h2>
-        {MOCK_REQUESTS.length > 0 ? (
+        {isLoading ? (
+            <div className="text-center py-12 text-muted-foreground"><p>Buscando demandas...</p></div>
+        ) : filteredDemands.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {MOCK_REQUESTS.map((request, index) => (
-              <RequestCard key={index} request={request} />
+            {filteredDemands.map((request) => (
+              <RequestCard key={request.request_id} request={request} masterData={masterData} />
             ))}
           </div>
         ) : (

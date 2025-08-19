@@ -22,7 +22,7 @@ import { Promotion } from "@/lib/types";
 
 interface AirportComboboxProps {
   airports: Promotion["airports"];
-  value?: string;
+  value?: string | number;
   onSelect: (id: string) => void;
   placeholder?: string;
 }

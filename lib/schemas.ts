@@ -40,3 +40,37 @@ export const formSchema = (t: any) =>
         path: ['unit_to_kg'],
       }
     );
+
+
+
+export const offerFilterSchema = z.object({
+  origin_id: z.number().optional(),
+  destination_id: z.number().optional(),
+
+  max_price: z.number().positive("El precio debe ser positivo").optional(),
+
+  airline_id: z.number().optional(),
+
+  cargo_type_id: z.number().optional(),
+
+  min_capacity_kg: z.number().positive("La capacidad debe ser positiva").optional(),
+
+  departure_date: z.date().optional(),
+
+});
+
+export type OfferFilterValues = z.infer<typeof offerFilterSchema>;
+
+export const requestFilterSchema = z.object({
+  origin_id: z.number().optional(),
+
+  destination_id: z.number().optional(),
+
+  departure_date: z.date().optional(),
+
+  cargo_type_id: z.number().optional(),
+});
+
+
+export type RequestFilterValues = z.infer<typeof requestFilterSchema>;
+

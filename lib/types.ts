@@ -26,10 +26,104 @@ export interface Offer {
   cost_per_kg_usd: string;
   temp_awb: string;
   cancellation_conditions: string;
-  offer_status: string;
+  status_offer: StatusOffer | undefined;
+}
+
+export interface ReceivedRequest {
+  requestId: string;
+  exporterName: string;
+  productDescription: string;
+  capacityRequestedKg: number;
+  status: 'Pendiente';
+}
+
+export interface ExporterRequest {
+  requestId: string;
+  exporterId: string;
+  
+  // Mapearemos los IDs a nombres para la UI
+  originName: string;
+  destinationName: string;
+  cargoTypeName: string;
+
+  departureDate: string | Date;
+  capacityRequested: number | string | undefined; // Permitir string para facilitar la edición en formularios
+  productDescription: string;
+  requestStatus: 'Abierta' | 'Cerrada' | 'Parcialmente Cubierta';
+  
+  // Este dato es crucial y probablemente vendrá de otro endpoint o un join.
+  // Lo añadimos para que la UI funcione como se espera.
+  offersCount: number; 
+}
+
+export interface StatusRequest {
+    status_name: string;
+    step:        number;
+    description: string;
+    status_id:   number;
+}
+
+export interface StatusOffer {
+    status_name: string;
+    step:        number;
+    description: string;
+    status_id:   number;
+}
+
+export interface IRequest_V2 {
+    origin_id:             number;
+    destination_id:        number;
+    destination_city:      number;
+    departure_date:        Date;
+    capacity_requested:    string;
+    cargo_type_id:         number;
+    product_description:   string;
+    required_temperature:  string;
+    volumetric_dimensions: string;
+    max_cost_usd:          string;
+    special_requests:      string;
+    request_id:            string;
+    exporter_id:           string;
+    status_request:        StatusRequest | undefined;
+    created_date:          Date;
+    updated_at:            Date;
+}
+
+export interface CreateRequest {
+    origin_id:             number;
+    destination_id:        number;
+    destination_city:      number | string;
+    departure_date:        string;
+    capacity_requested:    number;
+    cargo_type_id:         number;
+    product_description:   string;
+    required_temperature:  string | undefined;
+    volumetric_dimensions: string;
+    max_cost_usd:          number | undefined;
+    special_requests:      string | undefined;
+}
+
+export interface RequestFromOfferPayload {
+  offer_id: string;
+  capacity_requested: number;
+  product_description: string;
+  required_temperature?: string;
+  volumetric_dimensions?: string;
+  special_requests?: string;
 }
 
 
+// Interfaz para la oferta específica de un forwarder a una solicitud
+export interface ForwarderOffer {
+  offerId: string;
+  forwarderName: string;
+  costPerKg: number;
+  airline: string;
+  etd: Date;
+  eta: Date;
+  totalCapacityOfferedKg: number; // Capacidad que ofrece para esta solicitud
+  notes?: string; // Notas o condiciones del forwarder
+}
 
 export interface Request {
   id: string;

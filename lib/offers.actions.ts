@@ -3,8 +3,9 @@
 "use server";
 import { cookies } from 'next/headers';
 import apiClient from './api';
-import { CreateOffer, EditOffer, IRequest_V2, Offer, Promotion } from "@/lib/types";
+import { CreateOffer, EditOffer, IRequest_V2, Offer, OfferForRequestPayload, Promotion } from "@/lib/types";
 import { revalidatePath } from 'next/cache';
+import { OfferForRequestValues } from './schemas';
 
 
 export async function getOffers(): Promise<{ ok: boolean, data: Offer[], error?: any }> {
@@ -162,5 +163,31 @@ export async function deleteOfferAndRevalidate(id_oferta: number | string) {
   } catch (error) {
     console.log("Error al eliminar la oferta:", error);
     return { ok: false, error: { message: "Error al eliminar la oferta." } };
+  }
+}
+
+export async function createOfferForRequest(formData: OfferForRequestPayload, id_request: string | number) {
+  try {
+    if(formData.capacity_unit === 'Kg') {
+      formData.unit_to_kg = 0;
+    }
+    const result = await apiClient.post(`/offers/from-request/${id_request}`, formData, {
+      headers: {
+        "Accept": "application/json",
+        'Content-Type': 'application/json',
+      }
+    });
+    
+    if (result.status === 200) {
+   
+      return { ok: true, data: result.data };
+    }
+    else {
+      return { ok: false, error: { message: "Error al crear la oferta." } };
+    }
+  } catch (error: any) {
+    console.log("Error al crear la oferta:", error);
+    
+    return { ok: false, error: { message: error } };
   }
 }

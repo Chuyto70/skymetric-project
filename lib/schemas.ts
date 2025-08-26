@@ -74,3 +74,26 @@ export const requestFilterSchema = z.object({
 
 export type RequestFilterValues = z.infer<typeof requestFilterSchema>;
 
+
+export const offerForRequestSchema = z.object({
+  airline_id: z.number().min(1, "Aerolínea es requerida."),
+  flight_departure_date: z.date({ error: "Fecha de salida es requerida." }),
+  cargo_arrival_date: z.date({ error: "Fecha de arribo de carga es requerida." }),
+  flight_landing_date: z.date({ error: "Fecha de aterrizaje es requerida." }),
+  capacity_total: z.number().positive("Capacidad debe ser un número positivo."),
+  capacity_unit: z.enum(["Kg", "Pallet", "PMC"]),
+  unit_to_kg: z.number().optional(),
+  cost_per_kg_usd: z.number().positive("Costo debe ser un número positivo."),
+  temp_awb: z.string().min(1, "AWB provisional es requerido."),
+  cancellation_conditions: z.string().optional(),
+}).refine(data => {
+    if (data.capacity_unit !== 'Kg' && (data.unit_to_kg === undefined || data.unit_to_kg <= 0)) {
+      return false;
+    }
+    return true;
+  }, {
+    message: "La equivalencia en kilos es requerida para Pallets o PMC.",
+    path: ["unit_to_kg"],
+});
+
+export type OfferForRequestValues = z.infer<typeof offerForRequestSchema>;

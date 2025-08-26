@@ -1,13 +1,13 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowRight, Calendar, Scale, DollarSign, Tag, FileText, Send } from "lucide-react";
+import { ArrowRight, Calendar, Scale, DollarSign, Tag, Send } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { IRequest_V2, Promotion } from "@/lib/types";
-import { Separator } from "@/components/ui/separator";
 import { useMemo } from "react";
+import { useRouter } from "next/navigation";
 
 // Helper para formatear fechas
 const formatDate = (date: Date) => {
@@ -15,14 +15,15 @@ const formatDate = (date: Date) => {
   return new Date(date).toLocaleDateString('es-VE', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-// Nuevas props que incluyen los datos maestros para mapeo
 interface RequestCardProps {
   request: IRequest_V2;
-  masterData: Promotion; // Necesario para obtener los nombres de los aeropuertos
+  masterData: Promotion;
 }
 
 export function RequestCard({ request, masterData }: RequestCardProps) {
 
+
+  const navigation = useRouter()
   // Mapeamos los IDs a nombres para una visualización clara
   const displayData = useMemo(() => {
     const origin = masterData.airports.find(a => a.airport_id === request.origin_id);
@@ -80,7 +81,7 @@ export function RequestCard({ request, masterData }: RequestCardProps) {
                 <span className="font-semibold text-foreground ml-1.5">${maxCost.toFixed(2)} / kg</span>
               </div>
             )}
-          <Button className="w-full">
+          <Button className="w-full" onClick={() => navigation.push(`/forwarder/requests/${request.request_id}/create-offer`)}>
             <Send className="mr-2 h-4 w-4" />
             Hacer Oferta
           </Button>

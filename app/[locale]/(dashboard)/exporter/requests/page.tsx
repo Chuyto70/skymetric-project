@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { getTranslations } from "next-intl/server";
 import { ExporterRequest, IRequest_V2, Promotion } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
@@ -37,7 +36,7 @@ function mapRequests(rawRequests: IRequest_V2[], masterData: Promotion): Exporte
 }
 
 export default async function MyRequestsPage() {
-  const t = await getTranslations();
+  //const t = await getTranslations();
   
   const [masterData, rawRequests] = await Promise.all([
     getPromotion(),

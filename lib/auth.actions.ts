@@ -5,7 +5,6 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import apiClient from './api';
-import { error } from 'console';
 import { ErrorApiResponse, IAuthUserRegister, RegisterUserResponse } from './types';
 
 

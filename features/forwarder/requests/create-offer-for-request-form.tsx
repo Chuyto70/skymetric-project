@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -63,7 +64,11 @@ export function CreateOfferForRequestForm({ request, masterData }: FormProps) {
         }
     } catch (error) {
         console.log("Error al crear la oferta:", error);
-        toast.error(error?.detail || "Error al crear la oferta");
+        toast.error(
+          (typeof error === "object" && error !== null && "message" in error && typeof (error as any).message === "object" && "detail" in (error as any).message)
+            ? (error as any).message.detail
+            : "Error al crear la oferta"
+        );
     }
   }
 

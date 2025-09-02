@@ -1,7 +1,6 @@
 "use server";
 import axios from 'axios';
 import { cookies } from 'next/headers';
-import { logout } from './auth.actions';
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
 

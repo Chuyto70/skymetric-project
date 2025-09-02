@@ -3,7 +3,7 @@
 
 import { revalidatePath } from "next/cache";
 import apiClient from "./api";
-import { CreateRequest, ForwarderOffer, IRequest_V2, Offer } from "./types";
+import { CreateRequest, IRequest_V2, Offer } from "./types";
 
 export async function getRequests(): Promise<{ ok: boolean, data: IRequest_V2[], error?: any }> {
     try {

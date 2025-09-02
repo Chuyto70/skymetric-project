@@ -1,4 +1,3 @@
-import { getTranslations } from "next-intl/server";
 import { ArrowLeft, Calendar, FileText, Scale, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -11,7 +10,7 @@ import { Suspense } from "react";
 
 export default async function RequestDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const currentParams = await params
-  const t = await getTranslations();
+  //const t = await getTranslations();
   const {data: masterData} = await getPromotion();
   const { data: request } = await getRequestById(currentParams.id);
   const {  data: offers } = await getOffersForRequest(currentParams.id);

@@ -58,8 +58,8 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
             </h2>
          
                 <div className="space-y-4">
-                    {offers.map(offer => (
-                        <ForwarderOfferCard key={offer.offerId} offer={offer} />
+                    {offers.map((offer) => (
+                        <ForwarderOfferCard key={offer.offer_id} offer={offer} masterData={masterData} />
                     ))}
                 </div>
         </div>

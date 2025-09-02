@@ -59,11 +59,11 @@ export function CreateOfferForRequestForm({ request, masterData }: FormProps) {
         } else {
             console.log("Error al crear la oferta:", result.error);
             
-            toast.error("Error al crear la oferta.");
+            toast.error(result.error?.message.detail || "Error al crear la oferta");
         }
     } catch (error) {
-        console.log("Error al crear la oferta:", error);   
-        toast.error("Error al crear la oferta.");
+        console.log("Error al crear la oferta:", error);
+        toast.error(error?.detail || "Error al crear la oferta");
     }
   }
 

@@ -46,7 +46,7 @@ export default async function RequestFromOfferPage({ params }: { params: Promise
       </Card>
 
       {/* Formulario para la solicitud */}
-      <RequestFromOfferForm offer={offer} />
+      <RequestFromOfferForm offer={offer} masterData={promotion} />
     </div>
   );
 }

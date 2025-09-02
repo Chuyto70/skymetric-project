@@ -171,14 +171,19 @@ export async function createOfferForRequest(formData: OfferForRequestPayload, id
     if(formData.capacity_unit === 'Kg') {
       formData.unit_to_kg = 0;
     }
+    // ELIMINAMOS LA Z DE LOS CAMPOS CON FECHA
+    formData.flight_departure_date = formData.flight_departure_date.replace("Z", "");
+    formData.flight_landing_date = formData.flight_landing_date.replace("Z", "");
+    formData.cargo_arrival_date = formData.cargo_arrival_date.replace("Z", "");
+
     const result = await apiClient.post(`/offers/from-request/${id_request}`, formData, {
       headers: {
         "Accept": "application/json",
         'Content-Type': 'application/json',
       }
     });
-    
-    if (result.status === 200) {
+        
+    if (result.status >= 200 && result.status < 300) {
    
       return { ok: true, data: result.data };
     }
@@ -189,5 +194,37 @@ export async function createOfferForRequest(formData: OfferForRequestPayload, id
     console.log("Error al crear la oferta:", error);
     
     return { ok: false, error: { message: error } };
+  }
+}
+
+export async function rejectRequestForOffer(request_id: string | number, offer_id: string | number, reason: string) {
+  try {
+    const response = await apiClient.post(`/offers/${offer_id}/requests/${request_id}/reject`, { reason });
+    console.log("RESPUESTA AL RECHAZAR OFERTA", response.data);
+    if(response.status < 300) {
+      revalidatePath(`/offers/${offer_id}`);
+      return { ok: true };
+    }else {
+      return { ok: false, error: { message: response.data.detail || "Error al rechazar la oferta." } };
+    }
+  } catch (error) {
+    console.log("Error al rechazar la oferta:", error);
+    return { ok: false, error: { message: (error as any)?.detail ? (error as any).detail : "Error al rechazar la oferta." } };
+  }
+}
+
+export async function acceptRequestForOffer(request_id: string | number,offer_id: string | number, awb: string) {
+  try {
+    const response = await apiClient.post(`/orders/from-request/${request_id}`, { awb });
+    console.log("RESPUESTA AL ACEPTAR OFERTA", response.data);
+    if(response.status < 300) {
+      revalidatePath(`/offers/${offer_id}`);
+      return { ok: true };
+    }else {
+      return { ok: false, error: { message: response.data.detail || "Error al aceptar la oferta." } };
+    }
+  } catch (error) {
+    console.log("Error al aceptar la oferta:", error);
+    return { ok: false, error: { message: (error as any)?.detail ? (error as any).detail : "Error al aceptar la oferta." } };
   }
 }

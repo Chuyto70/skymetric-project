@@ -64,7 +64,8 @@
         "cancel": "Cancel",
         "delete": "Delete",
         "description": "Complete the following fields to publish your space offer.",
-        "airline": "Airline"
+        "airline": "Airline",
+        "deleting": "Deleting..."
       }
     },
     "status": {

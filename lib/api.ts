@@ -1,6 +1,7 @@
 "use server";
 import axios from 'axios';
 import { cookies } from 'next/headers';
+import { logout } from './auth.actions';
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
 
@@ -31,9 +32,14 @@ apiClient.interceptors.response.use(
     return response;
   },
   (error) => {
-    console.log("**** ERROR FROM API ****", error.response.data);
+    // Validamos si el error es 401 para refresacar token o deslogear
+    if (error.response?.status === 401) {
+      
+      //logout();
+    }
+    console.log("**** ERROR FROM API ****", error.response?.data || error.response);
     
-    return Promise.reject(error.response.data);
+    return Promise.reject(error.response.data || error.response || error.message || error);
   },
 );
 

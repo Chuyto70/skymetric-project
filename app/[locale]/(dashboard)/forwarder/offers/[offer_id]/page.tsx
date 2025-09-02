@@ -31,8 +31,14 @@ export default async function OfferDetailPage({ params }: { params: Promise<{ of
         <p className="text-muted-foreground">Revisa y responde a las solicitudes de los exportadores para esta oferta.</p>
       </div>
       {
-       offer.data && <OfferManagementView offer={offer.data || []} initialRequests={requests.data || []} masterData={masterData.data} />
-    }
+       offer.data && 
+        <OfferManagementView 
+          offer={offer.data} 
+          initialRequests={requests.data } 
+          masterData={masterData.data}
+
+        />
+      }
     </div>
   );
 }

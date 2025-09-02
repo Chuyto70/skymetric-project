@@ -56,14 +56,15 @@ export interface ExporterRequest {
   offersCount: number; 
 }
 
-export interface StatusRequest {
+
+
+export interface StatusOffer {
     status_name: string;
     step:        number;
     description: string;
     status_id:   number;
 }
-
-export interface StatusOffer {
+export interface StatusRequest {
     status_name: string;
     step:        number;
     description: string;

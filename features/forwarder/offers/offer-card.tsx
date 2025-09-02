@@ -65,7 +65,7 @@ export function OfferCard({
   const capacityPercentage = ( Number(offer.capacity_total) / totalCapacity) * 100;
 
   return (
-    <div className="w-full max-w-sm rounded-lg border bg-card text-card-foreground shadow-sm p-6 font-sans">
+    <div className="w-full max-w-sm rounded-lg border bg-card text-card-foreground shadow-sm p-6 font-sans flex flex-col justify-between">
       
       {/* Encabezado: name de la aerolínea y precio */}
       <div className="flex justify-between items-center mb-4">

@@ -62,7 +62,8 @@
         "cancel": "Cancelar",
         "delete": "Eliminar",
         "description": "Completa los siguientes campos para publicar tu oferta de espacio.",
-        "airline": "Aerolínea"
+        "airline": "Aerolínea",
+        "deleting": "Eliminando..."
       },
       "selectAirline": "Selecciona una aerolínea",
       "origin": "Aeropuerto de Origen",

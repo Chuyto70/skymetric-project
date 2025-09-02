@@ -1,8 +1,7 @@
-// @/components/AirlineCombobox.tsx
 "use client";
 
 import * as React from "react";
-import { Check, ChevronsUpDown } from "lucide-react";
+import { Check, ChevronsUpDown, Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -12,6 +11,7 @@ import {
   CommandGroup,
   CommandInput,
   CommandItem,
+  CommandList, 
 } from "@/components/ui/command";
 import {
   Popover,
@@ -25,6 +25,7 @@ interface AirportComboboxProps {
   value?: string | number;
   onSelect: (id: string) => void;
   placeholder?: string;
+  isLoading?: boolean;
 }
 
 export default function AirportCombobox({
@@ -32,6 +33,7 @@ export default function AirportCombobox({
   value,
   onSelect,
   placeholder = "Seleccionar aeropuerto...",
+  isLoading = false,
 }: AirportComboboxProps) {
   const [open, setOpen] = React.useState(false);
 
@@ -40,47 +42,60 @@ export default function AirportCombobox({
   );
 
   return (
-    <Popover open={open} onOpenChange={setOpen} modal={false}>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
           variant="outline"
           role="combobox"
           aria-expanded={open}
           className="w-full justify-between"
+          // 4. Deshabilita el botón mientras está cargando
+          disabled={isLoading}
         >
           {selectedAirport ? selectedAirport.name : placeholder}
-          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+          {isLoading ? (
+            <Loader2 className="ml-2 h-4 w-4 animate-spin" />
+          ) : (
+            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+          )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent  className="min-w-[var(--radix-popover-trigger-width)]  p-0" >
-        <Command className="!w-full">
+      <PopoverContent
+        className="min-w-[var(--radix-popover-trigger-width)] p-0"
+      >
+        <Command>
           <CommandInput placeholder="Buscar Iata..." />
-          <CommandEmpty>Sin resultados.</CommandEmpty>
-          <CommandGroup>
-            {airports.map((airport) => (
-              <CommandItem
-                key={airport.airport_id}
-                value={airport.iata_code} // El valor que se usa para buscar
-                onSelect={(currentValue) => {
-                  const newSelectedAirport = airports.find(
-                    (a) => a.iata_code.toLowerCase() === currentValue.toLowerCase()
-                  );
-                  if (newSelectedAirport) {
-                    onSelect(String(newSelectedAirport.airport_id));
-                    setOpen(false);
-                  }
-                }}
-              >
-                <Check
-                  className={cn(
-                    "mr-2 h-4 w-4",
-                    value === String(airport.airport_id) ? "opacity-100" : "opacity-0"
-                  )}
-                />
-                {airport.iata_code} - {airport.name}
-              </CommandItem>
-            ))}
-          </CommandGroup>
+          <CommandList>
+            <CommandEmpty>Sin resultados.</CommandEmpty>
+            <CommandGroup>
+              {airports.map((airport) => (
+                <CommandItem
+                  key={airport.airport_id}
+                  value={airport.iata_code}
+                  onSelect={(currentValue) => {
+                    const newSelectedAirport = airports.find(
+                      (a) =>
+                        a.iata_code.toLowerCase() === currentValue.toLowerCase()
+                    );
+                    if (newSelectedAirport) {
+                      onSelect(String(newSelectedAirport.airport_id));
+                      setOpen(false);
+                    }
+                  }}
+                >
+                  <Check
+                    className={cn(
+                      "mr-2 h-4 w-4",
+                      value === String(airport.airport_id)
+                        ? "opacity-100"
+                        : "opacity-0"
+                    )}
+                  />
+                  {airport.iata_code} - {airport.name}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
         </Command>
       </PopoverContent>
     </Popover>

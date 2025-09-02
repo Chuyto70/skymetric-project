@@ -1,6 +1,6 @@
 "use client";
 
-import { ForwarderOffer } from "@/lib/types";
+import { Offer, Promotion } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,31 +20,31 @@ function InfoDetail({ label, value, icon: Icon }: { label: string; value: React.
     );
 }
 
-export function ForwarderOfferCard({ offer }: { offer: ForwarderOffer }) {
+export function ForwarderOfferCard({ offer, masterData }: { offer: Offer, masterData: Promotion }) {
 
-    const handleAccept = () => alert(`Oferta ${offer.offerId} aceptada.`);
-    const handleReject = () => alert(`Oferta ${offer.offerId} rechazada.`);
+    const handleAccept = () => alert(`Oferta ${offer.offer_id} aceptada.`);
+    const handleReject = () => alert(`Oferta ${offer.offer_id} rechazada.`);
 
     return (
         <Card className="w-full transition-all hover:border-primary/80 hover:shadow-lg">
             <CardHeader>
                 <div className="flex items-center justify-between">
-                    <CardTitle>{offer.forwarderName}</CardTitle>
-                    {offer.totalCapacityOfferedKg < 5000 && <Badge variant="destructive">Oferta Parcial</Badge>}
+                    <CardTitle>{offer.forwarder_id}</CardTitle>
+                    {Number(offer.capacity_total) < 5000 && <Badge variant="destructive">Oferta Parcial</Badge>}
                 </div>
-                <CardDescription className="text-2xl font-bold text-primary">${offer.costPerKg.toFixed(2)} / kg</CardDescription>
+                <CardDescription className="text-2xl font-bold text-primary">${offer.cost_per_kg_usd} / kg</CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <InfoDetail label="Aerolínea" value={offer.airline} icon={Plane} />
-                <InfoDetail label="Capacidad Ofertada" value={`${offer.totalCapacityOfferedKg.toLocaleString('es-CL')} kg`} icon={Scale} />
-                <InfoDetail label="ETD" value={new Date(offer.etd).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' })} icon={Calendar} />
-                <InfoDetail label="ETA" value={new Date(offer.eta).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' })} icon={Calendar} />
+                <InfoDetail label="Aerolínea" value={ masterData.airlines.find(a => a.airline_id === offer.airline_id)?.name} icon={Plane} />
+                <InfoDetail label="Capacidad Ofertada" value={`${offer.capacity_total} kg`} icon={Scale} />
+                <InfoDetail label="ETD" value={new Date(offer.flight_departure_date).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' })} icon={Calendar} />
+                <InfoDetail label="ETA" value={new Date(offer.flight_landing_date).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' })} icon={Calendar} />
             </CardContent>
-            {offer.notes && (
+            {offer.cancellation_conditions && (
                 <>
                     <Separator className="my-4" />
                     <CardContent>
-                        <p className="text-xs text-muted-foreground italic">&quot;{offer.notes}&quot;</p>
+                        <p className="text-xs text-muted-foreground italic">&quot;{offer.cancellation_conditions}&quot;</p>
                     </CardContent>
                 </>
             )}

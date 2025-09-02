@@ -1,26 +1,21 @@
-import { getTranslations } from "next-intl/server";
-import { ForwarderOffer } from "@/lib/types";
 import { ArrowLeft, Calendar, FileText, Scale, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { MOCK_FORWARDER_OFFERS } from "@/data/mockdata";
 import { ForwarderOfferCard } from "@/features/exporter/forwarder-offerCard";
 import Link from "next/link";
-import { getRequestById } from "@/lib/requests.actions";
+import { getOffersForRequest, getRequestById } from "@/lib/requests.actions";
 import { getPromotion } from "@/lib/offers.actions";
+import { Suspense } from "react";
 
-
-async function getOffersForRequest(id: string): Promise<ForwarderOffer[]> {
-    // En un caso real, la API devolvería las ofertas para el `id` de la solicitud
-    return MOCK_FORWARDER_OFFERS;
-}
 
 export default async function RequestDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const currentParams = await params
-  const t = await getTranslations();
+  //const t = await getTranslations();
   const {data: masterData} = await getPromotion();
   const { data: request } = await getRequestById(currentParams.id);
-  const offers = await getOffersForRequest(currentParams.id);
+  const {  data: offers } = await getOffersForRequest(currentParams.id);
+  console.log("OFFERS FOR REQUEST", offers);
+  
 
   if (!request) {
     return <div>Solicitud no encontrada.</div>;
@@ -28,6 +23,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
 
   return (
     <div className="space-y-6">
+           <Suspense fallback={<div>Loading...</div>}>
         {/* Cabecera y Navegación */}
         <div>
             <Button variant="ghost" asChild className="mb-4">
@@ -59,12 +55,14 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
             <h2 className="text-2xl font-bold tracking-tight mb-4">
                 Ofertas Recibidas ({offers.length})
             </h2>
-            <div className="space-y-4">
-                {offers.map(offer => (
-                    <ForwarderOfferCard key={offer.offerId} offer={offer} />
-                ))}
-            </div>
+         
+                <div className="space-y-4">
+                    {offers.map((offer) => (
+                        <ForwarderOfferCard key={offer.offer_id} offer={offer} masterData={masterData} />
+                    ))}
+                </div>
         </div>
+            </Suspense>
     </div>
   );
 }

@@ -1,4 +1,3 @@
-import { Offer } from "@/lib/types"; // Asumo que tienes MOCK_OFFERS
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -46,7 +45,7 @@ export default async function RequestFromOfferPage({ params }: { params: Promise
       </Card>
 
       {/* Formulario para la solicitud */}
-      <RequestFromOfferForm offer={offer} />
+      <RequestFromOfferForm offer={offer} masterData={promotion} />
     </div>
   );
 }

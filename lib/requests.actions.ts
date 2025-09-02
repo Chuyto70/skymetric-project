@@ -3,7 +3,7 @@
 
 import { revalidatePath } from "next/cache";
 import apiClient from "./api";
-import { CreateRequest, IRequest_V2 } from "./types";
+import { CreateRequest, IRequest_V2, Offer } from "./types";
 
 export async function getRequests(): Promise<{ ok: boolean, data: IRequest_V2[], error?: any }> {
     try {
@@ -76,6 +76,11 @@ export async function createRequestFromOffer(data: any): Promise<{ ok: boolean, 
                 'Content-Type': 'application/json',
             }
         });
+        console.log("response.status", response.status);
+
+        if(response.status > 299) {
+            return { ok: false, data: response.data, error: response.data };
+        }
         return { ok: true, data: response.data };
     } catch (error: any) {
         return { ok: false, data: {
@@ -147,5 +152,15 @@ export async function updateRequest(id: string, data: CreateRequest): Promise<{ 
             updated_at: new Date(),
             status_request: undefined
         }, error: error.detail };
+    }
+}
+
+
+export async function getOffersForRequest(id: string): Promise<{ ok: boolean, data: Offer[], error?: any }> {
+    try {
+        const response = await apiClient.get(`/requests/${id}/proposals`);
+        return { ok: true, data: response.data };
+    } catch (error) {
+        return { ok: false, data: [], error: error };
     }
 }

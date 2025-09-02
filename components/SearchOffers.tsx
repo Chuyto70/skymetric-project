@@ -4,19 +4,16 @@
 
 import { useForm } from "react-hook-form";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { CalendarIcon, XCircle } from "lucide-react";
 
-// ✨ MEJORA: Importaciones de tipos y esquemas desde sus propios archivos
 import { Offer, Promotion } from "@/lib/types";
 import { getOffersWithParams } from "@/lib/offers.actions";
 
-// ✨ MEJORA: Importación del hook de debounce
 import { useDebounce } from "@/hooks/use-debounce"; 
 
-// ✨ MEJORA: Componentes UI centralizados
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -28,32 +25,44 @@ import AirportCombobox from "@/features/forwarder/offers/airport-select-content"
 import { cn } from "@/lib/utils";
 import { offerFilterSchema, OfferFilterValues } from "@/lib/schemas";
 import AirlineCombobox from "@/features/forwarder/offers/airline-select-content";
+import { useSearchParams } from "next/navigation";
+import { OfferCardSkeleton } from "@/features/forwarder/offers/OfferCardSkeleton";
 
 interface SearchOffersProps {
   initialOffers: Offer[];
   masterData: Promotion;
 }
 
+const parseQueryParams = (params: URLSearchParams): OfferFilterValues => {
+  const filters: any = {};
+  if (params.get("origin")) filters.origin_id = Number(params.get("origin"));
+  if (params.get("destination")) filters.destination_id = Number(params.get("destination"));
+  if (params.get("departure_date")) filters.departure_date = parseISO(params.get("departure_date")!);
+  if (params.get("cargo")) filters.min_capacity_kg = Number(params.get("cargo"));
+  if (params.get("max_price")) filters.max_price = Number(params.get("max_price"));
+  if (params.get("cargo_type_id")) filters.cargo_type_id = Number(params.get("cargo_type_id"));
+  if (params.get("airline_id")) filters.airline_id = Number(params.get("airline_id"));
+  return filters;
+};
+
+
 export function SearchOffers({ initialOffers, masterData }: SearchOffersProps) {
   const t = useTranslations("SearchOffers");
+  const searchParams = useSearchParams(); 
+  const initialFilters = useMemo(() => parseQueryParams(searchParams), [searchParams]);
+
   const [filteredOffers, setFilteredOffers] = useState<Offer[]>(initialOffers);
   const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<OfferFilterValues>({
     resolver: zodResolver(offerFilterSchema),
-    // Los valores por defecto se infieren como `undefined` gracias a .optional() en Zod
-    defaultValues: {},
+    defaultValues: initialFilters,
   });
 
   const watchedFilters = form.watch(); 
   const debouncedFilters = useDebounce(watchedFilters, 500);
 
-  useEffect(() => {
-    if (Object.values(debouncedFilters).every(v => v === undefined || !v)) return;
-
-    fetchFilteredOffers(debouncedFilters);
-  }, [JSON.stringify(debouncedFilters)]);
-
+  
   const fetchFilteredOffers = async (filters: OfferFilterValues) => {
     setIsLoading(true);
     
@@ -76,11 +85,23 @@ export function SearchOffers({ initialOffers, masterData }: SearchOffersProps) {
       setIsLoading(false);
     }
   };
-
+  
   const handleClearFilters = () => {
     form.reset();
     setFilteredOffers(initialOffers);
   };
+  
+  useEffect(() => {
+   if (JSON.stringify(debouncedFilters) === JSON.stringify(initialFilters)) return;
+   if (Object.values(debouncedFilters).every(v => v === undefined || !v)) return;
+
+   fetchFilteredOffers(debouncedFilters);
+ }, [JSON.stringify(debouncedFilters)]);
+  useEffect(() => {
+    if (Object.keys(initialFilters).length > 0) {
+      fetchFilteredOffers(initialFilters);
+    }
+  }, []);
 
   return (
     <div className="space-y-8">
@@ -176,7 +197,11 @@ export function SearchOffers({ initialOffers, masterData }: SearchOffersProps) {
       <div>
         <h2 className="text-xl font-semibold mb-4">{t('resultsTitle')} ({filteredOffers.length})</h2>
         {isLoading ? (
-          <div className="text-center py-12 text-muted-foreground"><p>{t('loading')}</p></div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {Array.from({ length: 8 }).map((_, index) => (
+              <OfferCardSkeleton key={index} />
+            ))}
+          </div>
         ) : filteredOffers.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {filteredOffers.map((offer) => (

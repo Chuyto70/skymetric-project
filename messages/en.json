@@ -64,7 +64,8 @@
         "cancel": "Cancel",
         "delete": "Delete",
         "description": "Complete the following fields to publish your space offer.",
-        "airline": "Airline"
+        "airline": "Airline",
+        "deleting": "Deleting..."
       }
     },
     "status": {
@@ -163,7 +164,7 @@
     "phoneNumberLabel": "Phone Number",
     "phoneNumberPlaceholder": "+1 555 123 4567",
     "rutLabel": "RUT / Tax ID",
-    "rutPlaceholder": "12.345.678-9",
+    "rutPlaceholder": "12345678-9",
     "passwordLabel": "Password",
     "passwordPlaceholder": "••••••••",
     "passwordConfirmLabel": "Confirm Password",

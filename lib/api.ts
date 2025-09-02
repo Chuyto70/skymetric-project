@@ -31,9 +31,14 @@ apiClient.interceptors.response.use(
     return response;
   },
   (error) => {
-    console.log("**** ERROR FROM API ****", error.response.data);
+    // Validamos si el error es 401 para refresacar token o deslogear
+    if (error.response?.status === 401) {
+      
+      //logout();
+    }
+    console.log("**** ERROR FROM API ****", error.response?.data || error.response);
     
-    return Promise.reject(error.response.data);
+    return Promise.reject(error.response.data || error.response || error.message || error);
   },
 );
 

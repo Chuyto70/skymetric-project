@@ -347,3 +347,29 @@ export interface OfferForRequestPayload {
   temp_awb: string;
   cancellation_conditions?: string;
 }
+
+type OrderStatus = {
+  status_id: number;
+  step: number;
+  status_name: string;
+  description: string;
+};
+
+export type Order = {
+  order_id: string;
+  awb: string;
+  creation_date: string;
+  exporter_name: string; // Añadido para la tabla
+  estado: OrderStatus;
+  original_request: {
+    origin_id: number;
+    destination_city: number;
+  };
+  original_offer: {
+    airline_id: number;
+    flight_departure_date: string; // Añadido para la tabla
+  };
+  capacity_order: string;
+  capacity_unit: string;
+  is_cancelled: boolean;
+};

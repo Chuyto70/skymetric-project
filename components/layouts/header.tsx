@@ -11,7 +11,8 @@ import {
   ClipboardList, 
   LayoutDashboard,
   Bell,
-  ChevronDown
+  ChevronDown,
+  ListOrdered
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -37,6 +38,7 @@ const navIcons: Record<string, JSX.Element> = {
   "Mis Embarques": <Package className="w-5 h-5" />,
   "Mis Solicitudes": <ClipboardList className="w-5 h-5" />,
   "Buscar Espacio": <Search className="w-5 h-5" />,
+  "Mis Órdenes": <ListOrdered className="w-5 h-5" />,
   // (Puedes añadir más iconos para el rol de Forwarder aquí)
 }
 
@@ -78,8 +80,8 @@ export function Header({ user }: { user: IUser }) {
     icon: navIcons["Mis Solicitudes"]
   },
   {
-    href: "/forwarder/admin", label: "adminProcesses",
-    icon: navIcons["Buscar Espacio"]
+    href: "/forwarder/orders", label: "My Orders",
+    icon: navIcons["Mis Órdenes"]
   },
 ]
 

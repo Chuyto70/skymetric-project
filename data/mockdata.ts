@@ -1,5 +1,5 @@
 
-import type { Offer, Airline, Airport, CargoType, PendingBookingRequest, ActiveShipment, Request, IRequest, ForwarderOffer, ReceivedRequest } from "@/lib/types"; // Ajusta la ruta a tus tipos
+import type { Offer, Airline, Airport, CargoType, PendingBookingRequest, ActiveShipment, Request, IRequest, ForwarderOffer, ReceivedRequest, Order } from "@/lib/types"; // Ajusta la ruta a tus tipos
 
 // --- Datos Maestros ---
 
@@ -103,6 +103,69 @@ export const mockOffers: Offer[] = [
     creation_date: "2024-10-01T09:00:00Z",
     transit_time: 4,
     update_at: null,
+  },
+];
+
+export const mockOrders: Order[] = [
+  {
+    order_id: 'a1b2c3d4-e5f6-7890-1234-567890abcdef',
+    awb: 'SKY-12345678',
+    creation_date: '2025-09-05T10:30:00.000Z',
+    exporter_name: 'FreshFruits S.A.',
+    estado: { status_id: 1, step: 1, status_name: 'Documentación Pendiente', description: 'Esperando documentos del exportador.' },
+    original_request: { origin_id: 1, destination_city: 2 },
+    original_offer: { airline_id: 101, flight_departure_date: '2025-09-10T22:00:00.000Z' },
+    capacity_order: '1200',
+    capacity_unit: 'Kg',
+    is_cancelled: false,
+  },
+  {
+    order_id: 'b2c3d4e5-f6a7-8901-2345-67890abcdef1',
+    awb: 'SKY-87654321',
+    creation_date: '2025-09-04T15:00:00.000Z',
+    exporter_name: 'Andes Salmon Corp.',
+    estado: { status_id: 3, step: 3, status_name: 'En Bodega', description: 'La carga ha sido recibida y pesada en bodega.' },
+    original_request: { origin_id: 3, destination_city: 4 },
+    original_offer: { airline_id: 102, flight_departure_date: '2025-09-08T18:30:00.000Z' },
+    capacity_order: '500',
+    capacity_unit: 'Kg',
+    is_cancelled: false,
+  },
+  {
+    order_id: 'c3d4e5f6-a7b8-9012-3456-7890abcdef2',
+    awb: 'SKY-11223344',
+    creation_date: '2025-09-03T09:00:00.000Z',
+    exporter_name: 'Flores del Valle',
+    estado: { status_id: 6, step: 6, status_name: 'Carga Volada', description: 'El vuelo ha despegado.' },
+    original_request: { origin_id: 1, destination_city: 4 },
+    original_offer: { airline_id: 103, flight_departure_date: '2025-09-05T12:00:00.000Z' },
+    capacity_order: '3000',
+    capacity_unit: 'Kg',
+    is_cancelled: false,
+  },
+    {
+    order_id: 'd4e5f6a7-b8c9-0123-4567-890abcdef3',
+    awb: 'SKY-55667788',
+    creation_date: '2025-09-02T18:45:00.000Z',
+    exporter_name: 'Vinos de Chile Ltd.',
+    estado: { status_id: 8, step: 8, status_name: 'Auditado', description: 'Orden finalizada y auditada.' },
+    original_request: { origin_id: 2, destination_city: 3 },
+    original_offer: { airline_id: 101, flight_departure_date: '2025-09-04T23:50:00.000Z' },
+    capacity_order: '850',
+    capacity_unit: 'Kg',
+    is_cancelled: false,
+  },
+  {
+    order_id: 'e5f6a7b8-c9d0-1234-5678-90abcdef4',
+    awb: 'SKY-99887766',
+    creation_date: '2025-09-01T12:00:00.000Z',
+    exporter_name: 'Tech Components Inc.',
+    estado: { status_id: 99, step: 99, status_name: 'Cancelada', description: 'La orden fue cancelada por el exportador.' },
+    original_request: { origin_id: 4, destination_city: 1 },
+    original_offer: { airline_id: 102, flight_departure_date: '2025-09-03T10:00:00.000Z' },
+    capacity_order: '200',
+    capacity_unit: 'Kg',
+    is_cancelled: true,
   },
 ];
 

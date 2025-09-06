@@ -151,13 +151,13 @@ export default function DashboardHero() {
                 onClick={() => handlePopularSearch({ origin: `${masterData[0].airport_id}`, destination: `${masterData[1].airport_id}` })}
                 variant="ghost" size="sm" className="h-7 px-3 text-xs hover:bg-blue-50 hover:text-blue-700">
                 <Ship className="h-3 w-3 mr-1" />
-                {masterData[0].iata_code} → {masterData[1].iata_code}
+                {masterData[0]?.iata_code} → {masterData[1]?.iata_code}
               </Button>
               <Button
                 onClick={() => handlePopularSearch({ origin: `${masterData[2].airport_id}`, destination: `${masterData[3].airport_id}` })}
                 variant="ghost" size="sm" className="h-7 px-3 text-xs hover:bg-blue-50 hover:text-blue-700">
                 <Plane className="h-3 w-3 mr-1" />
-                {masterData[2].iata_code} → {masterData[3].iata_code}
+                {masterData[2]?.iata_code} → {masterData[3]?.iata_code}
               </Button>
              
             </div>}

@@ -3,7 +3,7 @@
 "use server";
 import { cookies } from 'next/headers';
 import apiClient from './api';
-import { CreateOffer, EditOffer, IRequest_V2, Offer, OfferForRequestPayload, Promotion } from "@/lib/types";
+import { CreateOffer, EditOffer, IRequest_V2, Offer, OfferForRequestPayload, Order, Promotion } from "@/lib/types";
 import { revalidatePath } from 'next/cache';
 import { OfferForRequestValues } from './schemas';
 
@@ -226,5 +226,15 @@ export async function acceptRequestForOffer(request_id: string | number,offer_id
   } catch (error) {
     console.log("Error al aceptar la oferta:", error);
     return { ok: false, error: { message: (error as any)?.detail ? (error as any).detail : "Error al aceptar la oferta." } };
+  }
+}
+
+export async function getOrders(): Promise<Order[]> {
+  const response = await apiClient.get('/orders');
+
+  if (response.status < 300) {
+    return response.data;
+  } else {
+    return [];
   }
 }

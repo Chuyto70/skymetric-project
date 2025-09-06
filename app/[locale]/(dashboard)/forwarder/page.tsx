@@ -1,4 +1,5 @@
 "use client"
+import DashboardHeroForwarder from "@/components/DashboardHeroForwarder";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MOCK_ACTIVE_SHIPMENTS, MOCK_PENDING_REQUESTS, mockAirlines, mockAirports, mockCargoTypes, mockOffers } from "@/data/mockdata";
 import { DashboardPanelOptions } from "@/features/exporter/dashboard-panel-options";
@@ -55,63 +56,8 @@ export default function ForwarderPage() {
 
   return (
 
-      <div className="">
-        <div className="mb-8">
-          <DashboardPanelOptions title="Opciones de Forwarder" actions={actions} />
-        </div>
-         <h1 className="text-3xl font-bold tracking-tight mb-6 text-primary">Mis Ofertas de Espacio Publicadas</h1>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {mockOffers.map(offer => (
-            <OwnerOfferCard
-              key={offer.offer_id}
-              offer={offer}
-              airlines={mockAirlines}
-              airports={mockAirports}
-              cargoTypes={mockCargoTypes}
-              onEdit={handleEdit}
-              onCancel={handleCancel}
-              onDelete={handleDelete}
-            />
-          ))}
-          </div>
-        <h2 className="text-2xl font-bold tracking-tight my-4 text-primary">
-          Solicitudes de Reserva Pendientes
-        </h2>
-        
-        {MOCK_PENDING_REQUESTS.length > 0 ? (
-          <div className="space-y-4">
-            {MOCK_PENDING_REQUESTS.map((request) => (
-              <PendingRequestCard key={request.id} request={request} />
-            ))}
-          </div>
-        ) : (
-          <p className="text-muted-foreground">No tienes solicitudes pendientes.</p>
-        )}
-
-        <h2 className="text-2xl font-bold tracking-tight my-4 text-primary">
-          Embarques Activos/Confirmados
-        </h2>
-        
-        {MOCK_ACTIVE_SHIPMENTS.length > 0 ? (
-          <div className="space-y-4">
-            {MOCK_ACTIVE_SHIPMENTS.map((shipment) => (
-              <ActiveShipmentCard key={shipment.awb} shipment={shipment} />
-            ))}
-          </div>
-        ) : (
-          <p className="text-muted-foreground">No tienes embarques activos.</p>
-        )}
-
-         {dataPromotion &&  <Dialog open={open} onOpenChange={setOpen}>
-          <DialogContent className="sm:max-w-[625px] max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>{t('form.title')}</DialogTitle>
-              <DialogDescription>{t('form.description')}</DialogDescription>
-            </DialogHeader>
-            
-            <CreateOfferForm setOpen={setOpen} dataPromotion={dataPromotion} />
-          </DialogContent>
-        </Dialog>}
+      <div className="w-full min-h-screen bg-gradient-to-b from-slate-50 to-white">
+       <DashboardHeroForwarder />
       </div>
   );
 }

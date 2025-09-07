@@ -373,3 +373,19 @@ export type Order = {
   capacity_unit: string;
   is_cancelled: boolean;
 };
+
+export interface CounterOfferPayload {
+  airline_id: number;
+  origin_id: number;
+  destination_id: number;
+  flight_departure_date: string; // ISO String
+  cargo_arrival_date: string;    // ISO String
+  flight_landing_date: string;   // ISO String
+  cargo_type_id: number;
+  capacity_total: number;
+  capacity_unit: "Kg" | "Pallet" | "PMC";
+  unit_to_kg?: number;
+  cost_per_kg_usd: number;
+  temp_awb: string;
+  cancellation_conditions?: string;
+}

@@ -1,4 +1,3 @@
-import CounterOfferForm from "@/components/CounterOfferForm";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,8 +16,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { rejectRequestForOffer } from "@/lib/offers.actions";
-import { IRequest_V2, Offer } from "@/lib/types";
+import { IRequest_V2, Offer, Promotion } from "@/lib/types";
 import {
   Calendar,
   Check,
@@ -33,17 +31,21 @@ import {
 import { useState } from "react";
 import RejectRequestDialog from "./RejectRequestDialog";
 import AcceptRequestDialog from "./AcceptRequestDialog";
+import { CounterOfferForm } from "@/components/CounterOfferForm";
 
 export default function ReceivedRequestCard({
   request,
-  offer
+  offer,
+  masterData,
 }: {
   request: IRequest_V2;
   offer: Offer;
+  masterData: Promotion;
 }) {
   const [openAccept, setOpenAccept] = useState(false);
-  const [openReject, setOpenReject] = useState(false);
+  const [openReject, setOpenReject] = useState(false);
   const [openCounterOffer, setOpenCounterOffer] = useState(false);
+  console.log("Request:", request);
 
   // --- PROCESAMIENTO DE DATOS ---
   const capacityRequestedKg = parseFloat(request.capacity_requested);
@@ -147,10 +149,19 @@ export default function ReceivedRequestCard({
         )}
       </CardContent>
       <CardFooter className="flex justify-end gap-2 py-3 px-6">
-       <Dialog open={openReject} onOpenChange={setOpenReject}>
-                <DialogTrigger asChild><Button variant="outline" size="sm"><X className="mr-2 h-4 w-4"/>Rechazar</Button></DialogTrigger>
-                <RejectRequestDialog request={request} offer={offer} setOpen={setOpenReject} />
-            </Dialog>
+        { request.status_request?.status_name === "Pendiente" && <Dialog open={openReject} onOpenChange={setOpenReject}>
+          <DialogTrigger asChild>
+            <Button variant="outline" size="sm">
+              <X className="mr-2 h-4 w-4" />
+              Rechazar
+            </Button>
+          </DialogTrigger>
+          <RejectRequestDialog
+            request={request}
+            offer={offer}
+            setOpen={setOpenReject}
+          />
+        </Dialog>}
         <Dialog open={openCounterOffer} onOpenChange={setOpenCounterOffer}>
           <DialogTrigger asChild>
             <Button variant="secondary" size="sm">
@@ -166,13 +177,22 @@ export default function ReceivedRequestCard({
                 {request.exporter_id}.
               </DialogDescription>
             </DialogHeader>
-            <CounterOfferForm request={request} setOpen={setOpenCounterOffer} />
+            <CounterOfferForm request={request} masterData={masterData} setOpen={setOpenCounterOffer} />
           </DialogContent>
         </Dialog>
-        <Dialog open={openAccept} onOpenChange={setOpenAccept}>
-            <DialogTrigger asChild><Button size="sm"><Check className="mr-2 h-4 w-4"/>Aceptar</Button></DialogTrigger>
-            <AcceptRequestDialog request={request} offer={offer} setOpen={setOpenAccept} />
-        </Dialog>
+        { request.status_request?.status_name === "Pendiente" && <Dialog open={openAccept} onOpenChange={setOpenAccept}>
+          <DialogTrigger asChild>
+            <Button size="sm">
+              <Check className="mr-2 h-4 w-4" />
+              Aceptar
+            </Button>
+          </DialogTrigger>
+          <AcceptRequestDialog
+            request={request}
+            offer={offer}
+            setOpen={setOpenAccept}
+          />
+        </Dialog>}
       </CardFooter>
     </Card>
   );

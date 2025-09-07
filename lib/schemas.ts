@@ -97,3 +97,30 @@ export const offerForRequestSchema = z.object({
 });
 
 export type OfferForRequestValues = z.infer<typeof offerForRequestSchema>;
+
+export const counterOfferSchema = z.object({
+  airline_id: z.number().min(1, "Debes seleccionar una aerolínea."),
+  origin_id: z.number().min(1, "Debes seleccionar un origen."),
+  destination_id: z.number().min(1, "Debes seleccionar un destino."),
+  flight_departure_date: z.date({ error: "La fecha de salida es requerida." }),
+  cargo_arrival_date: z.date({ error: "La fecha de arribo de la carga es requerida." }),
+  flight_landing_date: z.date({ error: "La fecha de aterrizaje es requerida." }),
+  cargo_type_id: z.number().min(1, "Debes seleccionar un tipo de carga."),
+  capacity_total: z.number().positive("La capacidad debe ser un número positivo."),
+  capacity_unit: z.enum(["Kg", "Pallet", "PMC"]),
+  unit_to_kg: z.number().optional(),
+  cost_per_kg_usd: z.number().positive("El costo debe ser un número positivo."),
+  temp_awb: z.string().min(1, "El AWB provisional es requerido."),
+  cancellation_conditions: z.string().optional(),
+}).refine(data => {
+    // Si la unidad no es 'Kg', la equivalencia es obligatoria
+    if (data.capacity_unit !== 'Kg' && (data.unit_to_kg === undefined || data.unit_to_kg <= 0)) {
+      return false;
+    }
+    return true;
+}, {
+    message: "La equivalencia en kilos es requerida para esta unidad.",
+    path: ["unit_to_kg"],
+});
+
+export type CounterOfferValues = z.infer<typeof counterOfferSchema>;

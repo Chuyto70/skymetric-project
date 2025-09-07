@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { MapPin, Box, Plane, PlusCircle } from "lucide-react"
+import { MapPin, Box, Plane, Search, Tag } from "lucide-react"
 import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
 import { useEffect, useState } from "react"
@@ -14,17 +14,18 @@ import { getPromotion } from "@/lib/offers.actions"
 import { Promotion } from "@/lib/types"
 import AirportCombobox from "@/features/forwarder/offers/airport-select-content"
 import { useRouter } from "next/navigation"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
 
 // ====================================================================
 // Componente del Hero para el Dashboard del Forwarder
 // ====================================================================
 export default function DashboardHeroForwarder() {
     const [loading, setLoading] = useState(true)
-    const [masterData, setMasterData] = useState<Promotion["airports"]>([])
+    const [masterData, setMasterData] = useState<Promotion>({ airports: [], airlines: [], cargo_types: [] });
     const [offerData, setOfferData] = useState({
         origin: "",
         destination: "",
-        cargo: 500,
+        cargoTypeId: "",
     })
 
     const navigation = useRouter()
@@ -35,12 +36,12 @@ export default function DashboardHeroForwarder() {
      */
     const handleNavigationToCreateOffer = () => {
         const queryParams = new URLSearchParams()
-        queryParams.set("origin", offerData.origin)
-        queryParams.set("destination", offerData.destination)
-        queryParams.set("cargo", offerData.cargo.toString())
+        if (offerData.origin) queryParams.set("origin", offerData.origin);
+        if (offerData.destination) queryParams.set("destination", offerData.destination);
+        if (offerData.cargoTypeId) queryParams.set("cargo_type_id", offerData.cargoTypeId);
         
         // Redirige al formulario para crear una nueva oferta
-        navigation.push(`/forwarder/offers/new?${queryParams.toString()}`)
+        navigation.push(`/forwarder/requests?${queryParams.toString()}`)
     }
 
     /**
@@ -56,7 +57,7 @@ export default function DashboardHeroForwarder() {
             try {
                 const data = await getPromotion()
                 if (data?.data?.airports) {
-                   setMasterData(data.data.airports)
+                   setMasterData(data.data);
                 }
             } catch (error) {
                 console.error("Error fetching promotion data:", error)
@@ -88,7 +89,7 @@ export default function DashboardHeroForwarder() {
                                     Origen
                                 </Label>
                                 <AirportCombobox
-                                    airports={masterData}
+                                    airports={masterData.airports}
                                     isLoading={loading}
                                     onSelect={(airportId) => setOfferData({ ...offerData, origin: airportId })}
                                     placeholder="Aeropuerto de origen"
@@ -105,7 +106,7 @@ export default function DashboardHeroForwarder() {
                                     Destino
                                 </Label>
                                 <AirportCombobox
-                                    airports={masterData}
+                                    airports={masterData.airports}
                                     isLoading={loading}
                                     onSelect={(airportId) => setOfferData({ ...offerData, destination: airportId })}
                                     placeholder="Aeropuerto de destino"
@@ -116,51 +117,50 @@ export default function DashboardHeroForwarder() {
                             <Separator orientation="vertical" className="h-16 hidden lg:block" />
 
                             {/* Campo Carga */}
-                            <div className="flex-1 w-full space-y-2">
+                           <div className="flex-1 w-full space-y-2">
                                 <Label className="text-sm font-semibold text-slate-700 flex items-center gap-2">
-                                    <Box className="h-4 w-4 text-amber-500" />
-                                    Capacidad Total
+                                    <Tag className="h-4 w-4 text-green-500" />
+                                    Tipo de Carga
                                 </Label>
-                                <div className="relative">
-                                    <Input
-                                        type="number"
-                                        placeholder="Peso (kg)"
-                                        min={0}
-                                        value={offerData.cargo}
-                                        onChange={(e) => setOfferData({ ...offerData, cargo: Number(e.target.value) })}
-                                        className="h-9 pl-4 pr-12 text-base font-medium border-2 border-slate-200 focus:border-blue-500 focus:ring-blue-500/20 rounded-lg transition-all duration-200"
-                                    />
-                                    <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                                        <Badge variant="outline" className="text-xs text-slate-600">kg</Badge>
-                                    </div>
-                                </div>
+                                <Select onValueChange={(value) => setOfferData({ ...offerData, cargoTypeId: value })} value={offerData.cargoTypeId}>
+                                    <SelectTrigger className="h-9 text-base font-medium border-2 border-slate-200 focus:border-blue-500 focus:ring-blue-500/20 rounded-lg transition-all duration-200 w-full">
+                                        <SelectValue placeholder="Cualquier tipo" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {masterData.cargo_types.map((type) => (
+                                            <SelectItem key={type.cargo_type_id} value={String(type.cargo_type_id)}>
+                                                {type.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                             </div>
 
                             {/* Botón de Crear Oferta */}
                             <Button
                                 size="sm"
-                                disabled={loading || !offerData.origin || !offerData.destination || !offerData.cargo}
+                                disabled={loading || !offerData.origin || !offerData.destination || !offerData.cargoTypeId}
                                 onClick={handleNavigationToCreateOffer}
                                 className="w-full lg:w-auto h-12 px-8 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200"
                             >
-                                <PlusCircle className="h-5 w-5 mr-2" />
-                                Crear Oferta
+                                <Search className="h-5 w-5 mr-2" />
+                                Buscar ruta
                             </Button>
                         </div>
 
-                        {!loading && masterData.length >= 4 && <div className="flex flex-wrap gap-2 mt-6 pt-4 border-t border-slate-100">
+                        {!loading && masterData.airports.length >= 4 && <div className="flex flex-wrap gap-2 mt-6 pt-4 border-t border-slate-100">
                             <span className="text-sm text-slate-600 font-medium">Rutas populares:</span>
                             <Button 
-                                onClick={() => handlePopularRouteClick({ origin: `${masterData[0].airport_id}`, destination: `${masterData[1].airport_id}` })}
+                                onClick={() => handlePopularRouteClick({ origin: `${masterData.airports[0].airport_id}`, destination: `${masterData.airports[1].airport_id}` })}
                                 variant="ghost" size="sm" className="h-7 px-3 text-xs hover:bg-blue-50 hover:text-blue-700">
                                 <Plane className="h-3 w-3 mr-1" />
-                                {masterData[0]?.iata_code} → {masterData[1]?.iata_code}
+                                {masterData.airports[0]?.iata_code} → {masterData.airports[1]?.iata_code}
                             </Button>
                             <Button
-                                onClick={() => handlePopularRouteClick({ origin: `${masterData[2].airport_id}`, destination: `${masterData[3].airport_id}` })}
+                                onClick={() => handlePopularRouteClick({ origin: `${masterData.airports[2].airport_id}`, destination: `${masterData.airports[3].airport_id}` })}
                                 variant="ghost" size="sm" className="h-7 px-3 text-xs hover:bg-blue-50 hover:text-blue-700">
                                 <Plane className="h-3 w-3 mr-1" />
-                                {masterData[2]?.iata_code} → {masterData[3]?.iata_code}
+                                {masterData.airports[2]?.iata_code} → {masterData.airports[3]?.iata_code}
                             </Button>
                         </div>}
                     </CardContent>

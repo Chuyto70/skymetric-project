@@ -3,7 +3,7 @@
 "use server";
 import { cookies } from 'next/headers';
 import apiClient from './api';
-import { CreateOffer, EditOffer, IRequest_V2, Offer, OfferForRequestPayload, Order, Promotion } from "@/lib/types";
+import { CounterOfferPayload, CreateOffer, EditOffer, IRequest_V2, Offer, OfferForRequestPayload, Order, Promotion } from "@/lib/types";
 import { revalidatePath } from 'next/cache';
 import { OfferForRequestValues } from './schemas';
 
@@ -236,5 +236,23 @@ export async function getOrders(): Promise<Order[]> {
     return response.data;
   } else {
     return [];
+  }
+}
+
+export async function createCounterOffer(requestId: string | number, payload: CounterOfferPayload) {
+  if (payload.capacity_unit === 'Kg') {
+    payload.unit_to_kg = 0;
+  }
+  try {
+    const response = await apiClient.post(`/counter-offers/from-request/${requestId}`, payload);
+    console.log("RESPUESTA AL CREAR OFERTA CONTRA OFERTA", response.data);
+    if(response.status < 300) {
+      return { ok: true, data: response.data };
+    }else {
+      return { ok: false, error: { message: response.data.detail || "Error al crear la oferta." } };
+    }
+  } catch (error) {
+    console.log("Error al crear la oferta:", error);
+    return { ok: false, error: { message: (error as any)?.detail ? (error as any).detail : "Error al crear la oferta." } };
   }
 }

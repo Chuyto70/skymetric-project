@@ -47,7 +47,9 @@ export function OfferManagementView({ offer, initialRequests, masterData }: { of
                 <h2 className="text-2xl font-bold tracking-tight mb-4">Solicitudes Recibidas ({initialRequests.length})</h2>
                 {initialRequests.length > 0 ? (
                     <div className="space-y-4">
-                        {initialRequests.map(req => <ReceivedRequestCard key={req.request_id} request={req} offer={offer} />)}
+                        {
+                            initialRequests.map(req => <ReceivedRequestCard key={req.request_id} request={req} offer={offer} masterData={masterData} />)
+                        }
                     </div>
                 ) : (
                     <p className="text-muted-foreground">Aún no has recibido solicitudes para esta oferta.</p>

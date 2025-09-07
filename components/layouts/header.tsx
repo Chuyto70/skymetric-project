@@ -12,7 +12,8 @@ import {
   LayoutDashboard,
   Bell,
   ChevronDown,
-  ListOrdered
+  ListOrdered,
+  Store
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -39,6 +40,7 @@ const navIcons: Record<string, JSX.Element> = {
   "Mis Solicitudes": <ClipboardList className="w-5 h-5" />,
   "Buscar Espacio": <Search className="w-5 h-5" />,
   "Mis Órdenes": <ListOrdered className="w-5 h-5" />,
+  "Marketplace": <Store className="w-5 h-5" />,
   // (Puedes añadir más iconos para el rol de Forwarder aquí)
 }
 
@@ -60,9 +62,9 @@ export function Header({ user }: { user: IUser }) {
   // --- Enlaces para el rol "Exporter" (actualizados según la imagen) ---
   const exporterNavLinks: NavLink[] = [
     { href: "/exporter", label: "Panel", icon: navIcons["Panel"] },
-    { href: "/exporter/shipments", label: "Mis Embarques", icon: navIcons["Mis Embarques"] },
+    { href: "/exporter/search-space", label: "Marketplace", icon: navIcons["Marketplace"] },
+    { href: "/exporter/shipments", label: "orders", icon: navIcons["Mis Embarques"] },
     { href: "/exporter/requests", label: "Mis Solicitudes", icon: navIcons["Mis Solicitudes"] },
-    { href: "/exporter/search-space", label: "Buscar Espacio", icon: navIcons["Buscar Espacio"] },
   ]
   
   // --- Enlaces para el rol "Forwarder" (puedes actualizarlos después) ---
@@ -72,16 +74,16 @@ export function Header({ user }: { user: IUser }) {
     icon: navIcons["Panel"]
   },
   {
-    href: "/forwarder/requests", label: "requests",
-    icon: navIcons["Mis Embarques"]
+    href: "/forwarder/requests", label: "Marketplace",
+    icon: navIcons["Marketplace"]
   },
   {
     href: "/forwarder/offers", label: "offers",
     icon: navIcons["Mis Solicitudes"]
   },
   {
-    href: "/forwarder/orders", label: "My Orders",
-    icon: navIcons["Mis Órdenes"]
+    href: "/forwarder/orders", label: "orders",
+    icon: navIcons["Mis Embarques"]
   },
 ]
 

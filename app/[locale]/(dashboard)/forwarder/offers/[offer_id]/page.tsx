@@ -9,10 +9,15 @@ import { getOfferById, getPromotion, getRequestsForOffer } from "@/lib/offers.ac
 export default async function OfferDetailPage({ params }: { params: Promise<{ offer_id: string }> }) {
   
   const currentParams = await params;
-
-  const offer = await getOfferById(currentParams.offer_id);
-  const requests = await getRequestsForOffer(currentParams.offer_id);
-  const masterData = await getPromotion()
+  const [offer, requests, masterData] = await Promise.all([
+    getOfferById(currentParams.offer_id),
+    getRequestsForOffer(currentParams.offer_id),
+    getPromotion()
+  ]);
+  console.log("Offer:", offer);
+  console.log("Requests:", requests);
+  console.log("Master Data:", masterData);
+  
 
   if (!offer) {
     return <div>Oferta no encontrada.</div>;
@@ -31,7 +36,7 @@ export default async function OfferDetailPage({ params }: { params: Promise<{ of
         <p className="text-muted-foreground">Revisa y responde a las solicitudes de los exportadores para esta oferta.</p>
       </div>
       {
-       offer.data && 
+       offer.data && masterData.data &&
         <OfferManagementView 
           offer={offer.data} 
           initialRequests={requests.data } 

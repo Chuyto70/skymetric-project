@@ -4,10 +4,10 @@
 
 import { useForm } from "react-hook-form";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { CalendarIcon, XCircle } from "lucide-react";
 import { Promotion, IRequest_V2 } from "@/lib/types";
 import { getRequestsWithParams } from "@/lib/requests.actions"; 
@@ -23,8 +23,20 @@ import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/
 import { RequestCard } from "@/features/exporter/request-card";
 import AirportCombobox from "../offers/airport-select-content";
 import { cn } from "@/lib/utils";
+import { useSearchParams } from "next/navigation";
 
-// Tipos para las props del componente
+
+const parseQueryParams = (params: URLSearchParams): RequestFilterValues => {
+  console.log("Params:", params);
+  
+  const filters: any = {};
+  if (params.get("origin")) filters.origin_id = Number(params.get("origin"));
+  if (params.get("destination")) filters.destination_id = Number(params.get("destination"));
+  if (params.get("departure_date")) filters.departure_date = parseISO(params.get("departure_date")!);
+  if (params.get("cargo_type_id")) filters.cargo_type_id = Number(params.get("cargo_type_id"));
+  return filters;
+};
+
 interface DemandsViewProps {
   initialDemands: IRequest_V2[];
   masterData: Promotion;
@@ -32,27 +44,36 @@ interface DemandsViewProps {
 
 export default function DemandsView({ initialDemands, masterData }: DemandsViewProps) {
   const t = useTranslations("SearchOffers");
+  const searchParams = useSearchParams();
+  const initialFilters = useMemo(() => parseQueryParams(searchParams), [searchParams]);
+  
+
   const [filteredDemands, setFilteredDemands] = useState<IRequest_V2[]>(initialDemands);
   const [isLoading, setIsLoading] = useState(false);
 
   
   const form = useForm<RequestFilterValues>({
     resolver: zodResolver(requestFilterSchema),
-    defaultValues: {},
+    defaultValues: initialFilters,
   });
 
   const watchedFilters = form.watch();
   const debouncedFilters = useDebounce(watchedFilters, 500);
 
   useEffect(() => {
-    console.log("Filtros aplicados:", debouncedFilters);
-
+    
     if (Object.values(debouncedFilters).every(v => v === undefined || !v)) return;
     fetchFilteredDemands(debouncedFilters);
   }, [JSON.stringify(debouncedFilters)]);
   
   useEffect(() => {
-    fetchFilteredDemands(debouncedFilters);
+    console.log("Initial demands :", initialDemands);
+    
+    if (Object.keys(initialFilters).length > 0) {
+      fetchFilteredDemands(initialFilters);
+      console.log("Initial filters ON IF:", initialFilters);
+      
+    }
   }, []);
 
   const fetchFilteredDemands = async (filters: RequestFilterValues) => {

@@ -23,7 +23,6 @@ import {
   Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
-import CounterOfferForm from "@/components/CounterOfferForm";
 import { IRequest_V2, Promotion } from "@/lib/types";
 import {
   Card,
@@ -33,6 +32,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { CounterOfferForm } from "./CounterOfferForm";
 
 // ✨ NUEVO: Componente auxiliar para mostrar detalles
 function DetailItem({
@@ -206,7 +206,7 @@ export default function ReceivedRequestCard({
                                      
             </DialogHeader>
                                    
-            <CounterOfferForm request={request} setOpen={setOpenCounterOffer} />
+            <CounterOfferForm request={request} setOpen={setOpenCounterOffer} masterData={masterData} />
                                
           </DialogContent>
                          

@@ -15,7 +15,8 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
   const { data: request } = await getRequestById(currentParams.id);
   const {  data: offers } = await getOffersForRequest(currentParams.id);
   console.log("OFFERS FOR REQUEST", offers);
-  
+  console.log("MASTER DATA", masterData);
+  console.log("REQUEST", request); 
 
   if (!request) {
     return <div>Solicitud no encontrada.</div>;

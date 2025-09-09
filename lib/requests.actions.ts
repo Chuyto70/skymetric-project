@@ -44,7 +44,11 @@ export async function createRequest(data: CreateRequest): Promise<{ ok: boolean,
                 'Content-Type': 'application/json',
             }
         });
-        return { ok: true, data: response.data };
+        if(response.status < 300) {
+            return { ok: true, data: response.data };
+        } else {
+            return { ok: false, data: response.data, error: response.data };
+        }
     } catch (error: any) {
         
         return { ok: false, data: {

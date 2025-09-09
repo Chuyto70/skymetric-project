@@ -36,7 +36,7 @@ apiClient.interceptors.response.use(
       
       //logout();
     }
-    console.log("**** ERROR FROM API ****", error.response?.data || error.response);
+    console.log("**** ERROR FROM API ****", error);
     
     return Promise.reject(error.response.data || error.response || error.message || error);
   },

@@ -127,14 +127,29 @@ export function RequestForm({ masterData, initialData }: RequestFormProps) {
       setLoading(true);
       if (isEditMode) {
         // Lógica para llamar a la API de UPDATE
-        await updateRequest(initialData.request_id, payload);
+        const response = await updateRequest(initialData.request_id, payload);
+        if(response.ok) {
+          toast.success("Solicitud actualizada con éxito");
+          router.push("/exporter/requests"); 
+        } else {
+          console.log("Error updating request:", response.error);
+          
+          toast.error("Error al actualizar la solicitud");
+        }
       } else {
         
         // Lógica para llamar a la API de CREATE
-        await createRequest(payload)
+        const response = await createRequest(payload);
+        if(response.ok) {
+          toast.success("Solicitud creada con éxito");
+          router.push("/exporter/requests"); 
+        } else {
+          console.log("Error creating request:", response.error);
+          
+          toast.error("Error al crear la solicitud");
+        }
       }
-      toast.success("Solicitud creada con éxito");
-      router.push("/exporter/requests"); // Redirige al listado
+      
     } catch (error) {
       console.log("error", error);
       toast.error("Error al crear la solicitud");
@@ -196,6 +211,26 @@ export function RequestForm({ masterData, initialData }: RequestFormProps) {
               />
           )}
         />
+         <FormField
+            control={form.control}
+            name="max_cost_usd"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Presupuesto Máximo (USD/kg)</FormLabel>
+                <Input
+                  type="number"
+                  step="0.01"
+                  min={0}
+                  placeholder="Ej: 2.50"
+                  {...field}
+                  onChange={(e) => {
+                    field.onChange(Number(e.target.value));
+                  }}
+                />
+                <FormMessage />
+              </FormItem>
+            )}
+          />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -277,28 +312,9 @@ export function RequestForm({ masterData, initialData }: RequestFormProps) {
               </FormItem>
             )}
           />
-          <FormField
-            control={form.control}
-            name="max_cost_usd"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Presupuesto Máximo (USD/kg)</FormLabel>
-                <Input
-                  type="number"
-                  step="0.01"
-                  min={0}
-                  placeholder="Ej: 2.50"
-                  {...field}
-                  onChange={(e) => {
-                    field.onChange(Number(e.target.value));
-                  }}
-                />
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+         
           <FormField control={form.control} name="volumetric_dimensions" render={({ field }) => (
-                <FormItem className="md:col-span-2"><FormLabel>Dimensiones Volumétricas</FormLabel><Input placeholder="Ej: 120x100x80 cm" {...field} /><FormMessage /></FormItem>
+                <FormItem className=""><FormLabel>Dimensiones Volumétricas</FormLabel><Input placeholder="Ej: 120x100x80 cm" {...field} /><FormMessage /></FormItem>
             )}/>
         </div>
         <FormField

@@ -201,7 +201,7 @@ export default function ReceivedRequestCard({
               <DialogTitle>Realizar Contraoferta</DialogTitle>                 
                        
               <DialogDescription>
-                Proponle nuevas condiciones al exportador para esta solicitud.                            
+                Proponle nuevas condiciones al exportador para esta solicitud.            zzz                
               </DialogDescription>
                                      
             </DialogHeader>

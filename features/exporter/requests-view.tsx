@@ -1,6 +1,6 @@
 "use client";
 
-import { ExporterRequest } from "@/lib/types";
+import { ExporterRequest, IRequest_V2 } from "@/lib/types";
 import {
   Table,
   TableBody,
@@ -25,14 +25,16 @@ import { deleteRequest } from "@/lib/requests.actions";
 import { useState } from "react";
 
 interface RequestsViewProps {
-  requests: ExporterRequest[];
+  requests: IRequest_V2[];
 }
 
 export function RequestsView({ requests }: RequestsViewProps) {
+  console.log("RequestsView", requests);
+  
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const getStatusBadge = (status: ExporterRequest['requestStatus']) => {
-    switch (status) {
+  const getStatusBadge = (status: IRequest_V2['status_request']) => {
+    switch (status?.status_name) {
       case 'Abierta':
         return <Badge className="bg-blue-100 text-blue-800 border-blue-200">Abierta</Badge>;
       case 'Cerrada':
@@ -40,7 +42,7 @@ export function RequestsView({ requests }: RequestsViewProps) {
       case 'Parcialmente Cubierta':
         return <Badge className="bg-amber-100 text-amber-800 border-amber-200">Parcial</Badge>;
       default:
-        return <Badge variant="outline">{status}</Badge>;
+        return <Badge variant="outline">{status?.status_name}</Badge>;
     }
   };
 
@@ -71,15 +73,15 @@ export function RequestsView({ requests }: RequestsViewProps) {
         </TableHeader>
         <TableBody>
           {requests.map((request) => (
-            <TableRow key={request.requestId}>
-              <TableCell className="font-mono text-xs text-muted-foreground">{request.requestId.substring(0, 8).toUpperCase()}</TableCell>
-              <TableCell className="font-medium">{request.originName} → {request.destinationName}</TableCell>
-              <TableCell>{new Date(request.departureDate).toLocaleDateString('es-CL', { day: '2-digit', month: 'short', year: 'numeric' })}</TableCell>
-              <TableCell>{request.capacityRequested?.toLocaleString('es-CL')} kg</TableCell>
+            <TableRow key={request.request_id}>
+              <TableCell className="font-mono text-xs text-muted-foreground">{request.request_id}</TableCell>
+              <TableCell className="font-medium">{request.origin_id} → {request.destination_id}</TableCell>
+              <TableCell>{new Date(request.departure_date).toLocaleDateString('es-CL', { day: '2-digit', month: 'short', year: 'numeric' })}</TableCell>
+              <TableCell>{request.capacity_requested} kg</TableCell>
               <TableCell>
-                <Badge variant="outline">{request.offersCount} Ofertas</Badge>
+                <Badge variant="outline">{request.proposals?.filter (p => p.status_offer?.status_name === "Publicada").length} Ofertas</Badge>
               </TableCell>
-              <TableCell>{getStatusBadge(request.requestStatus)}</TableCell>
+              <TableCell>{getStatusBadge(request.status_request)}</TableCell>
               <TableCell className="text-right">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -91,19 +93,19 @@ export function RequestsView({ requests }: RequestsViewProps) {
                   <DropdownMenuContent align="end">
                     <DropdownMenuLabel>Acciones</DropdownMenuLabel>
                     <DropdownMenuItem asChild>
-                      <Link href={`/exporter/requests/detail/${request.requestId}`}>
+                      <Link href={`/exporter/requests/detail/${request.request_id}`}>
                         <Eye className="mr-2 h-4 w-4" />
                         <span>Ver Ofertas</span>
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                       <Link href={`/exporter/requests/detail/${request.requestId}/edit`}>
+                       <Link href={`/exporter/requests/detail/${request.request_id}/edit`}>
                         <Pencil className="mr-2 h-4 w-4" />
                         <span>Editar Solicitud</span>
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem disabled={isDeleting} onClick={() => handleDeleteRequest(request.requestId)} className="text-red-600 focus:text-red-600">
+                    <DropdownMenuItem disabled={isDeleting} onClick={() => handleDeleteRequest(request.request_id)} className="text-red-600 focus:text-red-600">
                      {isDeleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
                       <span>Eliminar</span>
                     </DropdownMenuItem>

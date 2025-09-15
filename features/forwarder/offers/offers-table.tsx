@@ -155,7 +155,7 @@ export function OffersTable({ offers, dataPromotion }: OffersTableProps) {
                             <Link href={`/forwarder/offers/${offer.offer_id}`}>
                               <Badge variant={1 > 0 ? "default" : "secondary"}>
                                 <Inbox className="mr-2 h-3 w-3" />
-                                {1}
+                                {offer.proposals.filter(p => p.status_request?.status_name === "Pendiente").length}
                               </Badge>
                             </Link>
                           </Button>

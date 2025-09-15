@@ -45,7 +45,6 @@ export default function ReceivedRequestCard({
   const [openAccept, setOpenAccept] = useState(false);
   const [openReject, setOpenReject] = useState(false);
   const [openCounterOffer, setOpenCounterOffer] = useState(false);
-  console.log("Request:", request);
 
   // --- PROCESAMIENTO DE DATOS ---
   const capacityRequestedKg = parseFloat(request.capacity_requested);
@@ -148,8 +147,9 @@ export default function ReceivedRequestCard({
           </div>
         )}
       </CardContent>
-      <CardFooter className="flex justify-end gap-2 py-3 px-6">
-        { request.status_request?.status_name === "Pendiente" && <Dialog open={openReject} onOpenChange={setOpenReject}>
+      {
+        request.status_request?.status_name === "Pendiente" &&   <CardFooter className="flex justify-end gap-2 py-3 px-6">
+       <Dialog open={openReject} onOpenChange={setOpenReject}>
           <DialogTrigger asChild>
             <Button variant="outline" size="sm">
               <X className="mr-2 h-4 w-4" />
@@ -161,7 +161,8 @@ export default function ReceivedRequestCard({
             offer={offer}
             setOpen={setOpenReject}
           />
-        </Dialog>}
+        </Dialog>
+        
         <Dialog open={openCounterOffer} onOpenChange={setOpenCounterOffer}>
           <DialogTrigger asChild>
             <Button variant="secondary" size="sm">
@@ -169,7 +170,7 @@ export default function ReceivedRequestCard({
               Contraoferta
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="sm:max-w-[625px] max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Realizar Contraoferta</DialogTitle>
               <DialogDescription>
@@ -180,7 +181,7 @@ export default function ReceivedRequestCard({
             <CounterOfferForm request={request} masterData={masterData} setOpen={setOpenCounterOffer} />
           </DialogContent>
         </Dialog>
-        { request.status_request?.status_name === "Pendiente" && <Dialog open={openAccept} onOpenChange={setOpenAccept}>
+        <Dialog open={openAccept} onOpenChange={setOpenAccept}>
           <DialogTrigger asChild>
             <Button size="sm">
               <Check className="mr-2 h-4 w-4" />
@@ -190,10 +191,13 @@ export default function ReceivedRequestCard({
           <AcceptRequestDialog
             request={request}
             offer={offer}
+            isOpen={openAccept}
             setOpen={setOpenAccept}
           />
-        </Dialog>}
+        </Dialog>
       </CardFooter>
+      }
+    
     </Card>
   );
 }

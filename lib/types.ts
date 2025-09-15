@@ -7,6 +7,27 @@ export interface IUser {
   role: string;
 }
 
+export interface IRequest_V2 {
+    origin_id:             number;
+    destination_id:        number;
+    destination_city:      number;
+    departure_date:        Date;
+    capacity_requested:    string;
+    cargo_type_id:         number;
+    product_description:   string;
+    required_temperature:  string;
+    volumetric_dimensions: string;
+    max_cost_usd:          string;
+    special_requests:      string;
+    request_id:            string;
+    exporter_id:           string;
+    status_request:        StatusRequest | undefined;
+    created_date:          Date;
+    updated_at:            Date;
+    target_offer:          Offer | null;
+    proposals:             Offer[];
+}
+
 export interface Offer {
   offer_id: string;
   forwarder_id: string;
@@ -27,6 +48,7 @@ export interface Offer {
   temp_awb: string;
   cancellation_conditions: string;
   status_offer: StatusOffer | undefined;
+  proposals: IRequest_V2[];
 }
 
 export interface ReceivedRequest {
@@ -71,24 +93,7 @@ export interface StatusRequest {
     status_id:   number;
 }
 
-export interface IRequest_V2 {
-    origin_id:             number;
-    destination_id:        number;
-    destination_city:      number;
-    departure_date:        Date;
-    capacity_requested:    string;
-    cargo_type_id:         number;
-    product_description:   string;
-    required_temperature:  string;
-    volumetric_dimensions: string;
-    max_cost_usd:          string;
-    special_requests:      string;
-    request_id:            string;
-    exporter_id:           string;
-    status_request:        StatusRequest | undefined;
-    created_date:          Date;
-    updated_at:            Date;
-}
+
 
 export interface CreateRequest {
     origin_id:             number;

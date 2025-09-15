@@ -66,19 +66,19 @@ export function LoginForm() {
     setIsLoading(true);
     setError(null);
     setSuccessMessage(null);
-
+  
     try {
       const result = await login({ email: dataForm.email, password: dataForm.password });
-
+  
       if (result.success) {
         // Recargamos para que el middleware automáticamente lleve al panel
         window.location.reload();
+      } else {
+        setError(result.error || t('login_form.errorMessageIncorrectCredentials'));
       }
     } catch (err: any) {
-      console.log("******** ERROR ********", err);
-      if (!err.message.includes("NEXT_REDIRECT")) {
-        setError(t('login_form.errorMessageIncorrectCredentials'));
-      }
+      console.error('Unexpected error during login:', err);
+      setError(t('login_form.errorMessageIncorrectCredentials'));
     } finally {
       setIsLoading(false);
     }

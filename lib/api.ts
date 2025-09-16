@@ -35,6 +35,7 @@ apiClient.interceptors.response.use(
     if (error.response?.status === 401) {
       const cookieStore = await cookies();
       cookieStore.delete(cookieName);
+      
     }
     console.log("**** ERROR FROM API ****", error);
     return Promise.reject(error.response.data || error.response || error.message || error);

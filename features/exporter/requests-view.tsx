@@ -1,6 +1,6 @@
 "use client";
 
-import { ExporterRequest, IRequest_V2 } from "@/lib/types";
+import { ExporterRequest, IRequest_V2, Promotion } from "@/lib/types";
 import {
   Table,
   TableBody,
@@ -26,9 +26,10 @@ import { useState } from "react";
 
 interface RequestsViewProps {
   requests: IRequest_V2[];
+  masterData: Promotion;
 }
 
-export function RequestsView({ requests }: RequestsViewProps) {
+export function RequestsView({ requests, masterData }: RequestsViewProps) {
   console.log("RequestsView", requests);
   
   const [isDeleting, setIsDeleting] = useState(false);
@@ -75,7 +76,7 @@ export function RequestsView({ requests }: RequestsViewProps) {
           {requests.map((request) => (
             <TableRow key={request.request_id}>
               <TableCell className="font-mono text-xs text-muted-foreground">{request.request_id}</TableCell>
-              <TableCell className="font-medium">{request.origin_id} → {request.destination_id}</TableCell>
+              <TableCell className="font-medium">{masterData.airports.find(a => a.airport_id === request.origin_id)?.iata_code} → {masterData.airports.find(a => a.airport_id === request.destination_id)?.iata_code}</TableCell>
               <TableCell>{new Date(request.departure_date).toLocaleDateString('es-CL', { day: '2-digit', month: 'short', year: 'numeric' })}</TableCell>
               <TableCell>{request.capacity_requested} kg</TableCell>
               <TableCell>

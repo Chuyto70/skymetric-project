@@ -8,7 +8,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { useDebounce } from "@/hooks/use-debounce";
 import { toast } from "sonner";
 import z from "zod";
 
@@ -22,7 +21,6 @@ export default function AcceptRequestDialog({ request, offer, setOpen, isOpen }:
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [validationLoading, setValidationLoading] = useState(false);
     const [isValidAWB, setIsValidAWB] = useState(false);
-    const [validationError, setValidationError] = useState<string | null>(null);
 
     const form = useForm<AcceptFormValues>({
         resolver: zodResolver(acceptSchema),
@@ -32,83 +30,104 @@ export default function AcceptRequestDialog({ request, offer, setOpen, isOpen }:
     });
 
     const awbValue = useWatch({ control: form.control, name: 'awb' });
-    const debouncedAWB = useDebounce(awbValue, 500);
 
     // Validate on dialog open if temp_awb is present
     useEffect(() => {
-        if (isOpen && offer.temp_awb && offer.temp_awb.trim().length >= 3) {
-            form.setValue('awb', offer.temp_awb);
-            validateAWBInput();
+        if (isOpen) {
+            if (offer.temp_awb && offer.temp_awb.trim().length >= 3) {
+                const trimmed = offer.temp_awb.trim();
+                form.setValue('awb', trimmed);
+                validateAWBInput(true);
+            } else {
+                setIsValidAWB(false);
+                form.clearErrors('awb');
+            }
         }
-    }, [isOpen]); // Depend on isOpen
+    }, [isOpen, offer.temp_awb]);
 
-    // Debounced validation for user input changes, only when open
     useEffect(() => {
         if (!isOpen) {
+            form.clearErrors();
             setIsValidAWB(false);
-            setValidationError(null);
-            return;
+            setValidationLoading(false);
         }
+    }, [isOpen]);
 
-        if (debouncedAWB && debouncedAWB.trim().length >= 3 && debouncedAWB !== offer.temp_awb) {
-            validateAWBInput();
-        } else if (debouncedAWB && debouncedAWB.trim().length > 0 && debouncedAWB.trim().length < 3) {
-            setValidationError('El AWB debe tener al menos 3 caracteres.');
-            setIsValidAWB(false);
-        } else {
-            setIsValidAWB(false);
-            setValidationError(null);
-        }
-    }, [debouncedAWB, isOpen]);
-
-    async function validateAWBInput() {
+    async function validateAWBInput(isInitial = false) {
         if (!isOpen || !awbValue || awbValue.trim().length < 3) return;
     
         setValidationLoading(true);
-        setValidationError(null);
+        if (!isInitial) {
+            form.clearErrors('awb');
+        }
     
         try {
             const result = await validateAWB(awbValue.trim());
             if (result.valid) {
                 setIsValidAWB(true);
-                setValidationError(null);
                 toast.success('AWB válido.');
+                if (!isInitial) {
+                    form.clearErrors('awb');
+                }
             } else {
                 setIsValidAWB(false);
-                form.setValue('awb', '');
-                setValidationError(result.message || 'AWB ya está asociado a una orden.');
-                toast.error(result.message || 'AWB inválido o ya asociado.');
+                if (isInitial) {
+                    form.setValue('awb', '');
+                    toast.error(result.message || 'AWB inválido o ya asociado.');
+                } else {
+                    form.setError('awb', {
+                        type: 'custom',
+                        message: result.message || 'AWB ya está asociado a una orden.'
+                    });
+                    toast.error(result.message || 'AWB inválido o ya asociado.');
+                }
             }
         } catch (error: unknown) {
             setIsValidAWB(false);
-            form.setValue('awb', '');
-            setValidationError('Error al validar el AWB. Intente nuevamente.');
-            toast.error('Error en la validación del AWB.');
+            if (isInitial) {
+                form.setValue('awb', '');
+                toast.error('Error en la validación del AWB.');
+            } else {
+                form.setError('awb', {
+                    type: 'custom',
+                    message: 'Error al validar el AWB. Intente nuevamente.'
+                });
+                toast.error('Error en la validación del AWB.');
+            }
         } finally {
             setValidationLoading(false);
         }
     }
 
     const onSubmit = async (data: AcceptFormValues) => {
-        if (!isValidAWB) {
-            toast.error('Debe ingresar un AWB válido.');
-            return;
-        }
-    
-        setIsSubmitting(true);
-        try {
-            // Aquí llamarías a tu server action, ej: await acceptRequest(request.request_id, offer.offer_id);
-            const response = await acceptRequestForOffer(request.request_id, offer.offer_id, data.awb);
-            if (response.ok) {
-                toast.success(`Solicitud de ${request.exporter_id} ha sido aceptada.`);
-                setOpen(false);
-            }else {
-                toast.error(`Error al aceptar la solicitud: ${response.error?.message}`);
+        if (isValidAWB) {
+            const finalAWB = data.awb.trim();
+            setIsSubmitting(true);
+            try {
+                const response = await acceptRequestForOffer(request.request_id, offer.offer_id, finalAWB);
+                if (response.ok) {
+                    toast.success(`Solicitud de ${request.exporter_id} ha sido aceptada.`);
+                    setOpen(false);
+                } else {
+                    toast.error(`Error al aceptar la solicitud: ${response.error?.message}`);
+                }
+            } catch (error: unknown) {
+                toast.error("Error al aceptar la solicitud.");
+            } finally {
+                setIsSubmitting(false);
             }
-        } catch (error: unknown) {
-            toast.error("Error al aceptar la solicitud.");
-        } finally {
-            setIsSubmitting(false);
+        } else {
+            const trimmed = data.awb.trim();
+            if (trimmed.length < 3) {
+                form.setError('awb', { message: 'El AWB debe tener al menos 3 caracteres.' });
+                toast.error('El AWB debe tener al menos 3 caracteres.');
+                return;
+            }
+            await validateAWBInput(false);
+            if (!isValidAWB) {
+                return;
+            }
+            // Validation succeeded, update state and let user click again to confirm
         }
     };
 
@@ -143,21 +162,28 @@ export default function AcceptRequestDialog({ request, offer, setOpen, isOpen }:
                                                 <Loader2 className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />
                                             )}
                                         </div>
-                                        <FormMessage>{validationError || fieldState.error?.message}</FormMessage>
+                                        <FormMessage>{fieldState.error?.message}</FormMessage>
                                     </FormItem>
                                 )}
                             />
                               <DialogFooter>
                 <Button variant="outline" onClick={() => setOpen(false)} disabled={isSubmitting}>Cancelar</Button>
-                <Button type="submit" disabled={isSubmitting}>
-                    {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    {isSubmitting ? "Confirmando..." : "Confirmar Aceptación"}
+                <Button
+                    type="submit"
+                    disabled={isSubmitting || validationLoading || (!isValidAWB && awbValue.trim().length < 3)}
+                >
+                    {(isSubmitting || validationLoading) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {isSubmitting ? "Confirmando..." :
+                     validationLoading ? "Validando AWB..." :
+                     isValidAWB ? "Confirmar Aceptación" :
+                     awbValue.trim().length >= 3 ? "Validar AWB" : "Confirmar Aceptación"
+                    }
                 </Button>
             </DialogFooter>
                         </form>
                     </Form>
           
-          
+           
         </DialogContent>
     );
 }

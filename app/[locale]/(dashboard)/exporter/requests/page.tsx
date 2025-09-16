@@ -3,12 +3,14 @@ import { PlusCircle } from "lucide-react";
 import Link from "next/link";
 import { RequestsView } from "@/features/exporter/requests-view";
 import { getRequests } from "@/lib/requests.actions";
+import { getPromotion } from "@/lib/offers.actions";
 
 export default async function MyRequestsPage() {
   //const t = await getTranslations();
   
-  const [ rawRequests] = await Promise.all([
-    getRequests()
+  const [ rawRequests, masterData] = await Promise.all([
+    getRequests(),
+    getPromotion(),
   ]);
 
   return (
@@ -26,7 +28,7 @@ export default async function MyRequestsPage() {
         </Button>
       </div>
       
-      <RequestsView requests={rawRequests.data} />
+      <RequestsView requests={rawRequests.data} masterData={masterData.data} />
     </div>
   );
 }

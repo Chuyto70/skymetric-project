@@ -39,6 +39,8 @@ export default async function OffersWrapperPage() {
     error = err.message || "Error al cargar las ofertas.";
   }
 
+  console.log("OffersWrapperPage", offers, error, promotion);
+  
   // Renderiza el componente cliente y le pasa los datos obtenidos como una prop.
   return (
   <Suspense fallback={<div>Cargando...</div>}>

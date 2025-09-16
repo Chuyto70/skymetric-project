@@ -99,7 +99,8 @@ export async function createOffer(data: CreateOffer): Promise<{ ok: boolean, dat
           cost_per_kg_usd: '',
           temp_awb: '',
           cancellation_conditions: '',
-          status_offer: undefined
+          status_offer: undefined,
+          proposals: []
         }, error: error.detail };
     }
 }
@@ -243,16 +244,33 @@ export async function createCounterOffer(requestId: string | number, payload: Co
   if (payload.capacity_unit === 'Kg') {
     payload.unit_to_kg = 0;
   }
+  // REPLAZAMOS LAS FECHAS CON EL FORMATO EXPECTADO REEMPLAZANDO LA Z POR ""
+  payload.flight_departure_date = payload.flight_departure_date.replace("Z", "");
+  payload.flight_landing_date = payload.flight_landing_date.replace("Z", "");
+  payload.cargo_arrival_date = payload.cargo_arrival_date.replace("Z", "");
   try {
     const response = await apiClient.post(`/counter-offers/from-request/${requestId}`, payload);
     console.log("RESPUESTA AL CREAR OFERTA CONTRA OFERTA", response.data);
     if(response.status < 300) {
       return { ok: true, data: response.data };
     }else {
-      return { ok: false, error: { message: response.data.detail || "Error al crear la oferta." } };
+      return { ok: false, error: { message: response?.data?.detail || "Error al crear la oferta." } };
     }
   } catch (error) {
     console.log("Error al crear la oferta:", error);
     return { ok: false, error: { message: (error as any)?.detail ? (error as any).detail : "Error al crear la oferta." } };
+  }
+}
+
+export async function validateAWB(awb: string): Promise<{ valid: boolean; message?: string; error?: any }> {
+  try {
+    const response = await apiClient.get(`/offers/validate-awb/${awb}`);
+    const data = response.data;
+    
+    // Assume API returns {valid: boolean, message?: string} where valid=false if associated
+    return { valid: data.is_available, message: data.message };
+  } catch (error: any) {
+    console.error('Error validating AWB:', error);
+    return { valid: false, error: error };
   }
 }

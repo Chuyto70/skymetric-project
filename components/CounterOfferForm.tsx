@@ -107,12 +107,12 @@ const onError = (errors: FormErrors): void => {
             </FormItem>
           )}
         />
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormField
             control={form.control}
             name="origin_id"
             render={({ field }) => (
-              <FormItem>
+              <FormItem className="flex flex-col relative">
                 <FormLabel>Origen</FormLabel>
                 <AirportCombobox
                   airports={masterData.airports}
@@ -127,7 +127,7 @@ const onError = (errors: FormErrors): void => {
             control={form.control}
             name="destination_id"
             render={({ field }) => (
-              <FormItem>
+              <FormItem className="flex flex-col relative">
                 <FormLabel>Destino</FormLabel>
                 <AirportCombobox
                   airports={masterData.airports}

@@ -14,9 +14,6 @@ export default async function OfferDetailPage({ params }: { params: Promise<{ of
     getRequestsForOffer(currentParams.offer_id),
     getPromotion()
   ]);
-  console.log("Offer:", offer);
-  console.log("Requests:", requests);
-  console.log("Master Data:", masterData);
   
 
   if (!offer) {

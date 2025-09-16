@@ -4,6 +4,8 @@ import { cookies } from 'next/headers';
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
 
+const cookieName = process.env.NEXT_COOKIE_NAME || 'skymetrics-auth-token';
+
 const apiClient = axios.create({
   baseURL: apiUrl,
 });
@@ -11,7 +13,6 @@ const apiClient = axios.create({
 
 apiClient.interceptors.request.use(
   async (config) => {
-    const cookieName = process.env.NEXT_COOKIE_NAME || 'skymetrics-auth-token';
     const cookiesRes = await cookies();
 
     const userData = cookiesRes.get(cookieName)?.value || '{}';
@@ -30,14 +31,13 @@ apiClient.interceptors.response.use(
   (response) => {
     return response;
   },
-  (error) => {
-    // Validamos si el error es 401 para refresacar token o deslogear
+  async (error) => {
     if (error.response?.status === 401) {
+      const cookieStore = await cookies();
+      cookieStore.delete(cookieName);
       
-      //logout();
     }
-    console.log("**** ERROR FROM API ****", error.response?.data || error.response);
-    
+    console.log("**** ERROR FROM API ****", error);
     return Promise.reject(error.response.data || error.response || error.message || error);
   },
 );

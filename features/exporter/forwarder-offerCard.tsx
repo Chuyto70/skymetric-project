@@ -1,11 +1,15 @@
 "use client";
 
-import { Offer, Promotion } from "@/lib/types";
+import { IRequest_V2, Offer, Promotion } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Calendar, Check, Plane, Scale, X } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { acceptProposalAndCreateOrder, rejectProposal } from "@/lib/requests.actions";
+import { useRouter } from "next/navigation";
 
 // Componente reutilizado
 function InfoDetail({ label, value, icon: Icon }: { label: string; value: React.ReactNode; icon: React.ElementType }) {
@@ -20,17 +24,68 @@ function InfoDetail({ label, value, icon: Icon }: { label: string; value: React.
     );
 }
 
-export function ForwarderOfferCard({ offer, masterData }: { offer: Offer, masterData: Promotion }) {
+export function ForwarderOfferCard({ offer, masterData, requestId }: { offer: Offer, masterData: Promotion, 
+    requestId: string }) {
+        
+    const router = useRouter();
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const handleAccept = async () => {
+        if (isSubmitting) return;
+        setIsSubmitting(true);
+        toast.loading("Creando tu orden...");
 
-    const handleAccept = () => alert(`Oferta ${offer.offer_id} aceptada.`);
-    const handleReject = () => alert(`Oferta ${offer.offer_id} rechazada.`);
+        const result = await acceptProposalAndCreateOrder(offer.offer_id);
+        
+        toast.dismiss();
+        if (result.ok) {
+            toast.success("¡Oferta aceptada! Tu orden ha sido creada.");
+            setIsSubmitting(false);
+            // Redirige al usuario a la página de embarques para ver la nueva orden
+            router.push('/exporter/shipments');
+        } else {
+            toast.error("Hubo un error al aceptar la oferta.", {
+                description: result.error?.message || "Por favor, inténtalo de nuevo."
+            });
+            setIsSubmitting(false);
+        }
+    };
+
+    const handleReject = async () => {
+        if (isSubmitting) return;
+        setIsSubmitting(true);
+        toast.loading("Rechazando oferta...");
+
+        const result = await rejectProposal(requestId, offer.offer_id);
+        
+        toast.dismiss();
+        if (result.ok) {
+            toast.success("La oferta ha sido rechazada.");
+            // La UI se actualizará automáticamente gracias a revalidatePath
+        } else {
+            toast.error("Hubo un error al rechazar la oferta.", {
+                description: result.error?.message || "Por favor, inténtalo de nuevo."
+            });
+        }
+        setIsSubmitting(false); // Se resetea el estado en ambos casos
+    };
+
+    const getStatusVariant = (status: string) => {
+        switch (status) {
+            case "Aceptada":
+                return "default";
+            case "Cancelada":
+                return "destructive";
+            default:
+                return "secondary";
+        }
+    };
 
     return (
         <Card className="w-full transition-all hover:border-primary/80 hover:shadow-lg">
             <CardHeader>
                 <div className="flex items-center justify-between">
                     <CardTitle>{offer.forwarder_id}</CardTitle>
-                    {Number(offer.capacity_total) < 5000 && <Badge variant="destructive">Oferta Parcial</Badge>}
+                    {offer.status_offer?.status_name && <Badge variant={getStatusVariant(offer.status_offer?.status_name)}>{offer.status_offer?.status_name}</Badge>}
                 </div>
                 <CardDescription className="text-2xl font-bold text-primary">${offer.cost_per_kg_usd} / kg</CardDescription>
             </CardHeader>
@@ -48,16 +103,16 @@ export function ForwarderOfferCard({ offer, masterData }: { offer: Offer, master
                     </CardContent>
                 </>
             )}
-            <CardFooter className="flex justify-end gap-2 pt-4">
-                <Button variant="outline" size="sm" onClick={handleReject}>
+            { offer.status_offer?.status_name !== "Cancelada" && <CardFooter className="flex justify-end gap-2 pt-4">
+                <Button variant="outline" size="sm" onClick={handleReject} disabled={isSubmitting}>
                     <X className="mr-2 h-4 w-4" />
                     Rechazar
                 </Button>
-                <Button size="sm" onClick={handleAccept}>
+                <Button size="sm" onClick={handleAccept} disabled={isSubmitting}>
                     <Check className="mr-2 h-4 w-4" />
                     Aceptar Oferta
                 </Button>
-            </CardFooter>
+            </CardFooter>}
         </Card>
     );
 }

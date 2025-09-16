@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { ForwarderOfferCard } from "@/features/exporter/forwarder-offerCard";
 import Link from "next/link";
-import { getOffersForRequest, getRequestById } from "@/lib/requests.actions";
+import {  getRequestById } from "@/lib/requests.actions";
 import { getPromotion } from "@/lib/offers.actions";
 import { Suspense } from "react";
 
@@ -13,9 +13,9 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
   //const t = await getTranslations();
   const {data: masterData} = await getPromotion();
   const { data: request } = await getRequestById(currentParams.id);
-  const {  data: offers } = await getOffersForRequest(currentParams.id);
-  console.log("OFFERS FOR REQUEST", offers);
+  //const {  data: offers } = await getOffersForRequest(currentParams.id);
   
+console.log("RequestDetailPage", request);
 
   if (!request) {
     return <div>Solicitud no encontrada.</div>;
@@ -53,12 +53,12 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
         {/* Listado de Ofertas Recibidas */}
         <div>
             <h2 className="text-2xl font-bold tracking-tight mb-4">
-                Ofertas Recibidas ({offers.length})
+                Ofertas Recibidas ({request.proposals.length})
             </h2>
          
                 <div className="space-y-4">
-                    {offers.map((offer) => (
-                        <ForwarderOfferCard key={offer.offer_id} offer={offer} masterData={masterData} />
+                    {request.proposals.map((offer) => (
+                        <ForwarderOfferCard requestId={currentParams.id} key={offer.offer_id} offer={offer} masterData={masterData} />
                     ))}
                 </div>
         </div>

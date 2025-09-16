@@ -48,7 +48,7 @@ export default function AirportCombobox({
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className="w-full justify-between"
+          className="w-full justify-between relative"
           // 4. Deshabilita el botón mientras está cargando
           disabled={isLoading}
         >
@@ -56,7 +56,7 @@ export default function AirportCombobox({
           {isLoading ? (
             <Loader2 className="ml-2 h-4 w-4 animate-spin" />
           ) : (
-            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50 absolute right-3 top-1/2 -translate-y-1/2" />
           )}
         </Button>
       </PopoverTrigger>

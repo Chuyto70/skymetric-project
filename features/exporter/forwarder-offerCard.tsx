@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Calendar, Check, Plane, Scale, X } from "lucide-react";
+import { Calendar, Check, Clock, MapPin, Plane, Scale, Truck, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { acceptProposalAndCreateOrder, rejectProposal } from "@/lib/requests.actions";
@@ -24,10 +24,17 @@ function InfoDetail({ label, value, icon: Icon }: { label: string; value: React.
     );
 }
 
-export function ForwarderOfferCard({ offer, masterData, requestId }: { offer: Offer, masterData: Promotion, 
+export function ForwarderOfferCard({ offer, masterData, requestId }: { offer: Offer, masterData: Promotion,
     requestId: string }) {
-        
+
     const router = useRouter();
+
+    const originAirport = masterData.airports.find(a => a.airport_id === offer.origin_id);
+    const destinationAirport = masterData.airports.find(a => a.airport_id === offer.destination_id);
+    const cargoType = masterData.cargo_types.find(c => c.cargo_type_id === offer.cargo_type_id);
+
+    const formatDate = (dateStr: string) => new Date(dateStr).toLocaleDateString('es-CL');
+    const formatDateTime = (dateStr: string) => new Date(dateStr).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' });
     const [isSubmitting, setIsSubmitting] = useState(false);
     const handleAccept = async () => {
         if (isSubmitting) return;
@@ -89,11 +96,17 @@ export function ForwarderOfferCard({ offer, masterData, requestId }: { offer: Of
                 </div>
                 <CardDescription className="text-2xl font-bold text-primary">${offer.cost_per_kg_usd} / kg</CardDescription>
             </CardHeader>
-            <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
                 <InfoDetail label="Aerolínea" value={ masterData.airlines.find(a => a.airline_id === offer.airline_id)?.name} icon={Plane} />
-                <InfoDetail label="Capacidad Ofertada" value={`${offer.capacity_total} kg`} icon={Scale} />
-                <InfoDetail label="ETD" value={new Date(offer.flight_departure_date).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' })} icon={Calendar} />
-                <InfoDetail label="ETA" value={new Date(offer.flight_landing_date).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' })} icon={Calendar} />
+                <InfoDetail label="Capacidad Ofertada" value={`${parseFloat(offer.capacity_total).toLocaleString('es-CL')} ${offer.capacity_unit}`} icon={Scale} />
+                <InfoDetail label="ETD" value={formatDateTime(offer.flight_departure_date)} icon={Calendar} />
+                <InfoDetail label="ETA" value={formatDateTime(offer.flight_landing_date)} icon={Calendar} />
+                <InfoDetail label="Ruta" value={`${originAirport?.iata_code || 'N/A'} → ${destinationAirport?.iata_code || 'N/A'}`} icon={MapPin} />
+                <InfoDetail label="Tipo de Carga" value={cargoType?.name || 'N/A'} icon={Truck} />
+                <InfoDetail label="Llegada de Carga" value={formatDateTime(offer.cargo_arrival_date)} icon={Calendar} />
+                <InfoDetail label="Tiempo de Tránsito" value={`${offer.transit_time} horas`} icon={Clock} />
+                <InfoDetail label="Creada" value={formatDate(offer.creation_date)} icon={Calendar} />
+                {offer.temp_awb && <InfoDetail label="AWB Temporal" value={offer.temp_awb} icon={Plane} />}
             </CardContent>
             {offer.cancellation_conditions && (
                 <>

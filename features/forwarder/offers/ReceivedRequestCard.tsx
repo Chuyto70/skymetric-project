@@ -23,9 +23,11 @@ import {
   DollarSign,
   Handshake,
   Info,
+  MapPin,
   Scale,
   Tag,
   Thermometer,
+  Truck,
   X,
 } from "lucide-react";
 import { useState } from "react";
@@ -50,6 +52,12 @@ export default function ReceivedRequestCard({
   const capacityRequestedKg = parseFloat(request.capacity_requested);
   const maxCostUsd = parseFloat(request.max_cost_usd);
   const departureDate = new Date(request.departure_date);
+  const createdDate = new Date(request.created_date);
+  const updatedDate = new Date(request.updated_at);
+
+  const originAirport = masterData.airports.find(a => a.airport_id === request.origin_id);
+  const destinationAirport = masterData.airports.find(a => a.airport_id === request.destination_id);
+  const cargoType = masterData.cargo_types.find(c => c.cargo_type_id === request.cargo_type_id);
 
   const handleAccept = (id: string) => {
     // Lógica para aceptar la solicitud
@@ -82,7 +90,7 @@ export default function ReceivedRequestCard({
           )}
         </div>
       </CardHeader>
-      <CardContent className="p-6 grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-6 text-sm">
+      <CardContent className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-6 text-sm">
         {/* --- INFORMACIÓN LOGÍSTICA --- */}
         <div className="space-y-1">
           <p className="text-muted-foreground flex items-center gap-2">
@@ -116,16 +124,52 @@ export default function ReceivedRequestCard({
             })}
           </p>
         </div>
+        <div className="space-y-1">
+          <p className="text-muted-foreground flex items-center gap-2">
+            <MapPin className="h-4 w-4" /> Ruta
+          </p>
+          <p className="font-semibold text-base">
+            {originAirport?.iata_code || 'N/A'} → {destinationAirport?.iata_code || 'N/A'}
+          </p>
+        </div>
 
         {/* --- DETALLES DEL PRODUCTO --- */}
-        <div className="space-y-1 col-span-2 md:col-span-1">
+        <div className="space-y-1 lg:col-span-2">
           <p className="text-muted-foreground flex items-center gap-2">
             <Tag className="h-4 w-4" /> Descripción Producto
           </p>
           <p className="font-semibold">{request.product_description}</p>
         </div>
+        <div className="space-y-1">
+          <p className="text-muted-foreground flex items-center gap-2">
+            <Truck className="h-4 w-4" /> Tipo de Carga
+          </p>
+          <p className="font-semibold text-base">
+            {cargoType?.name || 'N/A'}
+          </p>
+        </div>
+        <div className="space-y-1">
+          <p className="text-muted-foreground flex items-center gap-2">
+            <Calendar className="h-4 w-4" /> Fecha de Creación
+          </p>
+          <p className="font-semibold text-base">
+            {createdDate.toLocaleDateString("es-ES", {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            })}
+          </p>
+        </div>
 
         {/* --- CONDICIONES ESPECIALES (se muestran solo si existen) --- */}
+        {request.volumetric_dimensions && (
+          <div className="space-y-1">
+            <p className="text-muted-foreground flex items-center gap-2">
+              <Scale className="h-4 w-4" /> Dimensiones Volumétricas
+            </p>
+            <p className="font-semibold">{request.volumetric_dimensions}</p>
+          </div>
+        )}
         {request.required_temperature && (
           <div className="space-y-1">
             <p className="text-muted-foreground flex items-center gap-2">

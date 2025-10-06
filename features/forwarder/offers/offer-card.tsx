@@ -3,6 +3,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress"; // De shadcn/ui
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { Offer, Airline, Airport, CargoType } from "@/lib/types"; // Importa tus tipos
 import { Send } from "lucide-react";
 import Link from "next/link";
@@ -69,8 +70,19 @@ export function OfferCard({
       
       {/* Encabezado: name de la aerolínea y precio */}
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-bold">{displayData.airlineName}</h2>
-        <span className="text-lg font-bold text-blue-600">{`$${costPerKg.toFixed(2)}/kg`}</span>
+        <div>
+          <div className="flex items-center">
+            {/* Airline Logo Placeholder */}
+            <div className="w-6 h-6 bg-gray-200 rounded-full mr-2"></div>
+            <h2 className="text-xl font-bold">{displayData.airlineName}</h2>
+          </div>
+          <div className="flex items-center mt-1">
+            {/* Forwarder Logo Placeholder */}
+            <div className="w-4 h-4 bg-gray-200 rounded-full mr-2 ml-1"></div>
+            <p className="text-sm text-muted-foreground">{offer.forwarder_id}</p>
+          </div>
+        </div>
+        <span className="text-lg font-bold text-blue-600">{`${costPerKg.toFixed(2)}/kg`}</span>
       </div>
 
       {/* Cuadrícula de Información (2x2) */}
@@ -83,13 +95,24 @@ export function OfferCard({
 
       {/* Pie de página: Barra de capacidad */}
       <div>
-        <div className="flex justify-between items-center mb-1 text-sm">
-          <span className="text-muted-foreground">Capacity</span>
-          <span className="font-medium">
-            {`${offer.capacity_total} / ${totalCapacity.toLocaleString()} ${offer.capacity_unit}`}
-          </span>
-        </div>
-        <Progress value={capacityPercentage} className="h-2" />
+        <Popover>
+            <PopoverTrigger asChild>
+                <div className="flex justify-between items-center mb-1 text-sm cursor-pointer">
+                    <span className="text-muted-foreground">Capacity</span>
+                    <span className="font-medium">
+                        {`${totalCapacity.toLocaleString()} ${offer.capacity_unit}`}
+                    </span>
+                </div>
+            </PopoverTrigger>
+            <PopoverContent>
+                <div className="space-y-2">
+                    <h4 className="font-medium leading-none">Available Space</h4>
+                    <p className="text-sm text-muted-foreground">
+                        This offer has {totalCapacity.toLocaleString()} {offer.capacity_unit} of available space.
+                    </p>
+                </div>
+            </PopoverContent>
+        </Popover>
       </div>
 
       <div className="mt-6 flex w-full">

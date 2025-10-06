@@ -24,6 +24,7 @@ import { RequestCard } from "@/features/exporter/request-card";
 import AirportCombobox from "../offers/airport-select-content";
 import { cn } from "@/lib/utils";
 import { useSearchParams } from "next/navigation";
+import { OfferCreationSidebar } from "../offers/OfferCreationSidebar";
 
 
 const parseQueryParams = (params: URLSearchParams): RequestFilterValues => {
@@ -50,6 +51,13 @@ export default function DemandsView({ initialDemands, masterData }: DemandsViewP
 
   const [filteredDemands, setFilteredDemands] = useState<IRequest_V2[]>(initialDemands);
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedRequest, setSelectedRequest] = useState<IRequest_V2 | null>(null);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  const handleCreateOffer = (request: IRequest_V2) => {
+    setSelectedRequest(request);
+    setIsSidebarOpen(true);
+  };
 
   
   const form = useForm<RequestFilterValues>({
@@ -177,7 +185,7 @@ export default function DemandsView({ initialDemands, masterData }: DemandsViewP
         ) : filteredDemands.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {filteredDemands.map((request) => (
-              <RequestCard key={request.request_id} request={request} masterData={masterData} />
+              <RequestCard key={request.request_id} request={request} masterData={masterData} onCreateOffer={handleCreateOffer} />
             ))}
           </div>
         ) : (
@@ -186,6 +194,14 @@ export default function DemandsView({ initialDemands, masterData }: DemandsViewP
           </div>
         )}
       </div>
+      {selectedRequest && (
+        <OfferCreationSidebar
+          open={isSidebarOpen}
+          setOpen={setIsSidebarOpen}
+          dataPromotion={masterData}
+          request={selectedRequest}
+        />
+      )}
     </div>
   );
 }

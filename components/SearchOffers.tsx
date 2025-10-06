@@ -27,6 +27,8 @@ import { offerFilterSchema, OfferFilterValues } from "@/lib/schemas";
 import AirlineCombobox from "@/features/forwarder/offers/airline-select-content";
 import { useSearchParams } from "next/navigation";
 import { OfferCardSkeleton } from "@/features/forwarder/offers/OfferCardSkeleton";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { RequestForm } from "@/features/exporter/request-form";
 
 interface SearchOffersProps {
   initialOffers: Offer[];
@@ -53,6 +55,7 @@ export function SearchOffers({ initialOffers, masterData }: SearchOffersProps) {
 
   const [filteredOffers, setFilteredOffers] = useState<Offer[]>(initialOffers);
   const [isLoading, setIsLoading] = useState(false);
+  const [openNewRequestDialog, setOpenNewRequestDialog] = useState(false);
 
   const form = useForm<OfferFilterValues>({
     resolver: zodResolver(offerFilterSchema),
@@ -108,10 +111,23 @@ export function SearchOffers({ initialOffers, masterData }: SearchOffersProps) {
       <div className="p-6 border rounded-lg bg-card text-card-foreground shadow-sm">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-semibold text-primary">{t('filtersTitle')}</h2>
-          <Button variant="ghost" size="sm" onClick={handleClearFilters}>
-            <XCircle className="mr-2 h-4 w-4" />
-            {t('clearFilters')}
-          </Button>
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" size="sm" onClick={handleClearFilters}>
+              <XCircle className="mr-2 h-4 w-4" />
+              {t('clearFilters')}
+            </Button>
+            <Dialog open={openNewRequestDialog} onOpenChange={setOpenNewRequestDialog}>
+              <DialogTrigger asChild>
+                <Button>Nueva Solicitud</Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[825px]">
+                <DialogHeader>
+                  <DialogTitle>Crear una nueva solicitud</DialogTitle>
+                </DialogHeader>
+                <RequestForm masterData={masterData} />
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
         <Form {...form}>
           <form className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-6">

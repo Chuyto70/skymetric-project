@@ -53,6 +53,7 @@ export default function DemandsView({ initialDemands, masterData }: DemandsViewP
   const [isLoading, setIsLoading] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<IRequest_V2 | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [open, setOpen] = useState(false);
 
   const handleCreateOffer = (request: IRequest_V2) => {
     setSelectedRequest(request);
@@ -119,10 +120,17 @@ export default function DemandsView({ initialDemands, masterData }: DemandsViewP
       <div className="p-6 border rounded-lg bg-card text-card-foreground">
         <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-semibold">{t('filtersTitle')}</h2>
+            <div className="flex gap-2 items-center">
+
             <Button variant="ghost" size="sm" onClick={handleClearFilters}>
                 <XCircle className="mr-2 h-4 w-4"/>
                 {t('clearFilters')}
             </Button>
+            <div className="flex items-center justify-between">
+              <Button onClick={() => setOpen(true)}>Crear oferta</Button>
+              <OfferCreationSidebar open={open} setOpen={setOpen} dataPromotion={masterData} />
+            </div>
+            </div>
         </div>
         <Form {...form}>
           <form className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">

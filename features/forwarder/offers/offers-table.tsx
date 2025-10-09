@@ -127,10 +127,13 @@ export function OffersTable({ offers, dataPromotion }: OffersTableProps) {
               <TableHeader>
                 <TableRow>
                   <TableHead>{t('route')}</TableHead>
+                  <TableHead>Fecha de Creación</TableHead>
                   <TableHead>{t('airline')}</TableHead>
                   <TableHead className="hidden md:table-cell">{t('etd')}</TableHead>
                   <TableHead className="hidden sm:table-cell">{t('capacity')}</TableHead>
                   <TableHead>{t('cost')}</TableHead>
+                  <TableHead>Guía Aérea</TableHead>
+                  <TableHead>Contraparte (Exportador)</TableHead>
                   <TableHead>{t('status')}</TableHead>
                   <TableHead>{t('requests')}</TableHead>
                   <TableHead className="text-right">{t('actions')}</TableHead>
@@ -141,10 +144,16 @@ export function OffersTable({ offers, dataPromotion }: OffersTableProps) {
                   paginatedOffers.map((offer) => (
                     <TableRow key={offer.offer_id} className="hover:bg-muted/50">
                       <TableCell className="font-medium">{ getOriginRouteName(offer) }</TableCell>
+                      <TableCell>{new Date(offer.creation_date).toLocaleDateString("es-CL")}</TableCell>
                       <TableCell>{ getAerolineName(offer) }</TableCell>
                       <TableCell className="hidden md:table-cell">{new Date(offer.flight_departure_date).toLocaleDateString("es-CL")}</TableCell>
                       <TableCell className="hidden sm:table-cell">{offer.capacity_total} {offer.capacity_unit}</TableCell>
                       <TableCell>${offer.cost_per_kg_usd}</TableCell>
+                      <TableCell>{offer.temp_awb}</TableCell>
+                      <TableCell>
+                        {offer.proposals.length === 1 ? offer.proposals[0].exporter_id : 
+                         offer.proposals.length > 1 ? "Múltiples" : "N/A"}
+                      </TableCell>
                       <TableCell> 
                         <Badge variant={getStatusBadgeVariant(offer.status_offer?.status_name || 'unknown')}>
                           {offer.status_offer?.status_name || 'Desconocido'}
@@ -174,7 +183,7 @@ export function OffersTable({ offers, dataPromotion }: OffersTableProps) {
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={7} className="h-24 text-center">
+                    <TableCell colSpan={11} className="h-24 text-center">
                       {t('noResults')}
                     </TableCell>
                   </TableRow>

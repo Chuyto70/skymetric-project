@@ -1,13 +1,16 @@
 // OfferCard.tsx
 // Reemplaza tu componente con este código.
 
+
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress"; // De shadcn/ui
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { Offer, Airline, Airport, CargoType } from "@/lib/types"; // Importa tus tipos
-import { Send } from "lucide-react";
+import { CircleQuestionMark, Send } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
+import Image from "next/image";
+import latamCargoLogo from "@/public/latam_cargo.webp";
 
 // Pequeño componente auxiliar (sin cambios)
 const InfoBlock = ({ title, value }: { title: string; value: React.ReactNode }) => (
@@ -71,15 +74,19 @@ export function OfferCard({
       {/* Encabezado: name de la aerolínea y precio */}
       <div className="flex justify-between items-center mb-4">
         <div>
-          <div className="flex items-center">
+          <div className="flex flex-col items-start">
             {/* Airline Logo Placeholder */}
-            <div className="w-6 h-6 bg-gray-200 rounded-full mr-2"></div>
+            <Image 
+             src={latamCargoLogo}
+             alt="Logo de la aerolínea" 
+             className=" bg-gray-200 rounded-full mr-2 object-cover"
+             height={48}
+             />
             <h2 className="text-xl font-bold">{displayData.airlineName}</h2>
           </div>
-          <div className="flex items-center mt-1">
             {/* Forwarder Logo Placeholder */}
-            <div className="w-4 h-4 bg-gray-200 rounded-full mr-2 ml-1"></div>
-            <p className="text-sm text-muted-foreground">{offer.forwarder_id}</p>
+          <div className="flex items-center mt-1">
+            <p className="text-sm text-muted-foreground">Forwarde name</p>
           </div>
         </div>
         <span className="text-lg font-bold text-blue-600">{`${costPerKg.toFixed(2)}/kg`}</span>
@@ -97,8 +104,8 @@ export function OfferCard({
       <div>
         <Popover>
             <PopoverTrigger asChild>
-                <div className="flex justify-between items-center mb-1 text-sm cursor-pointer">
-                    <span className="text-muted-foreground">Capacity</span>
+                <div className="flex justify-between items-center mb-1 text-sm cursor-help">
+                    <span className="text-muted-foreground flex items-center gap-2">Capacity <CircleQuestionMark size={18} /> </span>
                     <span className="font-medium">
                         {`${totalCapacity.toLocaleString()} ${offer.capacity_unit}`}
                     </span>

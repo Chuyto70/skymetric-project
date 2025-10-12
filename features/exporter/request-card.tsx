@@ -52,6 +52,7 @@ export function RequestCard({ request, masterData, onCreateOffer }: RequestCardP
               {request.status_request?.status_name || 'Abierta'}
             </Badge>
           </div>
+          <span className="font-medium text-foreground">{request.exporter_name}</span>
         </CardHeader>
 
         <CardContent className="flex-grow space-y-3 text-sm">

@@ -4,9 +4,9 @@ import type { Offer, Airline, Airport, CargoType, PendingBookingRequest, ActiveS
 // --- Datos Maestros ---
 
 export const mockAirlines: Airline[] = [
-  { airline_id: 1, name: "AeroCarga Express", iata_code: "ACE", chile_operation: true },
-  { airline_id: 2, name: "Global Wings Logistics", iata_code: "GWL", chile_operation: false },
-  { airline_id: 3, name: "SkyLink Freight", iata_code: "SKF", chile_operation: true },
+  { airline_id: 1, name: "AeroCarga Express", iata_code: "ACE", chile_operation: true, logo_url: "/latam_cargo.webp" },
+  { airline_id: 2, name: "Global Wings Logistics", iata_code: "GWL", chile_operation: false, logo_url: "/latam_cargo.webp" },
+  { airline_id: 3, name: "SkyLink Freight", iata_code: "SKF", chile_operation: true, logo_url: "/latam_cargo.webp" },
 ];
 
 export const mockAirports: Airport[] = [

@@ -92,6 +92,7 @@ export function RequestsView({ requests, masterData }: RequestsViewProps) {
               <TableHead>Fecha Deseada</TableHead>
               <TableHead>Peso</TableHead>
               <TableHead>Ofertas Recibidas</TableHead>
+              <TableHead>Exportador</TableHead>
               <TableHead>Contraparte</TableHead>
               <TableHead>Guía aérea</TableHead>
               <TableHead>Estado</TableHead>
@@ -111,6 +112,7 @@ export function RequestsView({ requests, masterData }: RequestsViewProps) {
                 <TableCell>
                   <Badge variant="outline">{request.proposals?.filter (p => p.status_offer?.status_name === "Publicada").length} Ofertas</Badge>
                 </TableCell>
+                <TableCell>{request.exporter_name}</TableCell>
                 <TableCell>{acceptedOffer ? acceptedOffer.forwarder_id : "N/A"}</TableCell>
                 <TableCell>{"N/A"}</TableCell>
                 <TableCell>{getStatusBadge(request.status_request)}</TableCell>

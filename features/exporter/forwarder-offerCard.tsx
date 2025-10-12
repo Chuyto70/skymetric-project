@@ -10,12 +10,13 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { acceptProposalAndCreateOrder, rejectProposal } from "@/lib/requests.actions";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 // Componente reutilizado
-function InfoDetail({ label, value, icon: Icon }: { label: string; value: React.ReactNode; icon: React.ElementType }) {
+function InfoDetail({ label, value, icon: Icon, imageUrl }: { label: string; value: React.ReactNode; icon: React.ElementType, imageUrl?: string }) {
     return (
-        <div className="flex items-start gap-2">
-            <Icon className="h-4 w-4 mt-1 text-muted-foreground" />
+        <div className="flex items-center gap-2">
+            {imageUrl ? <Image src={imageUrl} alt={label} width={24} height={24} className="rounded-full" /> : <Icon className="h-4 w-4 mt-1 text-muted-foreground" />}
             <div className="flex flex-col">
                 <p className="text-xs font-medium uppercase text-muted-foreground">{label}</p>
                 <p className="text-sm font-semibold text-foreground">{value}</p>
@@ -28,9 +29,9 @@ export function ForwarderOfferCard({ offer, masterData, requestId }: { offer: Of
     requestId: string }) {
 
     const router = useRouter();
-
+    const airline = masterData.airlines.find(a => a.airline_id === offer.airline_id);
     const originAirport = masterData.airports.find(a => a.airport_id === offer.origin_id);
-    const destinationAirport = masterData.airports.find(a => a.airport_id === offer.destination_id);
+    const destinationAirport = masterdata.airports.find(a => a.airport_id === offer.destination_id);
     const cargoType = masterData.cargo_types.find(c => c.cargo_type_id === offer.cargo_type_id);
 
     const formatDate = (dateStr: string) => new Date(dateStr).toLocaleDateString('es-CL');
@@ -97,7 +98,7 @@ export function ForwarderOfferCard({ offer, masterData, requestId }: { offer: Of
                 <CardDescription className="text-2xl font-bold text-primary">${offer.cost_per_kg_usd} / kg</CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-                <InfoDetail label="Aerolínea" value={ masterData.airlines.find(a => a.airline_id === offer.airline_id)?.name} icon={Plane} />
+                <InfoDetail label="Aerolínea" value={airline?.name} icon={Plane} imageUrl={airline?.logo_url} />
                 <InfoDetail label="Capacidad Ofertada" value={`${parseFloat(offer.capacity_total).toLocaleString('es-CL')} ${offer.capacity_unit}`} icon={Scale} />
                 <InfoDetail label="ETD" value={formatDateTime(offer.flight_departure_date)} icon={Calendar} />
                 <InfoDetail label="ETA" value={formatDateTime(offer.flight_landing_date)} icon={Calendar} />

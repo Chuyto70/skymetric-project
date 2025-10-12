@@ -12,6 +12,7 @@ import { Progress } from "@/components/ui/progress";
 import { MoreHorizontal, Edit, XCircle, Trash2 } from "lucide-react";
 import type { Offer, Airline, Airport, CargoType } from "@/lib/types"; 
 import { useMemo } from "react";
+import Image from "next/image";
 
 
 const InfoBlock = ({ title, value }: { title: string; value: React.ReactNode }) => (
@@ -66,6 +67,7 @@ export function OwnerOfferCard({
 
     return {
       airlineName: airline?.name ?? `ID: ${offer.airline_id}`,
+      airlineLogo: airline?.logo_url,
       originCode: origin?.iata_code ?? `ID: ${offer.origin_id}`,
       destinationCode: destination?.iata_code ?? `ID: ${offer.destination_id}`,
       cargoTypeName: cargoType?.name ?? `ID: ${offer.cargo_type_id}`,
@@ -85,6 +87,13 @@ export function OwnerOfferCard({
       {/* Encabezado: Nombre, precio y menú de acciones */}
       <div className="flex justify-between items-start mb-4">
         <div className="flex flex-col">
+          <Image 
+            src={displayData.airlineLogo || '/public/latam_cargo.webp'}
+            alt="Logo de la aerolínea" 
+            className=" bg-gray-200 rounded-full mr-2 object-cover"
+            height={48}
+            width={48}
+            />
            <h2 className="text-xl font-bold">{displayData.airlineName}</h2>
            <Badge variant="outline" className="w-fit mt-1">Vista de Propietario</Badge>
         </div>

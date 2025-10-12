@@ -31,7 +31,7 @@ export function ForwarderOfferCard({ offer, masterData, requestId }: { offer: Of
     const router = useRouter();
     const airline = masterData.airlines.find(a => a.airline_id === offer.airline_id);
     const originAirport = masterData.airports.find(a => a.airport_id === offer.origin_id);
-    const destinationAirport = masterdata.airports.find(a => a.airport_id === offer.destination_id);
+    const destinationAirport = masterData.airports.find(a => a.airport_id === offer.destination_id);
     const cargoType = masterData.cargo_types.find(c => c.cargo_type_id === offer.cargo_type_id);
 
     const formatDate = (dateStr: string) => new Date(dateStr).toLocaleDateString('es-CL');

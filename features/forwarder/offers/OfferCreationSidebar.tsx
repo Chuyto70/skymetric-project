@@ -29,7 +29,7 @@ import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { CreateOffer, IRequest_V2, Promotion } from "@/lib/types";
 import { createOfferAndRevalidate, createOfferForRequest } from "@/lib/offers.actions";
-import { formSchema, offerForRequestSchema, OfferForRequestValues } from "@/lib/schemas";
+import { offerForRequestSchema, OfferForRequestValues } from "@/lib/schemas";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { es } from 'date-fns/locale';
@@ -38,6 +38,26 @@ import AirportCombobox from "./airport-select-content";
 import { DateTimePicker } from "@/components/date-time-picker";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 
+// Schema for public offers, defined locally like in request-form.tsx
+const publicOfferSchema = z.object({
+  airline_id: z.number().min(1, "Debe seleccionar una aerolínea."),
+  origin_id: z.number().min(1, "Debe seleccionar un origen."),
+  destination_id: z.number().min(1, "Debe seleccionar un destino."),
+  flight_departure_date: z.date({ required_error: "La fecha de salida es obligatoria." }),
+  flight_landing_date: z.date({ required_error: "La fecha de aterrizaje es obligatoria." }),
+  cargo_arrival_date: z.date({ required_error: "La fecha de llegada de la carga es obligatoria." }),
+  cargo_type_id: z.number().min(1, "Debe seleccionar un tipo de carga."),
+  capacity_unit: z.string().min(1, "La unidad es obligatoria."),
+  capacity_total: z.number().positive("La capacidad debe ser mayor a 0."),
+  unit_to_kg: z.number().optional(),
+  cost_per_kg_usd: z.number().positive("El costo debe ser mayor a 0."),
+  temp_awb: z.string().optional(),
+  cancellation_conditions: z.string().optional(),
+});
+
+type PublicOfferValues = z.infer<typeof publicOfferSchema>;
+type FormValues = OfferForRequestValues | PublicOfferValues;
+
 type OfferCreationSidebarProps = {
   open: boolean;
   setOpen: (open: boolean) => void;
@@ -45,16 +65,13 @@ type OfferCreationSidebarProps = {
   request?: IRequest_V2 | null;
 };
 
-type PublicOfferValues = z.infer<ReturnType<typeof formSchema>>;
-type FormValues = OfferForRequestValues | PublicOfferValues;
-
 export function OfferCreationSidebar({ open, setOpen, dataPromotion, request }: OfferCreationSidebarProps) {
   const [loading, setLoading] = useState(false);
   const t = useTranslations("MyOffers");
   
   const isCustomOffer = !!request;
 
-  const schema = isCustomOffer ? offerForRequestSchema : formSchema(t);
+  const schema = isCustomOffer ? offerForRequestSchema : publicOfferSchema;
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -74,10 +91,10 @@ export function OfferCreationSidebar({ open, setOpen, dataPromotion, request }: 
         capacity_unit: "Kg",
         cancellation_conditions: "",
         temp_awb: "",
-        airline_id: dataPromotion.airlines[0]?.airline_id,
-        origin_id: dataPromotion.airports[0]?.airport_id,
-        destination_id: dataPromotion.airports[0]?.airport_id,
-        cargo_type_id: dataPromotion.cargo_types[0]?.cargo_type_id,
+        airline_id: undefined,
+        origin_id: undefined,
+        destination_id: undefined,
+        cargo_type_id: undefined,
         capacity_total: 1,
         cost_per_kg_usd: 0.01,
         unit_to_kg: 1,
@@ -163,22 +180,24 @@ export function OfferCreationSidebar({ open, setOpen, dataPromotion, request }: 
         </SheetHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-6 py-4 p-6">
-            <FormField
-              control={form.control}
-              name="airline_id"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('form.airline')}</FormLabel>
-                  <AirlineCombobox
-                    airlines={dataPromotion.airlines}
-                    value={String(field.value)}
-                    onSelect={(id) => field.onChange(Number(id))}
-                    placeholder={t('form.selectAirline')}
-                  />
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            {!isCustomOffer && (
+              <FormField
+                control={form.control}
+                name="airline_id"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('form.airline')}</FormLabel>
+                    <AirlineCombobox
+                      airlines={dataPromotion.airlines}
+                      value={String(field.value)}
+                      onSelect={(id) => field.onChange(Number(id))}
+                      placeholder={t('form.selectAirline')}
+                    />
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
             
             {isCustomOffer && request ? (
               <>

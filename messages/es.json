@@ -27,6 +27,22 @@
     "Embarques": "Embarques",
     "Reportes": "Reportes"
   },
+  "RequestForm": {
+    "origin": "Origen",
+    "destination": "Destino",
+    "selectOrigin": "Selecciona un origen",
+    "selectDestination": "Selecciona un destino",
+    "departureDate": "Fecha de Salida",
+    "cargoType": "Tipo de Carga",
+    "selectCargoType": "Selecciona un tipo de carga",
+    "capacityRequested": "Capacidad Requerida (Kg)",
+    "productDescription": "Descripción del Producto",
+    "volumetricDimensions": "Dimensiones Volumétricas",
+    "requiredTemperature": "Temperatura Requerida (Opcional)",
+    "maxCostUsd": "Costo Máximo por Kg (USD)",
+    "specialRequests": "Solicitudes Especiales (Opcional)",
+    "submit": "Crear Solicitud"
+  },
   "OfferCard": {
     "detailsButton": "Ver Detalles",
     "departure": "Salida",

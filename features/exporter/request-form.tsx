@@ -59,7 +59,7 @@ const formSchema = z.object({
   product_description: z.string().min(1, "La descripción es requerida."),
   required_temperature: z.string().optional(),
   volumetric_dimensions: z.string().optional(),
-  max_cost_usd: z.number().positive().optional(),
+  max_cost_usd: z.number().positive(),
   special_requests: z.string().optional(),
 });
 

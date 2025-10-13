@@ -35,6 +35,7 @@ interface OfferCardProps {
   airlines: Airline[];
   airports: Airport[];
   cargoTypes: CargoType[];
+  onRequestClick: (offer: Offer) => void;
 }
 
 export function OfferCard({
@@ -42,6 +43,7 @@ export function OfferCard({
   airlines,
   airports,
   cargoTypes,
+  onRequestClick,
 }: OfferCardProps) {
   
   // Lógica para buscar datos (sin cambios)
@@ -123,11 +125,9 @@ export function OfferCard({
 
       {/* Botón de acción (sin cambios) */}
       <div className="mt-6 flex w-full">
-        <Button asChild className="w-full">
-          <Link href={`/exporter/requests/from-offer/${offer.offer_id}`}>
+        <Button className="w-full" onClick={() => onRequestClick(offer)}>
             <Send className="mr-2 h-4 w-4" />
             Solicitar
-          </Link>
         </Button>
       </div>
     </div>

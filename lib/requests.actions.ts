@@ -83,13 +83,14 @@ export async function createRequestFromOffer(data: any): Promise<{ ok: boolean, 
                 'Content-Type': 'application/json',
             }
         });
-        console.log("response.status", response.status);
 
         if(response.status > 299) {
             return { ok: false, data: response.data, error: response.data };
         }
         return { ok: true, data: response.data };
     } catch (error: any) {
+        console.log("ERROR", error.detail);
+        
         return { ok: false, data: {
             origin_id: 0,
             destination_id: 0,

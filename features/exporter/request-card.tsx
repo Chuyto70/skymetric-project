@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { IRequest_V2, Promotion } from "@/lib/types";
 import { useMemo } from "react";
-import { useRouter } from "next/navigation";
 
 // Helper para formatear fechas
 const formatDate = (date: Date) => {
@@ -18,12 +17,11 @@ const formatDate = (date: Date) => {
 interface RequestCardProps {
   request: IRequest_V2;
   masterData: Promotion;
+  onCreateOffer: (request: IRequest_V2) => void;
 }
 
-export function RequestCard({ request, masterData }: RequestCardProps) {
+export function RequestCard({ request, masterData, onCreateOffer }: RequestCardProps) {
 
-
-  const navigation = useRouter()
   // Mapeamos los IDs a nombres para una visualización clara
   const displayData = useMemo(() => {
     const origin = masterData.airports.find(a => a.airport_id === request.origin_id);
@@ -54,6 +52,7 @@ export function RequestCard({ request, masterData }: RequestCardProps) {
               {request.status_request?.status_name || 'Abierta'}
             </Badge>
           </div>
+          <span className="font-medium text-foreground">{request.exporter_name}</span>
         </CardHeader>
 
         <CardContent className="flex-grow space-y-3 text-sm">
@@ -81,7 +80,7 @@ export function RequestCard({ request, masterData }: RequestCardProps) {
                 <span className="font-semibold text-foreground ml-1.5">${maxCost.toFixed(2)} / kg</span>
               </div>
             )}
-          <Button className="w-full" onClick={() => navigation.push(`/forwarder/requests/${request.request_id}/create-offer`)}>
+          <Button className="w-full" onClick={() => onCreateOffer(request)}>
             <Send className="mr-2 h-4 w-4" />
             Hacer Oferta
           </Button>

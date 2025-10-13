@@ -21,6 +21,7 @@ export interface IRequest_V2 {
     special_requests:      string;
     request_id:            string;
     exporter_id:           string;
+    exporter_name: string;
     status_request:        StatusRequest | undefined;
     created_date:          Date;
     updated_at:            Date;
@@ -195,6 +196,7 @@ export interface Airline {
     airline_id:   number;
     name:         string;
     iata_code:    string;
+    logo_url:     string;
 }
 
 export interface Airport {

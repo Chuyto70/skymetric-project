@@ -7,7 +7,7 @@ export default async function SearchSpacePage() {
 const t = await getTranslations("SearchOffers");
 const [masterData, initialOffers] = await Promise.all([
     getPromotion(),
-    getOffers()
+    getOffers(true)
   ]);
 
 

@@ -8,11 +8,15 @@ import { revalidatePath } from 'next/cache';
 import { OfferForRequestValues } from './schemas';
 
 
-export async function getOffers(): Promise<{ ok: boolean, data: Offer[], error?: any }> {
+export async function getOffers(showPublics: boolean = false): Promise<{ ok: boolean, data: Offer[], error?: any }> {
     try {
-        const response = await apiClient.get('/offers');
+        const response = await apiClient.get(`/offers/?is_public=${showPublics}`);
+        console.log("RESULTADOOOO");
+        
         return { ok: true, data: response.data };
     } catch (error) {
+      console.log("OFERTAS ERROR", error);
+      
         return { ok: false, data: [], error: error };
     }
 }

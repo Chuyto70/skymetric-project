@@ -72,9 +72,12 @@
       }
     },
     "status": {
-      "completed": "Completed",
-      "canceled": "Canceled",
-      "published": "Published"
+      "all": "All",
+      "publicada": "Published",
+      "pending": "Pending",
+      "expirada": "Expired",
+      "cancelada": "Canceled",
+      "cerrada": "Closed"
     },
     "form": {
       "title": "Create New Offer",

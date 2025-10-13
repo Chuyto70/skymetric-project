@@ -93,9 +93,12 @@
       "save": "Guardar"
     },
     "status": {
-      "completed": "Completado",
-      "canceled": "Cancelado",
-      "published": "Publicado"
+      "all": "Todos",
+      "publicada": "Publicada",
+      "pending": "Pendiente",
+      "expirada": "Expirada",
+      "cancelada": "Cancelada",
+      "cerrada": "Cerrada"
     },
     "form":{
       "title": "Crear Nueva Oferta",

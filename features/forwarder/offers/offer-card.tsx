@@ -71,17 +71,17 @@ export function OfferCard({
     <div className="w-full max-w-sm rounded-lg border bg-card text-card-foreground shadow-sm p-6 font-sans flex flex-col justify-between">
       
       {/* Encabezado: Logo, nombres y precio */}
-      <div className="flex justify-between items-start mb-4"> {/* CAMBIO: 'items-start' para alinear todo arriba */}
-        <div className="flex items-center"> {/* CAMBIO: Contenedor flex para el logo y los nombres */}
-          
           {/* CAMBIO: Contenedor dedicado para el logo. Esto resuelve el problema de visibilidad. */}
-          <div className="flex-shrink-0 h-14 w-14 rounded-full bg-black/40 border shadow-sm flex items-center justify-center mr-4">
+          <div className="flex-shrink-0 h-14 w-full bg-black/40 border flex  mr-4">
             <img 
               src={displayData.airlineLogo || '/placeholder-logo.png'} // Usar un placeholder genérico si no hay logo
               alt={`Logo de ${displayData.airlineName}`} 
-              className="h-8 w-auto object-contain" // Ajuste de tamaño para que quepa bien en el círculo
+              className="w-full object-contain" // Ajuste de tamaño para que quepa bien en el círculo
             />
           </div>
+      <div className="flex justify-between items-start mb-4"> {/* CAMBIO: 'items-start' para alinear todo arriba */}
+        <div className="flex items-center"> {/* CAMBIO: Contenedor flex para el logo y los nombres */}
+          
 
           <div>
             <h2 className="text-xl font-bold">{displayData.airlineName}</h2>

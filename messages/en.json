@@ -131,6 +131,7 @@
   },
     "SearchOffers": {
     "title": "Search for Cargo Space",
+    "featuredOffersTitle": "Featured Offers",
     "subtitle": "Find the best offers for your shipments.",
     "filtersTitle": "Search Filters",
     "resultsTitle": "Available Offers",

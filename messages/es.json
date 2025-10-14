@@ -152,6 +152,7 @@
   },
   "SearchOffers": {
     "title": "Buscar Espacio de Carga",
+    "featuredOffersTitle": "Ofertas Destacadas",
     "subtitle": "Encuentra las mejores ofertas para tus embarques.",
     "filtersTitle": "Filtros de Búsqueda",
     "resultsTitle": "Ofertas Disponibles",

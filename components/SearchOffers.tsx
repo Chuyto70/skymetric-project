@@ -29,9 +29,11 @@ import { useSearchParams } from "next/navigation";
 import { OfferCardSkeleton } from "@/features/forwarder/offers/OfferCardSkeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { RequestCreationSidebar } from "@/features/exporter/request-creation-sidebar";
+import { FeaturedOfferCard } from "@/features/forwarder/offers/FeaturedOfferCard";
 
 interface SearchOffersProps {
   initialOffers: Offer[];
+  featuredOffers: Offer[]; 
   masterData: Promotion;
 }
 
@@ -48,7 +50,7 @@ const parseQueryParams = (params: URLSearchParams): OfferFilterValues => {
 };
 
 
-export function SearchOffers({ initialOffers, masterData }: SearchOffersProps) {
+export function SearchOffers({ initialOffers, masterData, featuredOffers }: SearchOffersProps) {
   const t = useTranslations("SearchOffers");
   const searchParams = useSearchParams(); 
   const initialFilters = useMemo(() => parseQueryParams(searchParams), [searchParams]);
@@ -210,10 +212,24 @@ export function SearchOffers({ initialOffers, masterData }: SearchOffersProps) {
       </div>
 
       {/* Sección de Resultados (sin cambios) */}
+       <div className="space-y-4">
+         <h2 className="text-xl font-semibold">{t('featuredOffersTitle')}</h2>
+            {featuredOffers.map((offer) => (
+              <FeaturedOfferCard
+                key={`featured-${offer.offer_id}`}
+                offer={offer}
+                airports={masterData.airports}
+                airlines={masterData.airlines}
+                onRequestClick={handleRequestClick}
+              />
+            ))}
+          </div>
       <div>
         <h2 className="text-xl font-semibold mb-4">{t('resultsTitle')} ({filteredOffers.length})</h2>
         {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"> <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-semibold">{t('featuredOffersTitle')}</h2>
+          </div>
             {Array.from({ length: 8 }).map((_, index) => (
               <OfferCardSkeleton key={index} />
             ))}

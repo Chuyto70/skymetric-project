@@ -20,6 +20,9 @@ apiClient.interceptors.request.use(
     if(token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+    console.log("Authorization header set:", !!config.headers.Authorization);
+    console.log("API URL being used:", config.baseURL);
+    console.log("Full request URL:", `${config.baseURL}${config.url}`);
     return config;
   },
   (error) => {
@@ -34,7 +37,7 @@ apiClient.interceptors.response.use(
   async (error) => {
     if (error.response?.status === 401) {
       const cookieStore = await cookies();
-      cookieStore.delete(cookieName);
+      //cookieStore.delete(cookieName);
     }
     const { url, baseURL } = error.config ?? {};
     const { status, statusText, data } = error.response ?? {};

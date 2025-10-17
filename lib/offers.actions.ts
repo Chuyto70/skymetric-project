@@ -51,7 +51,7 @@ export async function getOffersWithParams(params: any): Promise<{ ok: boolean, d
 
 export async function getPromotion(): Promise<{ ok: boolean, data: Promotion, error?: any }> {
     try {
-        const response = await apiClient.get('/master-data');
+        const response = await apiClient.get('/master-data/');
         return { ok: true, data: response.data };
     } catch (error) {
         return { ok: false, data: {
@@ -235,7 +235,7 @@ export async function acceptRequestForOffer(request_id: string | number,offer_id
 }
 
 export async function getOrders(): Promise<Order[]> {
-  const response = await apiClient.get('/orders');
+  const response = await apiClient.get('/orders/');
 
   if (response.status < 300) {
     return response.data;

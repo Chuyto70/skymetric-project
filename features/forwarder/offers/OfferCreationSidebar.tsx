@@ -85,6 +85,12 @@ export function OfferCreationSidebar({ open, setOpen, dataPromotion, request }: 
         capacity_unit: "Kg",
         cancellation_conditions: "",
         temp_awb: "",
+        airline_id: undefined,
+        flight_departure_date: undefined,
+        flight_landing_date: undefined,
+        cargo_arrival_date: undefined,
+        cost_per_kg_usd: 0.01,
+        unit_to_kg: 1,
       });
     } else {
       form.reset({
@@ -108,9 +114,10 @@ export function OfferCreationSidebar({ open, setOpen, dataPromotion, request }: 
   const capacityUnit = form.watch("capacity_unit");
 
   async function onSubmit(values: FormValues) {
-    setLoading(true);
+    
     
     try {
+      setLoading(true);
       if (isCustomOffer && request) {
         const formValues = values as OfferForRequestValues;
         const payload = {
@@ -180,24 +187,22 @@ export function OfferCreationSidebar({ open, setOpen, dataPromotion, request }: 
         </SheetHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-6 py-4 p-6">
-            {!isCustomOffer && (
-              <FormField
-                control={form.control}
-                name="airline_id"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('form.airline')}</FormLabel>
-                    <AirlineCombobox
-                      airlines={dataPromotion.airlines}
-                      value={String(field.value)}
-                      onSelect={(id) => field.onChange(Number(id))}
-                      placeholder={t('form.selectAirline')}
-                    />
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
+            <FormField
+              control={form.control}
+              name="airline_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('form.airline')}</FormLabel>
+                  <AirlineCombobox
+                    airlines={dataPromotion.airlines}
+                    value={String(field.value)}
+                    onSelect={(id) => field.onChange(Number(id))}
+                    placeholder={t('form.selectAirline')}
+                  />
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             
             {isCustomOffer && request ? (
               <>
@@ -272,7 +277,7 @@ export function OfferCreationSidebar({ open, setOpen, dataPromotion, request }: 
                     <Calendar 
                       mode="single" 
                       locale={es} 
-                      selected={field.value as Date}
+                      selected={field.value}
                       onSelect={field.onChange}  
                       disabled={{
                         before: new Date()

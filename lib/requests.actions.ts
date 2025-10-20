@@ -8,7 +8,6 @@ import { CreateRequest, IRequest_V2, Offer, Order } from "./types";
 export async function getRequests(): Promise<{ ok: boolean, data: IRequest_V2[], error?: any }> {
     try {
         const response = await apiClient.get('/requests/');
-        console.log("RESPONSE REQUESTS", response);
         
         return { ok: true, data: response.data };
     } catch (error) {

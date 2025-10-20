@@ -5,7 +5,7 @@ import { ArrowRight, Calendar, Scale, DollarSign, Tag, Send } from "lucide-react
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { IRequest_V2, Promotion } from "@/lib/types";
+import { IRequest_V2, IUser, Promotion } from "@/lib/types";
 import { useMemo } from "react";
 
 // Helper para formatear fechas
@@ -17,10 +17,11 @@ const formatDate = (date: Date) => {
 interface RequestCardProps {
   request: IRequest_V2;
   masterData: Promotion;
+  user: IUser;
   onCreateOffer: (request: IRequest_V2) => void;
 }
 
-export function RequestCard({ request, masterData, onCreateOffer }: RequestCardProps) {
+export function RequestCard({ request, masterData, onCreateOffer, user }: RequestCardProps) {
 
   // Mapeamos los IDs a nombres para una visualización clara
   const displayData = useMemo(() => {

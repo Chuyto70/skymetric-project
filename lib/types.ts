@@ -151,6 +151,12 @@ export interface Request {
   forwardersBidding: number;// Cuántos forwarders han ofertado [cite: 110]
 }
 
+export interface Stop {
+  airport_id: number;
+  arrival_date: string;
+  departure_date: string;
+}
+
 export interface CreateOffer {
     airline_id:                number;
     origin_id:                 number;
@@ -165,6 +171,7 @@ export interface CreateOffer {
     cost_per_kg_usd:           number;
     temp_awb:                  string;
     cancellation_conditions:   string;
+    stops?: Stop[];
 }
 
 export interface EditOffer {

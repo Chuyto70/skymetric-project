@@ -9,7 +9,7 @@ import * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format, parseISO } from "date-fns";
 import { CalendarIcon, XCircle } from "lucide-react";
-import { Promotion, IRequest_V2 } from "@/lib/types";
+import { Promotion, IRequest_V2, IUser } from "@/lib/types";
 import { getRequestsWithParams } from "@/lib/requests.actions"; 
 import { useDebounce } from "@/hooks/use-debounce"; 
 import { requestFilterSchema, RequestFilterValues } from "@/lib/schemas";
@@ -41,9 +41,10 @@ const parseQueryParams = (params: URLSearchParams): RequestFilterValues => {
 interface DemandsViewProps {
   initialDemands: IRequest_V2[];
   masterData: Promotion;
+  user: IUser;
 }
 
-export default function DemandsView({ initialDemands, masterData }: DemandsViewProps) {
+export default function DemandsView({ initialDemands, masterData, user }: DemandsViewProps) {
   const t = useTranslations("SearchOffers");
   const searchParams = useSearchParams();
   const initialFilters = useMemo(() => parseQueryParams(searchParams), [searchParams]);
@@ -193,7 +194,7 @@ export default function DemandsView({ initialDemands, masterData }: DemandsViewP
         ) : filteredDemands.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {filteredDemands.map((request) => (
-              <RequestCard key={request.request_id} request={request} masterData={masterData} onCreateOffer={handleCreateOffer} />
+              <RequestCard key={request.request_id} request={request} masterData={masterData} onCreateOffer={handleCreateOffer} user={user} />
             ))}
           </div>
         ) : (

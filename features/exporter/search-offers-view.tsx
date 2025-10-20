@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { Textarea } from "@/components/ui/textarea";
 import { es } from "date-fns/locale";
+import { RequestCreationSidebar } from "@/features/exporter/request-creation-sidebar";
 
 // Tipos para las props del componente
 interface SearchOffersViewProps {
@@ -39,10 +40,17 @@ type FilterValues = z.infer<typeof filterSchema>;
 export function SearchOffersView({ initialOffers, masterData }: SearchOffersViewProps) {
   const t = useTranslations("SearchOffers");
   const [filteredOffers, setFilteredOffers] = useState<Offer[]>(initialOffers);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [selectedOffer, setSelectedOffer] = useState<Offer | null>(null);
 
   const form = useForm<FilterValues>({
     resolver: zodResolver(filterSchema),
   });
+
+  const handleRequestClick = (offer: Offer) => {
+    setSelectedOffer(offer);
+    setIsSidebarOpen(true);
+  };
 
   const filters = form.watch();
 
@@ -127,7 +135,7 @@ export function SearchOffersView({ initialOffers, masterData }: SearchOffersView
         {filteredOffers.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {filteredOffers.map((offer) => (
-              <OfferCard key={offer.offer_id} offer={offer} airlines={masterData.airlines} airports={masterData.airports} cargoTypes={masterData.cargo_types} />
+              <OfferCard key={offer.offer_id} offer={offer} airlines={masterData.airlines} airports={masterData.airports} cargoTypes={masterData.cargo_types} onRequestClick={handleRequestClick} />
             ))}
           </div>
         ) : (
@@ -137,6 +145,7 @@ export function SearchOffersView({ initialOffers, masterData }: SearchOffersView
           </div>
         )}
       </div>
+      <RequestCreationSidebar open={isSidebarOpen} setOpen={setIsSidebarOpen} dataPromotion={masterData} offer={selectedOffer} />
     </div>
   );
 }

@@ -53,6 +53,7 @@ export async function login(dataForm: { email: string, password: string }) {
       secure: process.env.NODE_ENV === 'production',
       maxAge: 60 * 60 * 24 * 7, // 7 días
       path: '/',
+      //domain: process.env.NODE_ENV === 'production' ? '.vexelcode.cl' : undefined,
       sameSite: 'lax',
     });
     console.log("Datos del usuario almacenados en la cookie:", dataToCookie);

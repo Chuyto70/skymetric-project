@@ -27,6 +27,22 @@
     "Embarques": "Shipments",
     "Reportes": "Reports"
   },
+  "RequestForm": {
+    "origin": "Origin",
+    "destination": "Destination",
+    "selectOrigin": "Select an origin",
+    "selectDestination": "Select a destination",
+    "departureDate": "Departure Date",
+    "cargoType": "Cargo Type",
+    "selectCargoType": "Select a cargo type",
+    "capacityRequested": "Capacity Requested (Kg)",
+    "productDescription": "Product Description",
+    "volumetricDimensions": "Volumetric Dimensions",
+    "requiredTemperature": "Required Temperature (Optional)",
+    "maxCostUsd": "Max Cost per Kg (USD)",
+    "specialRequests": "Special Requests (Optional)",
+    "submit": "Create Request"
+  },
   "OfferCard": {
     "detailsButton": "View Details",
     "departure": "Departure",
@@ -115,6 +131,7 @@
   },
     "SearchOffers": {
     "title": "Search for Cargo Space",
+    "featuredOffersTitle": "Featured Offers",
     "subtitle": "Find the best offers for your shipments.",
     "filtersTitle": "Search Filters",
     "resultsTitle": "Available Offers",

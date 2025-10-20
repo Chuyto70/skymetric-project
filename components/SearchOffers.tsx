@@ -28,10 +28,12 @@ import AirlineCombobox from "@/features/forwarder/offers/airline-select-content"
 import { useSearchParams } from "next/navigation";
 import { OfferCardSkeleton } from "@/features/forwarder/offers/OfferCardSkeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { RequestForm } from "@/features/exporter/request-form";
+import { RequestCreationSidebar } from "@/features/exporter/request-creation-sidebar";
+import { FeaturedOfferCard } from "@/features/forwarder/offers/FeaturedOfferCard";
 
 interface SearchOffersProps {
   initialOffers: Offer[];
+  featuredOffers: Offer[]; 
   masterData: Promotion;
 }
 
@@ -48,19 +50,25 @@ const parseQueryParams = (params: URLSearchParams): OfferFilterValues => {
 };
 
 
-export function SearchOffers({ initialOffers, masterData }: SearchOffersProps) {
+export function SearchOffers({ initialOffers, masterData, featuredOffers }: SearchOffersProps) {
   const t = useTranslations("SearchOffers");
   const searchParams = useSearchParams(); 
   const initialFilters = useMemo(() => parseQueryParams(searchParams), [searchParams]);
 
   const [filteredOffers, setFilteredOffers] = useState<Offer[]>(initialOffers);
   const [isLoading, setIsLoading] = useState(false);
-  const [openNewRequestDialog, setOpenNewRequestDialog] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [selectedOffer, setSelectedOffer] = useState<Offer | null>(null);
 
   const form = useForm<OfferFilterValues>({
     resolver: zodResolver(offerFilterSchema),
     defaultValues: initialFilters,
   });
+
+  const handleRequestClick = (offer: Offer) => {
+    setSelectedOffer(offer);
+    setIsSidebarOpen(true);
+  };
 
   const watchedFilters = form.watch(); 
   const debouncedFilters = useDebounce(watchedFilters, 500);
@@ -116,17 +124,11 @@ export function SearchOffers({ initialOffers, masterData }: SearchOffersProps) {
               <XCircle className="mr-2 h-4 w-4" />
               {t('clearFilters')}
             </Button>
-            <Dialog open={openNewRequestDialog} onOpenChange={setOpenNewRequestDialog}>
-              <DialogTrigger asChild>
-                <Button>Nueva Solicitud</Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[825px]">
-                <DialogHeader>
-                  <DialogTitle>Crear una nueva solicitud</DialogTitle>
-                </DialogHeader>
-                <RequestForm masterData={masterData} />
-              </DialogContent>
-            </Dialog>
+            <Button onClick={() => {
+              setIsSidebarOpen(true)
+              setSelectedOffer(null)
+              }
+            }>Nueva Solicitud</Button>
           </div>
         </div>
         <Form {...form}>
@@ -210,10 +212,24 @@ export function SearchOffers({ initialOffers, masterData }: SearchOffersProps) {
       </div>
 
       {/* Sección de Resultados (sin cambios) */}
+       <div className="space-y-4">
+         <h2 className="text-xl font-semibold">{t('featuredOffersTitle')}</h2>
+            {featuredOffers.map((offer) => (
+              <FeaturedOfferCard
+                key={`featured-${offer.offer_id}`}
+                offer={offer}
+                airports={masterData.airports}
+                airlines={masterData.airlines}
+                onRequestClick={handleRequestClick}
+              />
+            ))}
+          </div>
       <div>
         <h2 className="text-xl font-semibold mb-4">{t('resultsTitle')} ({filteredOffers.length})</h2>
         {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"> <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-semibold">{t('featuredOffersTitle')}</h2>
+          </div>
             {Array.from({ length: 8 }).map((_, index) => (
               <OfferCardSkeleton key={index} />
             ))}
@@ -221,13 +237,14 @@ export function SearchOffers({ initialOffers, masterData }: SearchOffersProps) {
         ) : filteredOffers.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {filteredOffers.map((offer) => (
-              <OfferCard key={offer.offer_id} offer={offer} airlines={masterData.airlines} airports={masterData.airports} cargoTypes={masterData.cargo_types} />
+              <OfferCard key={offer.offer_id} offer={offer} airlines={masterData.airlines} airports={masterData.airports} cargoTypes={masterData.cargo_types} onRequestClick={handleRequestClick} />
             ))}
           </div>
         ) : (
           <div className="text-center py-12 text-muted-foreground"><p>{t('noResults')}</p></div>
         )}
       </div>
+      <RequestCreationSidebar open={isSidebarOpen} setOpen={setIsSidebarOpen} dataPromotion={masterData} offer={selectedOffer} />
     </div>
   );
 }

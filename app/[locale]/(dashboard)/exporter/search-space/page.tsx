@@ -17,7 +17,7 @@ const [masterData, initialOffers] = await Promise.all([
         <h1 className="text-3xl font-bold tracking-tight text-primary">{t('title')}</h1>
         <p className="text-muted-foreground">{t('subtitle')}</p>
       </div>
-      <SearchOffers initialOffers={initialOffers.data} masterData={masterData.data} />
+      <SearchOffers initialOffers={initialOffers.data} masterData={masterData.data} featuredOffers={initialOffers.data.slice(0, 4)} />
     </div>
   );
 

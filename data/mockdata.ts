@@ -1,5 +1,6 @@
 
 import type { Offer, Airline, Airport, CargoType, PendingBookingRequest, ActiveShipment, Request, IRequest, ForwarderOffer, ReceivedRequest, Order } from "@/lib/types"; // Ajusta la ruta a tus tipos
+import type { OrderDocument } from "@/lib/order-detail.actions";
 
 // --- Datos Maestros ---
 
@@ -33,60 +34,128 @@ export const mockOrders: Order[] = [
     awb: 'SKY-12345678',
     creation_date: '2025-09-05T10:30:00.000Z',
     exporter_name: 'FreshFruits S.A.',
-    estado: { status_id: 1, step: 1, status_name: 'Documentación Pendiente', description: 'Esperando documentos del exportador.' },
+    estado: { status_id: 1, step: 1, status_name: 'Created', description: 'Orden creada, esperando documentos del exportador.' },
     original_request: { origin_id: 1, destination_city: 2 },
     original_offer: { airline_id: 101, flight_departure_date: '2025-09-10T22:00:00.000Z' },
     capacity_order: '1200',
     capacity_unit: 'Kg',
     is_cancelled: false,
+    documents: { invoice: false, packing_list: false },
   },
   {
     order_id: 'b2c3d4e5-f6a7-8901-2345-67890abcdef1',
     awb: 'SKY-87654321',
     creation_date: '2025-09-04T15:00:00.000Z',
     exporter_name: 'Andes Salmon Corp.',
-    estado: { status_id: 3, step: 3, status_name: 'En Bodega', description: 'La carga ha sido recibida y pesada en bodega.' },
+    estado: { status_id: 2, step: 2, status_name: 'DocumentsSubmitted', description: 'Documentos del exportador subidos.' },
     original_request: { origin_id: 3, destination_city: 4 },
     original_offer: { airline_id: 102, flight_departure_date: '2025-09-08T18:30:00.000Z' },
     capacity_order: '500',
     capacity_unit: 'Kg',
     is_cancelled: false,
+    documents: { invoice: true, packing_list: true },
   },
   {
     order_id: 'c3d4e5f6-a7b8-9012-3456-7890abcdef2',
     awb: 'SKY-11223344',
     creation_date: '2025-09-03T09:00:00.000Z',
     exporter_name: 'Flores del Valle',
-    estado: { status_id: 6, step: 6, status_name: 'Carga Volada', description: 'El vuelo ha despegado.' },
+    estado: { status_id: 3, step: 3, status_name: 'TruckAtAirport', description: 'Forwarder confirma llegada del camión.' },
     original_request: { origin_id: 1, destination_city: 4 },
     original_offer: { airline_id: 103, flight_departure_date: '2025-09-05T12:00:00.000Z' },
     capacity_order: '3000',
     capacity_unit: 'Kg',
     is_cancelled: false,
+    documents: { invoice: true, packing_list: true },
   },
-    {
+  {
     order_id: 'd4e5f6a7-b8c9-0123-4567-890abcdef3',
     awb: 'SKY-55667788',
     creation_date: '2025-09-02T18:45:00.000Z',
     exporter_name: 'Vinos de Chile Ltd.',
-    estado: { status_id: 8, step: 8, status_name: 'Auditado', description: 'Orden finalizada y auditada.' },
+    estado: { status_id: 4, step: 4, status_name: 'TruckUnloaded', description: 'Forwarder registra descarga del camión.' },
     original_request: { origin_id: 2, destination_city: 3 },
     original_offer: { airline_id: 101, flight_departure_date: '2025-09-04T23:50:00.000Z' },
     capacity_order: '850',
     capacity_unit: 'Kg',
     is_cancelled: false,
+    documents: { invoice: true, packing_list: true },
+    verified_capacity: 850,
   },
   {
     order_id: 'e5f6a7b8-c9d0-1234-5678-90abcdef4',
     awb: 'SKY-99887766',
     creation_date: '2025-09-01T12:00:00.000Z',
     exporter_name: 'Tech Components Inc.',
-    estado: { status_id: 99, step: 99, status_name: 'Cancelada', description: 'La orden fue cancelada por el exportador.' },
+    estado: { status_id: 5, step: 5, status_name: 'ForwarderDocumentsEmitted', description: 'Forwarder sube documentos HAWB y manifest.' },
     original_request: { origin_id: 4, destination_city: 1 },
     original_offer: { airline_id: 102, flight_departure_date: '2025-09-03T10:00:00.000Z' },
     capacity_order: '200',
     capacity_unit: 'Kg',
+    is_cancelled: false,
+    documents: { invoice: true, packing_list: true, hawb: true, manifest: true },
+    verified_capacity: 200,
+  },
+  {
+    order_id: 'f6a7b8c9-d0e1-2345-6789-0abcdef5',
+    awb: 'SKY-44556677',
+    creation_date: '2025-08-30T14:20:00.000Z',
+    exporter_name: 'Organic Farms Ltd.',
+    estado: { status_id: 6, step: 6, status_name: 'PreAlertSent', description: 'Forwarder envía pre-alerta.' },
+    original_request: { origin_id: 1, destination_city: 2 },
+    original_offer: { airline_id: 101, flight_departure_date: '2025-09-02T08:00:00.000Z' },
+    capacity_order: '1500',
+    capacity_unit: 'Kg',
+    is_cancelled: false,
+    documents: { invoice: true, packing_list: true, hawb: true, manifest: true },
+    verified_capacity: 1500,
+    pre_alert_sent: true,
+  },
+  {
+    order_id: 'g7b8c9d0-e1f2-3456-7890-abcdef6',
+    awb: 'SKY-77889900',
+    creation_date: '2025-08-28T11:15:00.000Z',
+    exporter_name: 'Seafood Exports Inc.',
+    estado: { status_id: 7, step: 7, status_name: 'CargoLoaded', description: 'Forwarder confirma carga en avión.' },
+    original_request: { origin_id: 3, destination_city: 4 },
+    original_offer: { airline_id: 102, flight_departure_date: '2025-08-31T16:45:00.000Z' },
+    capacity_order: '2200',
+    capacity_unit: 'Kg',
+    is_cancelled: false,
+    documents: { invoice: true, packing_list: true, hawb: true, manifest: true },
+    verified_capacity: 2200,
+    pre_alert_sent: true,
+  },
+  {
+    order_id: 'h8c9d0e1-f2a3-4567-8901-bcdef7',
+    awb: 'SKY-11224455',
+    creation_date: '2025-08-25T09:30:00.000Z',
+    exporter_name: 'Wine Producers Co.',
+    estado: { status_id: 8, step: 8, status_name: 'Delivered', description: 'Exportador confirma recepción.' },
+    original_request: { origin_id: 2, destination_city: 3 },
+    original_offer: { airline_id: 103, flight_departure_date: '2025-08-28T20:30:00.000Z' },
+    capacity_order: '950',
+    capacity_unit: 'Kg',
+    is_cancelled: false,
+    documents: { invoice: true, packing_list: true, hawb: true, manifest: true },
+    verified_capacity: 950,
+    pre_alert_sent: true,
+  },
+  {
+    order_id: 'i9d0e1f2-a3b4-5678-9012-cdef8',
+    awb: 'SKY-33445566',
+    creation_date: '2025-08-20T16:45:00.000Z',
+    exporter_name: 'Electronics Corp.',
+    estado: { status_id: 99, step: 99, status_name: 'Cancelled', description: 'Orden cancelada por exportador.' },
+    original_request: { origin_id: 4, destination_city: 1 },
+    original_offer: { airline_id: 101, flight_departure_date: '2025-08-25T12:00:00.000Z' },
+    capacity_order: '400',
+    capacity_unit: 'Kg',
     is_cancelled: true,
+    documents: { invoice: false, packing_list: false },
+    cancellation_reason: 'Cambio en planes de exportación',
+    cancelled_by: 'exportador',
+    cancelled_at: '2025-08-22T10:00:00.000Z',
   },
 ];
 
@@ -222,5 +291,59 @@ export const MOCK_FORWARDER_OFFERS: ForwarderOffer[] = [
     eta: new Date('2025-09-22T07:00:00Z'),
     totalCapacityOfferedKg: 3000, // Oferta parcial
     notes: 'Ofrecemos 3000kg en este vuelo. Podemos cubrir el resto en un vuelo posterior.'
+  }
+];
+
+// --- Mock Documents for Demonstration ---
+export const mockOrderDocuments: OrderDocument[] = [
+  {
+    id: 'doc-001',
+    file_path: '/documents/invoice-2025-001.pdf',
+    uploaded_at: '2025-10-20T10:30:00.000Z',
+    is_active: true,
+    document_type: {
+      id: 1,
+      name: 'Factura'
+    }
+  },
+  {
+    id: 'doc-002',
+    file_path: '/documents/packing-list-2025-001.pdf',
+    uploaded_at: '2025-10-20T10:35:00.000Z',
+    is_active: true,
+    document_type: {
+      id: 2,
+      name: 'Packing List'
+    }
+  },
+  {
+    id: 'doc-003',
+    file_path: '/documents/hawb-2025-001.pdf',
+    uploaded_at: '2025-10-21T14:20:00.000Z',
+    is_active: true,
+    document_type: {
+      id: 3,
+      name: 'HAWB'
+    }
+  },
+  {
+    id: 'doc-004',
+    file_path: '/documents/manifest-2025-001.pdf',
+    uploaded_at: '2025-10-21T14:25:00.000Z',
+    is_active: true,
+    document_type: {
+      id: 4,
+      name: 'Manifest'
+    }
+  },
+  {
+    id: 'doc-005',
+    file_path: '/documents/health-certificate-2025-001.pdf',
+    uploaded_at: '2025-10-19T16:45:00.000Z',
+    is_active: false,
+    document_type: {
+      id: 5,
+      name: 'Certificado Sanitario'
+    }
   }
 ];

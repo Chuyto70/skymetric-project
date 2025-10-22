@@ -363,30 +363,108 @@ export interface OfferForRequestPayload {
   cancellation_conditions?: string;
 }
 
-type OrderStatus = {
+export type OrderStatus = {
   status_id: number;
   step: number;
   status_name: string;
   description: string;
 };
 
+export type OrderState =
+  | 'Created'
+  | 'DocumentsSubmitted'
+  | 'TruckAtAirport'
+  | 'TruckUnloaded'
+  | 'ForwarderDocumentsEmitted'
+  | 'PreAlertSent'
+  | 'CargoLoaded'
+  | 'Delivered'
+  | 'Cancelled';
+
 export type Order = {
   order_id: string;
   awb: string;
+  origin_id: number;
+  destination_id: number;
+  flight_departure_date: string;
+  flight_landing_date: string;
+  cargo_type_id: number;
+  product_description: string;
+  capacity_ordered: string;
+  capacity_unit: string;
+  unit_to_kg: string;
+  cost_per_kg_usd: string;
+  special_requests: string;
+  cancellation_conditions: string;
+  no_show_reason: string | null;
+  incident_type: string | null;
+  is_cancelled: boolean;
+  flow_origin: string;
+  forwarder_id: string;
+  exporter_id: string;
   creation_date: string;
-  exporter_name: string; // Añadido para la tabla
   estado: OrderStatus;
-  original_request: {
-    origin_id: number;
-    destination_city: number;
-  };
   original_offer: {
     airline_id: number;
-    flight_departure_date: string; // Añadido para la tabla
+    origin_id: number;
+    destination_id: number;
+    flight_departure_date: string;
+    cargo_arrival_date: string;
+    flight_landing_date: string;
+    cargo_type_id: number;
+    capacity_total: string;
+    capacity_unit: string;
+    unit_to_kg: string;
+    cost_per_kg_usd: string;
+    temp_awb: string;
+    cancellation_conditions: string;
+    offer_id: string;
+    forwarder_id: string;
+    status_offer: OrderStatus;
+    creation_date: string;
+    update_at: string | null;
+    transit_time: number;
+    target_request: unknown;
+    proposals: unknown[];
+    is_public: boolean;
   };
-  capacity_order: string;
-  capacity_unit: string;
-  is_cancelled: boolean;
+  original_request: {
+    origin_id: number;
+    destination_id: number;
+    destination_city: number;
+    departure_date: string;
+    capacity_requested: string;
+    cargo_type_id: number;
+    product_description: string;
+    required_temperature: string;
+    volumetric_dimensions: string;
+    max_cost_usd: string;
+    special_requests: string;
+    request_id: string;
+    exporter_id: string;
+    status_request: OrderStatus;
+    reject_reason: string | null;
+    created_date: string;
+    updated_at: string;
+    target_offer: unknown;
+    proposals: unknown[];
+  };
+  updated_at: string | null;
+  // New fields for state management
+  documents?: {
+    invoice?: boolean;
+    packing_list?: boolean;
+    hawb?: boolean;
+    manifest?: boolean;
+  };
+  verified_capacity?: number;
+  pre_alert_sent?: boolean;
+  cancellation_reason?: string;
+  cancelled_by?: string;
+  cancelled_at?: string;
+  // Helper fields for UI
+  exporter_name?: string;
+  capacity_order?: string; // Alias for capacity_ordered
 };
 
 export interface CounterOfferPayload {

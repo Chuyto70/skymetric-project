@@ -129,6 +129,7 @@ export const requestSchema = z.object({
   origin_id: z.number().min(1, "Origen es requerido."),
   destination_id: z.number().min(1, "Destino es requerido."),
   departure_date: z.date({ error: "Fecha de salida es requerida." }),
+  
   capacity_requested: z.number().positive("Capacidad debe ser un número positivo."),
   cargo_type_id: z.number().min(1, "Tipo de carga es requerido."),
   product_description: z.string().min(1, "Descripción del producto es requerida."),

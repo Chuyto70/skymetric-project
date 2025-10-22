@@ -108,6 +108,7 @@ export interface CreateRequest {
     volumetric_dimensions: string;
     max_cost_usd:          number | undefined;
     special_requests:      string | undefined;
+    stops?:                Array<{ airport_id: number }>;
 }
 
 export interface RequestFromOfferPayload {

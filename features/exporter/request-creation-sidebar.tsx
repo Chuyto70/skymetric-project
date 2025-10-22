@@ -14,20 +14,17 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, LoaderIcon } from "lucide-react";
-import { Calendar } from "@/components/ui/calendar";
-import { cn } from "@/lib/utils";
-import { format } from "date-fns";
+import { LoaderIcon } from "lucide-react";
 import { Offer, Promotion, CreateRequest } from "@/lib/types";
 import { createRequest, createRequestFromOffer } from "@/lib/requests.actions";
 import { requestSchema, RequestValues } from "@/lib/schemas";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { es } from 'date-fns/locale';
 import AirportCombobox from "@/features/forwarder/offers/airport-select-content";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DateTimePicker } from "@/components/date-time-picker";
+import { Separator } from "@/components/ui/separator";
 
 type RequestCreationSidebarProps = {
   open: boolean;
@@ -45,6 +42,8 @@ export function RequestCreationSidebar({ open, setOpen, dataPromotion, offer }: 
   const form = useForm<RequestValues>({
     resolver: zodResolver(requestSchema),
     mode: "onChange",
+    defaultValues: {
+    }
   });
 
   useEffect(() => {
@@ -142,194 +141,190 @@ export function RequestCreationSidebar({ open, setOpen, dataPromotion, offer }: 
           </SheetDescription>
         </SheetHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-6 py-4 p-6">
-            {isFromOffer && offer ? (
-              <>
-                <FormItem>
-                  <FormLabel>{t('origin')}</FormLabel>
-                  <Input value={originName} disabled />
-                </FormItem>
-                <FormItem>
-                  <FormLabel>{t('destination')}</FormLabel>
-                  <Input value={destinationName} disabled />
-                </FormItem>
-              </>
-            ) : (
-              <>
-                <FormField name="origin_id" control={form.control} render={({ field }) => (
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4 py-4 p-6">
+            <div className="space-y-4 p-4 border rounded-md">
+                <h3 className="text-lg font-medium">Ruta</h3>
+                {isFromOffer && offer ? (
+                <>
                     <FormItem>
-                        <FormLabel>{t('origin')}</FormLabel>
-                        <AirportCombobox
-                          airports={dataPromotion.airports}
-                          value={String(field.value)}
-                          onSelect={(id) => field.onChange(Number(id))}
-                          placeholder={t('selectOrigin')}
-                        />
-                        <FormMessage />
+                    <FormLabel>{t('origin')}</FormLabel>
+                    <Input value={originName} disabled />
+                    </FormItem>
+                    <FormItem>
+                    <FormLabel>{t('destination')}</FormLabel>
+                    <Input value={destinationName} disabled />
+                    </FormItem>
+                </>
+                ) : (
+                <>
+                    <FormField name="origin_id" control={form.control} render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>{t('origin')}</FormLabel>
+                            <AirportCombobox
+                            airports={dataPromotion.airports}
+                            value={String(field.value)}
+                            onSelect={(id) => field.onChange(Number(id))}
+                            placeholder={t('selectOrigin')}
+                            />
+                            <FormMessage />
+                        </FormItem>
+                    )}/>
+                    <FormField name="destination_id" control={form.control} render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>{t('destination')}</FormLabel>
+                            <AirportCombobox
+                            airports={dataPromotion.airports}
+                            value={String(field.value)}
+                            onSelect={(id) => field.onChange(Number(id))}
+                            placeholder={t('selectDestination')}
+                            />
+                            <FormMessage />
+                        </FormItem>
+                    )}/>
+                </>
+                )}
+            </div>
+
+            <Separator />
+
+            <div className="space-y-4 p-4 border rounded-md">
+                <h3 className="text-lg font-medium">Detalles de la Carga</h3>
+                <FormField
+                control={form.control}
+                name="departure_date"
+                render={({ field }) => (
+                    <FormItem className="flex flex-col">
+                    <FormLabel>{t('departureDate')}</FormLabel>
+                    <DateTimePicker
+                        value={field.value}
+                        onChange={field.onChange}
+                        disabled={isFromOffer}
+                    />
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+
+                <FormField control={form.control} name="cargo_type_id" render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>{t('cargoType')}</FormLabel>
+                    {isFromOffer ? (
+                        <Input value={cargoTypeName} disabled />
+                    ) : (
+                        <Select onValueChange={value => field.onChange(Number(value))} value={String(field.value)}>
+                            <FormControl className="w-full"><SelectTrigger><SelectValue placeholder={t('selectCargoType')}/></SelectTrigger></FormControl>
+                            <SelectContent>
+                                {dataPromotion.cargo_types.map(type =>
+                                    <SelectItem key={type.cargo_type_id} value={String(type.cargo_type_id)}>{type.name}</SelectItem>
+                                )}
+                            </SelectContent>
+                        </Select>
+                    )}
+                    <FormMessage />
                     </FormItem>
                 )}/>
-                <FormField name="destination_id" control={form.control} render={({ field }) => (
+
+                <FormField
+                control={form.control}
+                name="capacity_requested"
+                render={({ field }) => (
                     <FormItem>
-                        <FormLabel>{t('destination')}</FormLabel>
-                        <AirportCombobox
-                          airports={dataPromotion.airports}
-                          value={String(field.value)}
-                          onSelect={(id) => field.onChange(Number(id))}
-                          placeholder={t('selectDestination')}
+                    <FormLabel>{t('capacityRequested')}</FormLabel>
+                    <FormControl>
+                        <Input
+                        type="number"
+                        min={1}
+                        placeholder={isFromOffer && offer ? `Máximo: ${offer.capacity_total} kg` : ''}
+                        onChange={(e) => field.onChange(Number(e.target.value) || 0)}
+                        value={field.value || ""}
                         />
-                        <FormMessage />
+                    </FormControl>
+                    <FormMessage />
                     </FormItem>
-                )}/>
-              </>
-            )}
+                )}
+                />
+                <FormField
+                name="max_cost_usd"
+                control={form.control}
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>{t('maxCostUsd')}</FormLabel>
+                    <FormControl>
+                        <Input
+                        type="number"
+                        step="0.01"
+                        min={0.01}
+                        onChange={(e) => field.onChange(Number(e.target.value) || 0)}
+                        value={field.value || ''}
+                        />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
 
-            <FormField
-              control={form.control}
-              name="departure_date"
-              render={({ field }) => (
-                <FormItem className="flex flex-col">
-                  <FormLabel>{t('departureDate')}</FormLabel>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button variant={"outline"} className={cn("justify-start text-left font-normal", !field.value && "text-muted-foreground")} disabled={isFromOffer}>
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        {field.value ? format(field.value, "PPP", { locale: es }) : <span>Elige una fecha</span>}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        mode="single"
-                        locale={es}
-                        selected={field.value}
-                        onSelect={field.onChange}
-                        disabled={{ before: new Date() }}
-                      />
-                    </PopoverContent>
-                  </Popover>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                <FormField
+                control={form.control}
+                name="product_description"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>{t('productDescription')}</FormLabel>
+                    <FormControl>
+                        <Textarea placeholder="..." {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
 
-            <FormField control={form.control} name="cargo_type_id" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('cargoType')}</FormLabel>
-                  {isFromOffer ? (
-                    <Input value={cargoTypeName} disabled />
-                  ) : (
-                    <Select onValueChange={value => field.onChange(Number(value))} value={String(field.value)}>
-                        <FormControl className="w-full"><SelectTrigger><SelectValue placeholder={t('selectCargoType')}/></SelectTrigger></FormControl>
-                        <SelectContent>
-                            {dataPromotion.cargo_types.map(type =>
-                                <SelectItem key={type.cargo_type_id} value={String(type.cargo_type_id)}>{type.name}</SelectItem>
-                            )}
-                        </SelectContent>
-                    </Select>
-                  )}
-                  <FormMessage />
-                </FormItem>
-            )}/>
+                <FormField
+                control={form.control}
+                name="volumetric_dimensions"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>{t('volumetricDimensions')}</FormLabel>
+                    <FormControl>
+                        <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                
+                <FormField
+                control={form.control}
+                name="required_temperature"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>{t('requiredTemperature')}</FormLabel>
+                    <FormControl>
+                        <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
 
-            <FormField
-              control={form.control}
-              name="capacity_requested"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('capacityRequested')}</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      min={1}
-                      placeholder={isFromOffer && offer ? `Máximo: ${offer.capacity_total} kg` : ''}
-                      onChange={(e) => field.onChange(Number(e.target.value) || 0)}
-                      value={field.value || ""}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-              <FormField
-              name="max_cost_usd"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('maxCostUsd')}</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      min={0.01}
-                      onChange={(e) => field.onChange(Number(e.target.value) || 0)}
-                      value={field.value || ''}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="product_description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('productDescription')}</FormLabel>
-                  <FormControl>
-                    <Textarea placeholder="..." {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="volumetric_dimensions"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('volumetricDimensions')}</FormLabel>
-                  <FormControl>
-                    <Input {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                <FormField
+                name="special_requests"
+                control={form.control}
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>{t('specialRequests')}</FormLabel>
+                    <FormControl>
+                        <Textarea placeholder="..." {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+            </div>
             
-            <FormField
-              control={form.control}
-              name="required_temperature"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('requiredTemperature')}</FormLabel>
-                  <FormControl>
-                    <Input {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              name="special_requests"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('specialRequests')}</FormLabel>
-                  <FormControl>
-                    <Textarea placeholder="..." {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            
-            <div className="flex justify-end">
+            <div className="flex justify-end pt-4">
                 <Button type="submit" disabled={loading}>
                   {
                     loading ?
-                    <LoaderIcon className="mr-2" /> :
+                    <LoaderIcon className="mr-2 animate-spin" /> :
                     t('submit')
                   }
                 </Button>

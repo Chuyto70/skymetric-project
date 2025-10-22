@@ -17,8 +17,11 @@ import { CalendarIcon } from "lucide-react";
 import { FormDescription, FormItem, FormMessage, FormLabel, FormControl } from "./ui/form";
 
 interface DateTimePickerProps {
-  field: any;
-  label: string;
+  field?: any;
+  value?: Date;
+  onChange?: (date: Date | undefined) => void;
+  disabled?: boolean;
+  label?: string;
   placeholder?: string;
   description?: string;
 }
@@ -26,11 +29,14 @@ interface DateTimePickerProps {
  
 export function DateTimePicker({
   field,
+  value,
+  onChange,
+  disabled = false,
   label,
   placeholder = "Selecciona una fecha y hora",
   description,
 }: DateTimePickerProps) {
-  const date = field.value ? new Date(field.value) : undefined;
+  const date = field ? (field.value ? new Date(field.value) : undefined) : (value ? new Date(value) : undefined);
   const [isOpen, setIsOpen] = React.useState(false);
   const hours = Array.from({ length: 12 }, (_, i) => i + 1);
 
@@ -38,16 +44,28 @@ export function DateTimePicker({
   const handleDateSelect = (selectedDate: Date | undefined) => {
     // Si no hay fecha, creamos una nueva con la hora actual
     if (!selectedDate) {
-      field.onChange(null);
+      if (field) {
+        field.onChange(null);
+      } else if (onChange) {
+        onChange(undefined);
+      }
       return;
     }
     // Si ya existe una fecha, solo actualizamos el día
     if (date) {
       selectedDate.setHours(date.getHours(), date.getMinutes(), 0);
-      field.onChange(selectedDate);
+      if (field) {
+        field.onChange(selectedDate);
+      } else if (onChange) {
+        onChange(selectedDate);
+      }
     } else {
       // Si es la primera vez que se selecciona una fecha, se toma la hora actual
-      field.onChange(selectedDate);
+      if (field) {
+        field.onChange(selectedDate);
+      } else if (onChange) {
+        onChange(selectedDate);
+      }
     }
   };
 
@@ -83,31 +101,34 @@ export function DateTimePicker({
       }
     }
 
-    field.onChange(newDate);
+    if (field) {
+      field.onChange(newDate);
+    } else if (onChange) {
+      onChange(newDate);
+    }
   };
 
  
   return (
-    <FormItem className="flex flex-col">
-      <FormLabel className="px-1">{label}</FormLabel>
+    <div className="flex flex-col">
+      {label && <label className="px-1 text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">{label}</label>}
       <Popover open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger asChild>
-          <FormControl>
-            <Button
-              variant="outline"
-              className={cn(
-                "w-full justify-start text-left font-normal",
-                !date && "text-muted-foreground"
-              )}
-            >
-              <CalendarIcon className="mr-2 h-4 w-4" />
-              {date ? (
-                format(date, "dd/MM/yyyy hh:mm aa")
-              ) : (
-                <span>{placeholder}</span>
-              )}
-            </Button>
-          </FormControl>
+          <Button
+            variant="outline"
+            disabled={disabled}
+            className={cn(
+              "w-full justify-start text-left font-normal",
+              !date && "text-muted-foreground"
+            )}
+          >
+            <CalendarIcon className="mr-2 h-4 w-4" />
+            {date ? (
+              format(date, "dd/MM/yyyy hh:mm aa")
+            ) : (
+              <span>{placeholder}</span>
+            )}
+          </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0">
           <div className="sm:flex">
@@ -192,8 +213,7 @@ export function DateTimePicker({
           </div>
         </PopoverContent>
       </Popover>
-      {description && <FormDescription>{description}</FormDescription>}
-      <FormMessage />
-    </FormItem>
+      {description && <p className="text-sm text-muted-foreground">{description}</p>}
+    </div>
   );
 }

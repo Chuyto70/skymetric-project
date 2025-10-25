@@ -9,8 +9,9 @@ export default async function MyShipmentsPage() {
   ]);
 
   const airports = promotion.ok ? promotion.data.airports : [];
+  const cargoTypes = promotion.ok ? promotion.data.cargo_types : [];
   return (
 
-      <ExporterOrdersPage airports={airports} orders={orders} />
+      <ExporterOrdersPage airports={airports} orders={orders} cargoTypes={cargoTypes} />
   );
 }

@@ -1,6 +1,6 @@
 export const StatusBadge = ({ statusName }: { statusName: string }) => {
     const statusColorMap: { [key: string]: string } = {
-        'Documentación Pendiente': 'bg-yellow-100 text-yellow-800 border-yellow-300',
+        'created': 'bg-yellow-100 text-yellow-800 border-yellow-300',
         'En Bodega': 'bg-blue-100 text-blue-800 border-blue-300',
         'Carga Volada': 'bg-green-100 text-green-800 border-green-300',
         'Aterrizado': 'bg-purple-100 text-purple-800 border-purple-300',

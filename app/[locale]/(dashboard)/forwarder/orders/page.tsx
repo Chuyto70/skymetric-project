@@ -9,7 +9,7 @@ export default async function ForwarderOrdersPage() {
   ]);
 
   const airports = promotion.ok ? promotion.data.airports : [];
-
+  const cargoTypes = promotion.ok ? promotion.data.cargo_types : [];
   return (
     <div className="bg-gray-50">
       <div className="max-w-7xl mx-auto">
@@ -21,7 +21,7 @@ export default async function ForwarderOrdersPage() {
         </header>
 
         <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm mb-6">
-          <ForwarderOrdersTable orders={orders} airports={airports} />
+          <ForwarderOrdersTable orders={orders} airports={airports} cargoTypes={cargoTypes} />
         </div>
       </div>
     </div>

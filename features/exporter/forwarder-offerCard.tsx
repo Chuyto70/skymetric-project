@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Calendar, Check, Clock, MapPin, Plane, Scale, Truck, X } from "lucide-react";
+import { Calendar, Check, CheckCircle, Clock, MapPin, Plane, Scale, Truck, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { acceptProposalAndCreateOrder, rejectProposal } from "@/lib/requests.actions";
@@ -13,7 +13,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 
 // Componente reutilizado
-function InfoDetail({ label, value, icon: Icon, imageUrl }: { label: string; value: React.ReactNode; icon: React.ElementType, imageUrl?: string }) {
+function InfoDetail({ label, value, icon: Icon, imageUrl }: Readonly<{ label: string; value: React.ReactNode; icon: React.ElementType, imageUrl?: string }>) {
     return (
         <div className="flex items-center gap-2">
             {imageUrl ? <Image src={imageUrl} alt={label} width={24} height={24} className="rounded-full" /> : <Icon className="h-4 w-4 mt-1 text-muted-foreground" />}
@@ -83,16 +83,22 @@ export function ForwarderOfferCard({ offer, masterData, requestId }: { offer: Of
                 return "default";
             case "Cancelada":
                 return "destructive";
+            case "Cerrada":
+                return "default"; // Use green/default for accepted/closed status
             default:
                 return "secondary";
         }
     };
-
+    console.log("offer", offer);
+    
     return (
-        <Card className="w-full transition-all hover:border-primary/80 hover:shadow-lg">
+        <Card className={`w-full transition-all hover:border-primary/80 hover:shadow-lg ${offer.status_offer?.status_name === "Cerrada" ? "border-green-500 bg-green-50/50" : ""}`}>
             <CardHeader>
                 <div className="flex items-center justify-between">
-                    <CardTitle>{offer.forwarder_id}</CardTitle>
+                    <CardTitle className="flex items-center gap-2">
+                        {offer.status_offer?.status_name === "Cerrada" && <CheckCircle className="h-5 w-5 text-green-600" />}
+                        {offer.forwarder_id}
+                    </CardTitle>
                     {offer.status_offer?.status_name && <Badge variant={getStatusVariant(offer.status_offer?.status_name)}>{offer.status_offer?.status_name}</Badge>}
                 </div>
                 <CardDescription className="text-2xl font-bold text-primary">${offer.cost_per_kg_usd} / kg</CardDescription>
@@ -117,7 +123,7 @@ export function ForwarderOfferCard({ offer, masterData, requestId }: { offer: Of
                     </CardContent>
                 </>
             )}
-            { offer.status_offer?.status_name !== "Cancelada" && <CardFooter className="flex justify-end gap-2 pt-4">
+            { offer.status_offer?.status_name !== "Cerrada" && <CardFooter className="flex justify-end gap-2 pt-4">
                 <Button variant="outline" size="sm" onClick={handleReject} disabled={isSubmitting}>
                     <X className="mr-2 h-4 w-4" />
                     Rechazar
@@ -126,6 +132,12 @@ export function ForwarderOfferCard({ offer, masterData, requestId }: { offer: Of
                     <Check className="mr-2 h-4 w-4" />
                     Aceptar Oferta
                 </Button>
+            </CardFooter>}
+            { offer.status_offer?.status_name === "Cerrada" && <CardFooter className="flex justify-center pt-4">
+                <div className="flex items-center gap-2 text-green-700 font-semibold">
+                    <CheckCircle className="h-5 w-5" />
+                    ¡Oferta Aceptada!
+                </div>
             </CardFooter>}
         </Card>
     );

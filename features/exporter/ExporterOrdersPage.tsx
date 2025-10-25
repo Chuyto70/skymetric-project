@@ -2,9 +2,9 @@
 import { Search, SlidersHorizontal } from "lucide-react";
 import { useMemo, useState } from "react";
 import { OrdersTableView } from "./order-table-view";
-import { Airport, Order } from "@/lib/types";
+import { Airport, CargoType, Order } from "@/lib/types";
 
-export default function ExporterOrdersPage({ orders, airports }: { orders: Order[], airports: Airport[] }) {
+export default function ExporterOrdersPage({ orders, airports, cargoTypes }: Readonly<{ orders: Order[], airports: Airport[], cargoTypes: CargoType[] }>) {
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState('Todos');
 
@@ -58,7 +58,7 @@ export default function ExporterOrdersPage({ orders, airports }: { orders: Order
                     </div>
                 </div>
 
-                <OrdersTableView orders={filteredOrders} airports={airports} />
+                <OrdersTableView orders={filteredOrders} airports={airports}  cargoTypes={cargoTypes} />
             </div>
         </div>
     );

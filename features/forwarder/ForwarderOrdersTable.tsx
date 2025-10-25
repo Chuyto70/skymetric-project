@@ -4,8 +4,8 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Airport, Order, OrderState } from "@/lib/types";
-import { MoreHorizontal, Truck, Package, FileText, Send, CheckCircle, XCircle, Edit } from "lucide-react";
+import { Airport, CargoType, Order, OrderState } from "@/lib/types";
+import { MoreHorizontal, Truck, Package, FileText, Send, CheckCircle, XCircle, Edit, AlertTriangle } from "lucide-react";
 import {
     confirmTruckArrival,
     registerUnload,
@@ -17,7 +17,7 @@ import {
 import { toast } from "sonner";
 import { useState } from "react";
 
-export const ForwarderOrdersTable = ({ orders, airports }: { orders: Order[], airports: Airport[] }) => {
+export const ForwarderOrdersTable = ({ orders, airports, cargoTypes }: { orders: Order[], airports: Airport[], cargoTypes: CargoType[] }) => {
     const [loadingActions, setLoadingActions] = useState<Record<string, boolean>>({});
 
     const handleAction = async (orderId: string, action: () => Promise<{ ok: boolean; error?: string }>, successMessage: string) => {
@@ -147,7 +147,7 @@ export const ForwarderOrdersTable = ({ orders, airports }: { orders: Order[], ai
                         <TableHead>ETD</TableHead>
                         <TableHead>Capacidad</TableHead>
                         <TableHead>Estado</TableHead>
-                        <TableHead>Estado</TableHead>
+                        <TableHead>Paso Actual</TableHead>
                         <TableHead>Producto</TableHead>
                         <TableHead>Documentos</TableHead>
                         <TableHead className="text-right">Acciones</TableHead>
@@ -164,7 +164,7 @@ export const ForwarderOrdersTable = ({ orders, airports }: { orders: Order[], ai
                             return (
                                 <TableRow key={order.order_id}>
                                     <TableCell className="font-medium text-gray-800">{order.awb}</TableCell>
-                                    <TableCell>{order.exporter_name}</TableCell>
+                                    <TableCell>{order.exporter_name ??  order.exporter_id}</TableCell>
                                     <TableCell className="whitespace-nowrap">{origin} → {destination}</TableCell>
                                     <TableCell>{etd.toLocaleDateString('es-CL', { day: '2-digit', month: 'short', year: 'numeric' })}</TableCell>
                                     <TableCell>
@@ -176,18 +176,28 @@ export const ForwarderOrdersTable = ({ orders, airports }: { orders: Order[], ai
                                         )}
                                     </TableCell>
                                     <TableCell><StatusBadge statusName={order.estado.status_name} /></TableCell>
+                                    <TableCell>{order.estado.step}</TableCell>
                                     <TableCell className="max-w-xs truncate" title={order.product_description}>
-                                        {order.product_description}
+                                        {cargoTypes.find(cargoType => cargoType.cargo_type_id === order.cargo_type_id)?.name}
                                     </TableCell>
                                     <TableCell>
-                                        <div className="flex gap-1">
-                                            {order.documents?.invoice && <span className="text-xs bg-green-100 text-green-800 px-1 rounded">INV</span>}
-                                            {order.documents?.packing_list && <span className="text-xs bg-green-100 text-green-800 px-1 rounded">PL</span>}
-                                            {order.documents?.hawb && <span className="text-xs bg-blue-100 text-blue-800 px-1 rounded">HAWB</span>}
-                                            {order.documents?.manifest && <span className="text-xs bg-blue-100 text-blue-800 px-1 rounded">MAN</span>}
-                                        </div>
-                                        {order.pre_alert_sent && (
-                                            <span className="text-xs bg-purple-100 text-purple-800 px-1 rounded ml-1">PRE</span>
+                                        {(!order.documents?.invoice && !order.documents?.packing_list && !order.documents?.hawb && !order.documents?.manifest) ? (
+                                            <div className="flex items-center gap-1 text-orange-600 font-medium">
+                                                <AlertTriangle className="h-4 w-4" />
+                                                <span className="text-sm">Sin documentos</span>
+                                            </div>
+                                        ) : (
+                                            <>
+                                                <div className="flex gap-1">
+                                                    {order.documents?.invoice && <span className="text-xs bg-green-100 text-green-800 px-1 rounded">INV</span>}
+                                                    {order.documents?.packing_list && <span className="text-xs bg-green-100 text-green-800 px-1 rounded">PL</span>}
+                                                    {order.documents?.hawb && <span className="text-xs bg-blue-100 text-blue-800 px-1 rounded">HAWB</span>}
+                                                    {order.documents?.manifest && <span className="text-xs bg-blue-100 text-blue-800 px-1 rounded">MAN</span>}
+                                                </div>
+                                                {order.pre_alert_sent && (
+                                                    <span className="text-xs bg-purple-100 text-purple-800 px-1 rounded ml-1">PRE</span>
+                                                )}
+                                            </>
                                         )}
                                     </TableCell>
                                     <TableCell className="text-right">

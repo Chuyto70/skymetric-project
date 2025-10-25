@@ -8,7 +8,7 @@ interface ShipmentHeaderProps {
   trackingLoading: boolean;
 }
 
-export function ShipmentHeader({ order, onTrackShipment, trackingLoading }: ShipmentHeaderProps) {
+export function ShipmentHeader({ order, onTrackShipment, trackingLoading }: Readonly<ShipmentHeaderProps>) {
   return (
     <div className="mb-8">
       <div className="flex items-center justify-between">

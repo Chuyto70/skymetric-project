@@ -52,18 +52,18 @@ export default function ShipmentDetailPage() {
                 <ShipmentProgress order={order} />
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    {/* Timeline */}
+                    {/* Documents Section - Now Primary */}
                     <div className="lg:col-span-2">
-                        <ShipmentTimeline order={order} nextAction={nextAction} />
+                        <DocumentsSection order={order} documents={documents} />
 
                         {/* Tracking Information */}
                         {trackingData && <TrackingInfo trackingData={trackingData} />}
                     </div>
 
-                    {/* Order Details & Documents */}
+                    {/* Timeline & Order Details - Secondary */}
                     <div className="space-y-6">
+                        <ShipmentTimeline order={order} nextAction={nextAction} />
                         <ShipmentDetails order={order} />
-                        <DocumentsSection order={order} documents={documents} />
                         <AuditReport order={order} />
                     </div>
                 </div>

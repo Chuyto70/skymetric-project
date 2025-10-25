@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Order } from '@/lib/types';
 import { getOrderById, getOrderDocuments, OrderDocument } from '@/lib/order-detail.actions';
-import { mockOrders, mockOrderDocuments } from '@/data/mockdata';
+import { mockOrders } from '@/data/mockdata';
 
 export function useOrderData(orderId: string) {
   const [order, setOrder] = useState<Order | null>(null);
@@ -23,7 +23,7 @@ export function useOrderData(orderId: string) {
         } else {
           // Fallback to mock data for demo purposes
           console.warn('Order API call failed, using mock data');
-          const foundOrder = mockOrders.find(o => o.order_id === orderId) || mockOrders[0];
+          const foundOrder = mockOrders.find(o => o.order_id === orderId) || mockOrders[1];
           setOrder(foundOrder);
         }
 
@@ -35,14 +35,14 @@ export function useOrderData(orderId: string) {
         } else {
           // Fallback to mock documents for demonstration
           console.warn('Documents API call failed, using mock data');
-          setDocuments(mockOrderDocuments);
+         // setDocuments(mockOrderDocuments);
         }
       } catch (err) {
         console.error('Error fetching order and documents:', err);
         // Fallback to mock data
         const foundOrder = mockOrders.find(o => o.order_id === orderId) || mockOrders[0];
         setOrder(foundOrder);
-        setDocuments(mockOrderDocuments);
+        //setDocuments(mockOrderDocuments);
         setError('Error al cargar el embarque. Mostrando datos de demostración.');
       } finally {
         setLoading(false);

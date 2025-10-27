@@ -7,39 +7,47 @@ import { getCurrentUserRole, hasPermission } from "./auth.utils";
 
 // State transition definitions
 const STATE_TRANSITIONS: Record<OrderState, { next: OrderState[]; allowedRoles: string[] }> = {
-  Created: {
-    next: ['DocumentsSubmitted', 'Cancelled'],
+  created: {
+    next: ['exporter_documents', 'cancelled'],
     allowedRoles: ['exporter']
   },
-  DocumentsSubmitted: {
-    next: ['TruckAtAirport', 'Cancelled'],
+  exporter_documents: {
+    next: ['exporter_documents_confirmed', 'cancelled'],
     allowedRoles: ['forwarder']
   },
-  TruckAtAirport: {
-    next: ['TruckUnloaded', 'Cancelled'],
+  exporter_documents_confirmed: {
+    next: ['airport_arrival', 'cancelled'],
     allowedRoles: ['forwarder']
   },
-  TruckUnloaded: {
-    next: ['ForwarderDocumentsEmitted', 'Cancelled'],
+  airport_arrival: {
+    next: ['truck_unloaded', 'cancelled'],
     allowedRoles: ['forwarder']
   },
-  ForwarderDocumentsEmitted: {
-    next: ['PreAlertSent', 'Cancelled'],
+  truck_unloaded: {
+    next: ['forwarder_documents_issued', 'cancelled'],
     allowedRoles: ['forwarder']
   },
-  PreAlertSent: {
-    next: ['CargoLoaded', 'Cancelled'],
+  forwarder_documents_issued: {
+    next: ['pre_alert_sent', 'cancelled'],
     allowedRoles: ['forwarder']
   },
-  CargoLoaded: {
-    next: ['Delivered'],
-    allowedRoles: ['exporter']
+  pre_alert_sent: {
+    next: ['cargo_departed', 'cancelled'],
+    allowedRoles: ['forwarder']
   },
-  Delivered: {
+  cargo_departed: {
+    next: ['cargo_landed'],
+    allowedRoles: ['forwarder']
+  },
+  cargo_landed: {
+    next: ['audited'],
+    allowedRoles: ['forwarder']
+  },
+  audited: {
     next: [],
     allowedRoles: []
   },
-  Cancelled: {
+  cancelled: {
     next: [],
     allowedRoles: ['exporter', 'forwarder']
   }
@@ -126,33 +134,33 @@ export async function transitionOrderState(
 
 function validateTransition(order: Order, newState: OrderState, additionalData?: any): string | null {
   switch (newState) {
-    case 'DocumentsSubmitted':
+    case 'exporter_documents':
       if (!validateDocumentsSubmitted(order)) {
         return 'Invoice and packing list documents are required';
       }
       break;
-    case 'TruckUnloaded':
+    case 'truck_unloaded':
       if (!validateTruckUnloaded(order)) {
         return 'Verified capacity must be within ±10% of requested capacity';
       }
       break;
-    case 'ForwarderDocumentsEmitted':
+    case 'forwarder_documents_issued':
       if (!validateForwarderDocuments(order)) {
         return 'HAWB and manifest documents are required';
       }
       break;
-    case 'PreAlertSent':
+    case 'pre_alert_sent':
       const flightTime = new Date(order.original_offer.flight_departure_date);
       if (!validatePreAlert(order, flightTime)) {
         return 'Pre-alert must be sent at least 4 hours before flight';
       }
       break;
-    case 'CargoLoaded':
+    case 'cargo_departed':
       if (!validateCargoLoaded(order)) {
         return 'Pre-alert must be sent before loading cargo';
       }
       break;
-    case 'Cancelled':
+    case 'cancelled':
       if (!additionalData?.reason) {
         return 'Cancellation reason is required';
       }
@@ -177,31 +185,37 @@ async function updateOrderState(orderId: string, newState: OrderState, additiona
 
 // Specific action functions for each transition
 export async function submitDocuments(orderId: string, documents: { invoice: boolean; packing_list: boolean }) {
-  return transitionOrderState(orderId, 'DocumentsSubmitted', { documents });
+  return transitionOrderState(orderId, 'exporter_documents', { documents });
+}
+
+export async function confirmExporterDocuments(orderId: string) {
+  // This function is now deprecated - use processNextStep from order-detail.actions.ts instead
+  // Keeping for backward compatibility but it should not be used
+  return transitionOrderState(orderId, 'exporter_documents_confirmed', { confirmed_by: 'forwarder' });
 }
 
 export async function confirmTruckArrival(orderId: string) {
-  return transitionOrderState(orderId, 'TruckAtAirport');
+  return transitionOrderState(orderId, 'airport_arrival');
 }
 
 export async function registerUnload(orderId: string, verifiedCapacity: number) {
-  return transitionOrderState(orderId, 'TruckUnloaded', { verified_capacity: verifiedCapacity });
+  return transitionOrderState(orderId, 'truck_unloaded', { verified_capacity: verifiedCapacity });
 }
 
 export async function submitForwarderDocuments(orderId: string, documents: { hawb: boolean; manifest: boolean }) {
-  return transitionOrderState(orderId, 'ForwarderDocumentsEmitted', { documents });
+  return transitionOrderState(orderId, 'forwarder_documents_issued', { documents });
 }
 
 export async function sendPreAlert(orderId: string) {
-  return transitionOrderState(orderId, 'PreAlertSent', { pre_alert_sent: true });
+  return transitionOrderState(orderId, 'pre_alert_sent', { pre_alert_sent: true });
 }
 
 export async function confirmCargoLoaded(orderId: string) {
-  return transitionOrderState(orderId, 'CargoLoaded');
+  return transitionOrderState(orderId, 'cargo_departed');
 }
 
 export async function confirmDelivery(orderId: string) {
-  return transitionOrderState(orderId, 'Delivered');
+  return transitionOrderState(orderId, 'audited');
 }
 
 export async function cancelOrder(orderId: string, reason: string) {
@@ -209,9 +223,73 @@ export async function cancelOrder(orderId: string, reason: string) {
   if (!userRole) {
     return { ok: false, error: 'User not authenticated' };
   }
-  return transitionOrderState(orderId, 'Cancelled', {
+  return transitionOrderState(orderId, 'cancelled', {
     cancellation_reason: reason,
     cancelled_by: userRole,
     cancelled_at: new Date().toISOString()
   });
+}
+
+export async function revertState(orderId: string, reason: string): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const userRole = await getCurrentUserRole();
+    if (!userRole) {
+      return { ok: false, error: 'User not authenticated' };
+    }
+
+    // Get current order
+    const currentOrder = await getOrderById(orderId);
+    if (!currentOrder) {
+      return { ok: false, error: 'Order not found' };
+    }
+
+    const currentState = currentOrder.estado.status_name as OrderState;
+
+    // Check if user can revert from current state
+    if (userRole === 'exporter' && currentState !== 'exporter_documents_confirmed') {
+      return { ok: false, error: 'Exportador solo puede revertir desde el estado de documentos confirmados' };
+    }
+
+    if (userRole === 'forwarder' && !['exporter_documents_confirmed', 'airport_arrival', 'truck_unloaded', 'forwarder_documents_issued', 'pre_alert_sent'].includes(currentState)) {
+      return { ok: false, error: 'Forwarder no puede revertir desde este estado' };
+    }
+
+    // Determine previous state
+    let previousState: OrderState;
+    switch (currentState) {
+      case 'exporter_documents_confirmed':
+        previousState = 'exporter_documents';
+        break;
+      case 'airport_arrival':
+        previousState = 'exporter_documents_confirmed';
+        break;
+      case 'truck_unloaded':
+        previousState = 'airport_arrival';
+        break;
+      case 'forwarder_documents_issued':
+        previousState = 'truck_unloaded';
+        break;
+      case 'pre_alert_sent':
+        previousState = 'forwarder_documents_issued';
+        break;
+      default:
+        return { ok: false, error: 'No se puede revertir desde este estado' };
+    }
+
+    // Update order state to previous state
+    const updatedOrder = await updateOrderState(orderId, previousState, {
+      reverted_by: userRole,
+      revert_reason: reason,
+      reverted_at: new Date().toISOString()
+    });
+
+    // Revalidate paths
+    revalidatePath('/exporter/shipments');
+    revalidatePath('/forwarder/orders');
+
+    return { ok: true };
+  } catch (error) {
+    console.error('Error reverting order state:', error);
+    return { ok: false, error: 'Internal server error' };
+  }
 }

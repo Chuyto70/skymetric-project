@@ -124,20 +124,6 @@ export function ShipmentTimeline({ order, nextAction }: Readonly<ShipmentTimelin
           })}
         </div>
 
-        {/* Next Action */}
-        {nextAction && (
-          <div className="mt-8 pt-6 border-t">
-            <h3 className="font-semibold mb-4">Próxima Acción</h3>
-            <Button
-              onClick={nextAction.action}
-              disabled={nextAction.loading}
-              className="w-full"
-            >
-              {nextAction.loading && <Clock className="mr-2 h-4 w-4 animate-spin" />}
-              {nextAction.label}
-            </Button>
-          </div>
-        )}
       </CardContent>
     </Card>
   );

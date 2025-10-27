@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { getOrderStatuses, OrderStatus } from '@/lib/order-detail.actions';
+import { getOrderStatuses } from '@/lib/order-detail.actions';
+import { OrderStatus } from '@/lib/types';
 
 export function useOrderStatuses() {
   const [statuses, setStatuses] = useState<OrderStatus[]>([]);

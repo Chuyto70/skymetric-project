@@ -35,14 +35,12 @@ export function useOrderData(orderId: string) {
         } else {
           // Fallback to mock documents for demonstration
           console.warn('Documents API call failed, using mock data');
-         // setDocuments(mockOrderDocuments);
         }
       } catch (err) {
         console.error('Error fetching order and documents:', err);
         // Fallback to mock data
         const foundOrder = mockOrders.find(o => o.order_id === orderId) || mockOrders[0];
         setOrder(foundOrder);
-        //setDocuments(mockOrderDocuments);
         setError('Error al cargar el embarque. Mostrando datos de demostración.');
       } finally {
         setLoading(false);

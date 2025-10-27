@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { confirmDelivery, submitDocuments } from '@/lib/order-state.actions';
+import { confirmDelivery, submitDocuments, revertState, confirmExporterDocuments } from '@/lib/order-state.actions';
 import { Order, OrderState } from '@/lib/types';
 
 export function useShipmentActions(order: Order | null) {
@@ -33,7 +33,7 @@ export function useShipmentActions(order: Order | null) {
     const currentState = order.estado.status_name as OrderState;
 
     switch (currentState) {
-      case 'Created':
+      case 'created':
         return {
           label: 'Subir Documentos',
           action: () => handleAction(
@@ -43,7 +43,17 @@ export function useShipmentActions(order: Order | null) {
           ),
           loading: loading.documents
         };
-      case 'CargoLoaded':
+      case 'exporter_documents':
+        return {
+          label: 'Confirmar Documentos',
+          action: () => handleAction(
+            () => confirmExporterDocuments(order.order_id),
+            'Documentos confirmados exitosamente',
+            'confirmDocuments'
+          ),
+          loading: loading.confirmDocuments
+        };
+      case 'cargo_departed':
         return {
           label: 'Confirmar Recepción',
           action: () => handleAction(

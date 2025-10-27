@@ -371,15 +371,17 @@ export type OrderStatus = {
 };
 
 export type OrderState =
-  | 'Created'
-  | 'DocumentsSubmitted'
-  | 'TruckAtAirport'
-  | 'TruckUnloaded'
-  | 'ForwarderDocumentsEmitted'
-  | 'PreAlertSent'
-  | 'CargoLoaded'
-  | 'Delivered'
-  | 'Cancelled';
+  | 'created'
+  | 'exporter_documents'
+  | 'exporter_documents_confirmed'
+  | 'airport_arrival'
+  | 'truck_unloaded'
+  | 'forwarder_documents_issued'
+  | 'pre_alert_sent'
+  | 'cargo_departed'
+  | 'cargo_landed'
+  | 'audited'
+  | 'cancelled';
 
 export type Order = {
   order_id: string;

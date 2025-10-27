@@ -8,6 +8,7 @@ import { useDocumentUpload } from "@/hooks/useDocumentUpload";
 import { getDocumentView } from "@/lib/view-logic";
 import { ExporterWaitingView } from "./ExporterWaitingView";
 import { ForwarderValidationView } from "./ForwarderValidationView";
+import { ForwarderConfirmArrivalView } from "./ForwarderConfirmArrivalView";
 import { DocumentUploadSection } from "./DocumentUploadSection";
 import { DocumentsList } from "./DocumentsList";
 import { LegacyDocumentStatus } from "./LegacyDocumentStatus";
@@ -26,6 +27,10 @@ export function DocumentsSection({ order, documents }: Readonly<DocumentsSection
 
   const requiredDocuments = requiredDocumentsData?.required_documents ?? [];
   const userRole = requiredDocumentsData?.user_role ?? 'exporter';
+
+  console.log("requiredDocumentsData", requiredDocumentsData);
+  console.log("order", order);
+  
 
   const currentView = getDocumentView(order, userRole);
   const allDocumentsUploaded = requiredDocuments.length > 0 && requiredDocuments.every(doc => doc.is_uploaded);
@@ -48,16 +53,7 @@ export function DocumentsSection({ order, documents }: Readonly<DocumentsSection
         <div className="space-y-6">
           {/* Render different views based on current step and user role */}
           {currentView === 'exporter_wait' && (
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <FileText className="h-6 w-6 text-blue-600" />
-                <h3 className="text-lg font-medium text-blue-800">Esperando Documentos del Forwarder</h3>
-              </div>
-              <p className="text-blue-700 mb-4">
-                El forwarder está preparando y subiendo los documentos necesarios para el embarque.
-                Una vez que todos los documentos estén listos, el proceso continuará automáticamente.
-              </p>
-            </div>
+            <ExporterWaitingView order={order} />
           )}
 
           {currentView === 'exporter_upload' && requiredDocuments.length > 0 && (
@@ -79,6 +75,24 @@ export function DocumentsSection({ order, documents }: Readonly<DocumentsSection
                 uploading={uploading}
                 onFileSelect={handleFileSelect}
               />
+
+              {/* Revert Button for Forwarder */}
+              <div className="flex justify-start">
+                <RevertDialog
+                  orderId={order.order_id}
+                  trigger={
+                    <Button variant="outline" className="border-orange-300 text-orange-700 hover:bg-orange-50">
+                      Revertir Paso
+                    </Button>
+                  }
+                />
+              </div>
+            </div>
+          )}
+
+          {currentView === 'forwarder_confirm_arrival' && (
+            <div className="space-y-4">
+              <ForwarderConfirmArrivalView orderId={order.order_id} />
 
               {/* Revert Button for Forwarder */}
               <div className="flex justify-start">

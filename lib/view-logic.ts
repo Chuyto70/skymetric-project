@@ -5,6 +5,7 @@ export type DocumentView =
   | 'exporter_upload'
   | 'forwarder_validate'
   | 'forwarder_upload'
+  | 'forwarder_confirm_arrival'
   | 'default';
 
 export function getDocumentView(order: Order, userRole: string): DocumentView {
@@ -28,6 +29,16 @@ export function getDocumentView(order: Order, userRole: string): DocumentView {
     }
     if (userRole === 'forwarder' && currentStatus === 'exporter_documents_confirmed') {
       return 'forwarder_upload'; // Forwarder uploads documents
+    }
+  }
+
+  // Step 3: airport_arrival - Forwarder confirms truck arrival
+  if (currentStep === 3) {
+    if (userRole === 'exporter' && currentStatus === 'airport_arrival') {
+      return 'exporter_wait'; // Exporter waits for forwarder
+    }
+    if (userRole === 'forwarder' && currentStatus === 'airport_arrival') {
+      return 'forwarder_confirm_arrival'; // Forwarder confirms arrival
     }
   }
 

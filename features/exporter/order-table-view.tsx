@@ -42,7 +42,7 @@ export const OrdersTableView = ({ orders, airports, cargoTypes }: { orders: Orde
         const actions = [];
 
         // Exporter actions based on state
-        if (state === 'Created') {
+        if (state === 'created') {
             actions.push({
                 label: 'Subir Documentos',
                 icon: Upload,
@@ -54,7 +54,7 @@ export const OrdersTableView = ({ orders, airports, cargoTypes }: { orders: Orde
             });
         }
 
-        if (state === 'CargoLoaded') {
+        if (state === 'cargo_landed') {
             actions.push({
                 label: 'Confirmar Recepción',
                 icon: CheckCircle,

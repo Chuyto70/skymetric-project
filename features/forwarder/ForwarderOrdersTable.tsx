@@ -47,7 +47,7 @@ export const ForwarderOrdersTable = ({ orders, airports, cargoTypes }: { orders:
         const actions = [];
 
         // Forwarder actions based on state
-        if (state === 'DocumentsSubmitted') {
+        if (state === 'exporter_documents_confirmed') {
             actions.push({
                 label: 'Confirmar Llegada Camión',
                 icon: Truck,
@@ -59,7 +59,7 @@ export const ForwarderOrdersTable = ({ orders, airports, cargoTypes }: { orders:
             });
         }
 
-        if (state === 'TruckAtAirport') {
+        if (state === 'airport_arrival') {
             actions.push({
                 label: 'Registrar Descarga',
                 icon: Package,
@@ -76,7 +76,7 @@ export const ForwarderOrdersTable = ({ orders, airports, cargoTypes }: { orders:
             });
         }
 
-        if (state === 'TruckUnloaded') {
+        if (state === 'truck_unloaded') {
             actions.push({
                 label: 'Subir Documentos',
                 icon: FileText,
@@ -88,7 +88,7 @@ export const ForwarderOrdersTable = ({ orders, airports, cargoTypes }: { orders:
             });
         }
 
-        if (state === 'ForwarderDocumentsEmitted') {
+        if (state === 'forwarder_documents_issued') {
             actions.push({
                 label: 'Enviar Pre-alerta',
                 icon: Send,
@@ -100,7 +100,7 @@ export const ForwarderOrdersTable = ({ orders, airports, cargoTypes }: { orders:
             });
         }
 
-        if (state === 'PreAlertSent') {
+        if (state === 'pre_alert_sent') {
             actions.push({
                 label: 'Confirmar Carga',
                 icon: CheckCircle,
@@ -113,7 +113,7 @@ export const ForwarderOrdersTable = ({ orders, airports, cargoTypes }: { orders:
         }
 
         // Cancel action available for certain states
-        if (['DocumentsSubmitted', 'TruckAtAirport', 'TruckUnloaded', 'ForwarderDocumentsEmitted', 'PreAlertSent'].includes(state)) {
+        if (['exporter_documents_confirmed', 'airport_arrival', 'truck_unloaded', 'forwarder_documents_issued', 'pre_alert_sent'].includes(state)) {
             actions.push({
                 label: 'Cancelar Orden',
                 icon: XCircle,

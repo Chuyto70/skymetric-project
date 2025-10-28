@@ -103,19 +103,36 @@ export async function uploadDocument(orderId: string, documentTypeId: number, fi
     }
 }
 
-export async function processNextStep(orderId: string): Promise<{ ok: boolean, data?: any, error?: any }> {
-    try {
-        const response = await apiClient.post(`/orders/${orderId}/process-next-step`);
+export async function processNextStep(orderId: string, additionalData?: any): Promise<{ ok: boolean, data?: any, error?: any }> {
+  try {
+    let response;
 
-        if (response.status >= 200 && response.status < 300) {
-            return { ok: true, data: response.data };
-        } else {
-            return { ok: false, error: response.data };
-        }
-    } catch (error: any) {
-        console.error("Error processing next step:", error.message);
-        return { ok: false, error: error?.response?.data || error.message };
+    if (additionalData && Object.keys(additionalData).length > 0) {
+      // Use form-urlencoded for additional data (as per API spec)
+      const formData = new URLSearchParams();
+      Object.entries(additionalData).forEach(([key, value]) => {
+        formData.append(key, String(value));
+      });
+
+      response = await apiClient.post(`/orders/${orderId}/process-next-step`, formData, {
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+      });
+    } else {
+      // Use regular POST for no additional data
+      response = await apiClient.post(`/orders/${orderId}/process-next-step`);
     }
+
+    if (response.status >= 200 && response.status < 300) {
+      return { ok: true, data: response.data };
+    } else {
+      return { ok: false, error: response.data };
+    }
+  } catch (error: any) {
+    console.error("Error processing next step:", error.message);
+    return { ok: false, error: error?.response?.data || error.message };
+  }
 }
 
 export async function getOrderStatuses(): Promise<{ ok: boolean, data: OrderStatus[], error?: any }> {

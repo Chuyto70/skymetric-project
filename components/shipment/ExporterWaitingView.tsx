@@ -1,4 +1,4 @@
-import { FileText, Truck } from "lucide-react";
+import { FileText, Truck, Plane } from "lucide-react";
 import { Order } from "@/lib/types";
 
 interface ExporterWaitingViewProps {
@@ -24,6 +24,22 @@ export function ExporterWaitingView({ order }: ExporterWaitingViewProps) {
         icon: <Truck className="h-6 w-6 text-blue-600" />,
         title: "Esperando Confirmación de Llegada",
         message: "El forwarder está confirmando que el camión con la carga ha llegado al aeropuerto. Una vez confirmada la llegada, el proceso continuará con la descarga."
+      };
+    }
+
+    if (currentStep === 4 && currentStatus === 'truck_unloaded') {
+      return {
+        icon: <FileText className="h-6 w-6 text-blue-600" />,
+        title: "Esperando Documentos del Forwarder",
+        message: "El forwarder está emitiendo los documentos oficiales del embarque (guía aérea, manifiesto, etc.). Una vez completados, el proceso continuará."
+      };
+    }
+
+    if (currentStep === 5 && currentStatus === 'forwarder_documents_issued') {
+      return {
+        icon: <Plane className="h-6 w-6 text-blue-600" />,
+        title: "Esperando Pre-Alerta de Vuelo",
+        message: "El forwarder está enviando la pre-alerta del vuelo programado. Esta notificación se enviará al menos 4 horas antes del horario de salida."
       };
     }
 

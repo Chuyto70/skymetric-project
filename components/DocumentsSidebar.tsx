@@ -60,7 +60,7 @@ export function DocumentsSidebar({ isOpen, onClose, orderId, awb }: DocumentsSid
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent className="w-full sm:max-w-lg p-4">
+      <SheetContent className="w-full sm:max-w-lg p-4 overflow-auto">
         <SheetHeader>
           <div className="flex items-center justify-between">
             <div>

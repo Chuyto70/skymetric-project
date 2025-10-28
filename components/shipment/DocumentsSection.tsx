@@ -9,6 +9,7 @@ import { getDocumentView } from "@/lib/view-logic";
 import { ExporterWaitingView } from "./ExporterWaitingView";
 import { ForwarderValidationView } from "./ForwarderValidationView";
 import { ForwarderConfirmArrivalView } from "./ForwarderConfirmArrivalView";
+import { ForwarderSendPreAlertView } from "./ForwarderSendPreAlertView";
 import { DocumentUploadSection } from "./DocumentUploadSection";
 import { DocumentsList } from "./DocumentsList";
 import { LegacyDocumentStatus } from "./LegacyDocumentStatus";
@@ -108,12 +109,56 @@ export function DocumentsSection({ order, documents }: Readonly<DocumentsSection
             </div>
           )}
 
+          {currentView === 'forwarder_issue_documents' && requiredDocuments.length > 0 && (
+            <div className="space-y-4">
+              <DocumentUploadSection
+                requiredDocuments={requiredDocuments}
+                uploading={uploading}
+                onFileSelect={handleFileSelect}
+              />
+
+              {/* Revert Button for Forwarder */}
+              <div className="flex justify-start">
+                <RevertDialog
+                  orderId={order.order_id}
+                  trigger={
+                    <Button variant="outline" className="border-orange-300 text-orange-700 hover:bg-orange-50">
+                      Revertir Paso
+                    </Button>
+                  }
+                />
+              </div>
+            </div>
+          )}
+
+          {currentView === 'forwarder_send_pre_alert' && (
+            <div className="space-y-4">
+              <ForwarderSendPreAlertView orderId={order.order_id} />
+
+              {/* Revert Button for Forwarder */}
+              <div className="flex justify-start">
+                <RevertDialog
+                  orderId={order.order_id}
+                  trigger={
+                    <Button variant="outline" className="border-orange-300 text-orange-700 hover:bg-orange-50">
+                      Revertir Paso
+                    </Button>
+                  }
+                />
+              </div>
+            </div>
+          )}
+
           {/* Next Step Buttons */}
           {currentView === 'exporter_upload' && allDocumentsUploaded && (
             <NextStepButton orderId={order.order_id} />
           )}
 
           {currentView === 'forwarder_upload' && allDocumentsUploaded && (
+            <NextStepButton orderId={order.order_id} />
+          )}
+
+          {currentView === 'forwarder_issue_documents' && allDocumentsUploaded && (
             <NextStepButton orderId={order.order_id} />
           )}
 

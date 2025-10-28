@@ -6,6 +6,8 @@ export type DocumentView =
   | 'forwarder_validate'
   | 'forwarder_upload'
   | 'forwarder_confirm_arrival'
+  | 'forwarder_issue_documents'
+  | 'forwarder_send_pre_alert'
   | 'default';
 
 export function getDocumentView(order: Order, userRole: string): DocumentView {
@@ -39,6 +41,26 @@ export function getDocumentView(order: Order, userRole: string): DocumentView {
     }
     if (userRole === 'forwarder' && currentStatus === 'airport_arrival') {
       return 'forwarder_confirm_arrival'; // Forwarder confirms arrival
+    }
+  }
+
+  // Step 4: truck_unloaded - Forwarder issues documents (AWB, manifest, etc.)
+  if (currentStep === 4) {
+    if (userRole === 'exporter' && currentStatus === 'truck_unloaded') {
+      return 'exporter_wait'; // Exporter waits for forwarder
+    }
+    if (userRole === 'forwarder' && currentStatus === 'truck_unloaded') {
+      return 'forwarder_issue_documents'; // Forwarder uploads AWB, manifest, etc.
+    }
+  }
+
+  // Step 5: forwarder_documents_issued - Forwarder sends pre-alert
+  if (currentStep === 5) {
+    if (userRole === 'exporter' && currentStatus === 'forwarder_documents_issued') {
+      return 'exporter_wait'; // Exporter waits for forwarder
+    }
+    if (userRole === 'forwarder' && currentStatus === 'forwarder_documents_issued') {
+      return 'forwarder_send_pre_alert'; // Forwarder sends pre-alert
     }
   }
 

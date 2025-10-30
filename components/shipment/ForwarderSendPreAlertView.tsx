@@ -1,10 +1,10 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Plane, Loader2, Clock, Upload, CheckCircle, AlertTriangle } from "lucide-react";
-import { sendPreAlert, processNextStep } from "@/lib/order-detail.actions";
+import { Plane, Loader2, Clock, Upload, CheckCircle, AlertTriangle, Download } from "lucide-react";
+import { sendPreAlert, processNextStep, getPreAlertStatus, PreAlertStatusResponse } from "@/lib/order-detail.actions";
 import { toast } from "sonner";
 
 interface ForwarderSendPreAlertViewProps {
@@ -25,12 +25,48 @@ interface PreAlertResponse {
   }>;
 }
 
+
 export function ForwarderSendPreAlertView({ orderId }: ForwarderSendPreAlertViewProps) {
   const [uploading, setUploading] = useState(false);
   const [preAlertSent, setPreAlertSent] = useState(false);
   const [preAlertData, setPreAlertData] = useState<PreAlertResponse | null>(null);
+  const [preAlertStatus, setPreAlertStatus] = useState<PreAlertStatusResponse | null>(null);
   const [advancing, setAdvancing] = useState(false);
+  const [loading, setLoading] = useState(true);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Load pre-alert status on component mount
+  useEffect(() => {
+    const loadPreAlertStatus = async () => {
+      setLoading(true);
+      try {
+        const result = await getPreAlertStatus(orderId);
+        console.log("RESULT", result);
+        
+        if (result.ok && result.data) {
+          setPreAlertStatus(result.data);
+          setPreAlertSent(result.data.has_pre_alert);
+
+          // If pre-alert exists, populate the data for display
+          if (result.data.has_pre_alert) {
+            setPreAlertData({
+              file_path: result.data.file_path || '',
+              hours_until_flight: result.data.hours_until_flight,
+              message: 'Pre-alerta ya subida',
+              uploaded_at: result.data.uploaded_at || '',
+              uploaded_by: result.data.uploaded_by_name || ''
+            });
+          }
+        }
+      } catch (error) {
+        console.error('Error loading pre-alert status:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadPreAlertStatus();
+  }, [orderId]);
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -77,6 +113,21 @@ export function ForwarderSendPreAlertView({ orderId }: ForwarderSendPreAlertView
     }
   };
 
+  if (loading) {
+    return (
+      <div className="bg-purple-50 border border-purple-200 rounded-lg p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <Plane className="h-6 w-6 text-purple-600" />
+          <h3 className="text-lg font-medium text-purple-800">Enviar Pre-Alerta de Vuelo</h3>
+        </div>
+        <div className="text-center py-4">
+          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-purple-900 mx-auto"></div>
+          <p className="text-sm text-purple-600 mt-2">Cargando estado de pre-alerta...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-purple-50 border border-purple-200 rounded-lg p-6">
       <div className="flex items-center gap-3 mb-4">
@@ -93,6 +144,16 @@ export function ForwarderSendPreAlertView({ orderId }: ForwarderSendPreAlertView
           La pre-alerta debe enviarse al menos 4 horas antes del horario de vuelo programado.
           El sistema validará automáticamente que se cumpla este requisito.
         </p>
+        {preAlertStatus && (
+          <div className="mt-2 p-2 bg-white rounded border">
+            <p className="text-xs text-purple-600">
+              <strong>Horas hasta vuelo:</strong> {preAlertStatus.hours_until_flight.toFixed(1)} horas
+            </p>
+            <p className="text-xs text-purple-600">
+              <strong>Estado de tiempo:</strong> {preAlertStatus.timing_status}
+            </p>
+          </div>
+        )}
       </div>
 
       {!preAlertSent ? (
@@ -118,7 +179,7 @@ export function ForwarderSendPreAlertView({ orderId }: ForwarderSendPreAlertView
                   size="sm"
                   variant="outline"
                   onClick={() => fileInputRef.current?.click()}
-                  disabled={uploading}
+                  disabled={uploading }
                   className="border-purple-300 text-purple-700 hover:bg-purple-50"
                 >
                   {uploading ? (
@@ -128,6 +189,11 @@ export function ForwarderSendPreAlertView({ orderId }: ForwarderSendPreAlertView
                   )}
                   {uploading ? 'Subiendo...' : 'Seleccionar Archivo'}
                 </Button>
+                {/*!preAlertStatus?.can_upload && (
+                  <p className="text-xs text-red-600 mt-2">
+                    No se puede subir pre-alerta en este momento
+                  </p>
+                )*/}
               </div>
             </div>
           </div>
@@ -145,6 +211,22 @@ export function ForwarderSendPreAlertView({ orderId }: ForwarderSendPreAlertView
             <p className="text-sm text-green-700">
               Horas hasta el vuelo: {preAlertData?.hours_until_flight?.toFixed(1)} horas
             </p>
+            {preAlertStatus?.uploaded_by_name && (
+              <p className="text-sm text-green-700">
+                Subido por: {preAlertStatus.uploaded_by_name}
+              </p>
+            )}
+            {preAlertStatus?.download_url && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="mt-2 border-green-300 text-green-700 hover:bg-green-50"
+                onClick={() => window.open(preAlertStatus.download_url, '_blank')}
+              >
+                <Download className="mr-2 h-4 w-4" />
+                Descargar Pre-Alerta
+              </Button>
+            )}
           </div>
 
           {preAlertData?.warnings && preAlertData.warnings.length > 0 && (

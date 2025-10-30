@@ -12,6 +12,7 @@ import { ForwarderConfirmArrivalView } from "./ForwarderConfirmArrivalView";
 import { ForwarderSendPreAlertView } from "./ForwarderSendPreAlertView";
 import { ForwarderConfirmDepartureView } from "./ForwarderConfirmDepartureView";
 import { ForwarderConfirmArrivalDestinationView } from "./ForwarderConfirmArrivalDestinationView";
+import { AuditCompletionView } from "./AuditCompletionView";
 import { DocumentUploadSection } from "./DocumentUploadSection";
 import { DocumentsList } from "./DocumentsList";
 import { LegacyDocumentStatus } from "./LegacyDocumentStatus";
@@ -95,7 +96,7 @@ export function DocumentsSection({ order, documents }: Readonly<DocumentsSection
 
           {currentView === 'forwarder_confirm_arrival' && (
             <div className="space-y-4">
-              <ForwarderConfirmArrivalView orderId={order.order_id} />
+              <ForwarderConfirmArrivalView orderId={order.order_id} currentStatus={order.estado.status_name} />
 
               {/* Revert Button for Forwarder */}
               <div className="flex justify-start">
@@ -110,6 +111,26 @@ export function DocumentsSection({ order, documents }: Readonly<DocumentsSection
               </div>
             </div>
           )}
+
+          {
+            currentView === 'forwarder_confirm_arrival_verified' && (
+              <div className="space-y-4">
+                <ForwarderConfirmArrivalView orderId={order.order_id} currentStatus={order.estado.status_name} />
+
+                {/* Revert Button for Forwarder */}
+                <div className="flex justify-start">
+                  <RevertDialog
+                    orderId={order.order_id}
+                    trigger={
+                      <Button variant="outline" className="border-orange-300 text-orange-700 hover:bg-orange-50">
+                        Revertir Paso
+                      </Button>
+                    }
+                  />
+                </div>
+              </div>
+            )
+          }
 
           {currentView === 'forwarder_issue_documents' && requiredDocuments.length > 0 && (
             <div className="space-y-4">
@@ -185,6 +206,10 @@ export function DocumentsSection({ order, documents }: Readonly<DocumentsSection
                 />
               </div>
             </div>
+          )}
+
+          {currentView === 'audit_completion' && (
+            <AuditCompletionView order={order} />
           )}
 
           {/* Next Step Buttons */}

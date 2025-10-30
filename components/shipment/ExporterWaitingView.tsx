@@ -1,4 +1,4 @@
-import { FileText, Truck, Plane } from "lucide-react";
+import { FileText, Truck, Plane, CheckCircle } from "lucide-react";
 import { Order } from "@/lib/types";
 
 interface ExporterWaitingViewProps {
@@ -11,6 +11,15 @@ export function ExporterWaitingView({ order }: ExporterWaitingViewProps) {
 
   // Determine the appropriate waiting message based on step
   const getWaitingContent = () => {
+    if (currentStep === 0 && currentStatus === 'created') {
+      return {
+        icon: <FileText className="h-6 w-6 text-blue-600" />,
+        title: "Esperando Documentos del Exportador",
+        message: "El exportador está subiendo los documentos iniciales requeridos para el embarque. Una vez completados, podrás validar y continuar con el proceso."
+      };
+    }
+
+
     if (currentStep === 2 && currentStatus === 'exporter_documents_confirmed') {
       return {
         icon: <FileText className="h-6 w-6 text-blue-600" />,

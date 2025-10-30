@@ -171,3 +171,30 @@ export async function getOrderStatuses(): Promise<{ ok: boolean, data: OrderStat
     return { ok: false, data: [], error: error?.response?.data || error.message };
   }
 }
+
+export interface PreAlertStatusResponse {
+  can_upload: boolean;
+  download_url?: string;
+  file_path?: string;
+  has_pre_alert: boolean;
+  hours_until_flight: number;
+  timing_status: string;
+  uploaded_at?: string;
+  uploaded_by_name?: string;
+  uploaded_by_user_id?: string;
+}
+
+export async function getPreAlertStatus(orderId: string): Promise<{ ok: boolean, data: PreAlertStatusResponse | null, error?: any }> {
+  try {
+    const response = await apiClient.get(`/orders/${orderId}/pre-alert/status`);
+
+    if (response.status >= 200 && response.status < 300) {
+      return { ok: true, data: response.data };
+    } else {
+      return { ok: false, data: null, error: response.data };
+    }
+  } catch (error: any) {
+    console.error("Error fetching pre-alert status:", error);
+    return { ok: false, data: null, error: error?.response?.data || error.message };
+  }
+}

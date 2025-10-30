@@ -4,6 +4,7 @@
 import { Order, OrderState } from "@/lib/types";
 import { revalidatePath } from "next/cache";
 import { getCurrentUserRole, hasPermission } from "./auth.utils";
+import apiClient from "./api";
 
 // State transition definitions
 const STATE_TRANSITIONS: Record<OrderState, { next: OrderState[]; allowedRoles: string[] }> = {
@@ -232,64 +233,21 @@ export async function cancelOrder(orderId: string, reason: string) {
 
 export async function revertState(orderId: string, reason: string): Promise<{ ok: boolean; error?: string }> {
   try {
-    const userRole = await getCurrentUserRole();
-    if (!userRole) {
-      return { ok: false, error: 'User not authenticated' };
-    }
-
-    // Get current order
-    const currentOrder = await getOrderById(orderId);
-    if (!currentOrder) {
-      return { ok: false, error: 'Order not found' };
-    }
-
-    const currentState = currentOrder.estado.status_name as OrderState;
-
-    // Check if user can revert from current state
-    if (userRole === 'exporter' && currentState !== 'exporter_documents_confirmed') {
-      return { ok: false, error: 'Exportador solo puede revertir desde el estado de documentos confirmados' };
-    }
-
-    if (userRole === 'forwarder' && !['exporter_documents_confirmed', 'airport_arrival', 'truck_unloaded', 'forwarder_documents_issued', 'pre_alert_sent'].includes(currentState)) {
-      return { ok: false, error: 'Forwarder no puede revertir desde este estado' };
-    }
-
-    // Determine previous state
-    let previousState: OrderState;
-    switch (currentState) {
-      case 'exporter_documents_confirmed':
-        previousState = 'exporter_documents';
-        break;
-      case 'airport_arrival':
-        previousState = 'exporter_documents_confirmed';
-        break;
-      case 'truck_unloaded':
-        previousState = 'airport_arrival';
-        break;
-      case 'forwarder_documents_issued':
-        previousState = 'truck_unloaded';
-        break;
-      case 'pre_alert_sent':
-        previousState = 'forwarder_documents_issued';
-        break;
-      default:
-        return { ok: false, error: 'No se puede revertir desde este estado' };
-    }
-
-    // Update order state to previous state
-    const updatedOrder = await updateOrderState(orderId, previousState, {
-      reverted_by: userRole,
-      revert_reason: reason,
-      reverted_at: new Date().toISOString()
+    const response = await apiClient.post(`/orders/${orderId}/revert-state`, {
+      reason: reason
     });
 
-    // Revalidate paths
-    revalidatePath('/exporter/shipments');
-    revalidatePath('/forwarder/orders');
+    if (response.status >= 200 && response.status < 300) {
+      // Revalidate paths
+      revalidatePath('/exporter/shipments');
+      revalidatePath('/forwarder/orders');
 
-    return { ok: true };
-  } catch (error) {
+      return { ok: true };
+    } else {
+      return { ok: false, error: response.data?.message || 'Error al revertir el estado' };
+    }
+  } catch (error: any) {
     console.error('Error reverting order state:', error);
-    return { ok: false, error: 'Internal server error' };
+    return { ok: false, error: error?.response?.data?.message || 'Error interno del servidor' };
   }
 }

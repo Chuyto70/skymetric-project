@@ -6,15 +6,27 @@ export type DocumentView =
   | 'forwarder_validate'
   | 'forwarder_upload'
   | 'forwarder_confirm_arrival'
+  | 'forwarder_confirm_arrival_verified'
   | 'forwarder_issue_documents'
   | 'forwarder_send_pre_alert'
   | 'forwarder_confirm_departure'
   | 'forwarder_confirm_arrival_destination'
+  | 'audit_completion'
   | 'default';
 
 export function getDocumentView(order: Order, userRole: string): DocumentView {
   const currentStep = order.estado.step;
   const currentStatus = order.estado.status_name;
+
+  // Step 0: created - Exporter uploads initial documents
+  if (currentStep === 0) {
+    if (userRole === 'exporter' && currentStatus === 'created') {
+      return 'exporter_upload'; // Exporter uploads documents
+    }
+    if (userRole === 'forwarder' && currentStatus === 'created') {
+      return 'exporter_wait'; // Forwarder waits for exporter to upload documents
+    }
+  }
 
   // Step 1: exporter_documents - Exporter uploads, Forwarder validates
   if (currentStep === 1) {
@@ -26,13 +38,13 @@ export function getDocumentView(order: Order, userRole: string): DocumentView {
     }
   }
 
-  // Step 2: exporter_documents_confirmed - Forwarder uploads documents
+  // Step 2: exporter_documents_confirmed - Forwarder confirms truck arrival
   if (currentStep === 2) {
     if (userRole === 'exporter' && currentStatus === 'exporter_documents_confirmed') {
       return 'exporter_wait'; // Exporter waits for forwarder
     }
     if (userRole === 'forwarder' && currentStatus === 'exporter_documents_confirmed') {
-      return 'forwarder_upload'; // Forwarder uploads documents
+      return 'forwarder_confirm_arrival'; // Forwarder confirms truck arrival
     }
   }
 
@@ -42,7 +54,7 @@ export function getDocumentView(order: Order, userRole: string): DocumentView {
       return 'exporter_wait'; // Exporter waits for forwarder
     }
     if (userRole === 'forwarder' && currentStatus === 'airport_arrival') {
-      return 'forwarder_confirm_arrival'; // Forwarder confirms arrival
+      return 'forwarder_confirm_arrival_verified'; // Forwarder confirms arrival
     }
   }
 
@@ -83,6 +95,13 @@ export function getDocumentView(order: Order, userRole: string): DocumentView {
     }
     if (userRole === 'forwarder' && currentStatus === 'cargo_departed') {
       return 'forwarder_confirm_arrival_destination'; // Forwarder confirms arrival
+    }
+  }
+
+  // Step 8: cargo_landed - System performs final audit
+  if (currentStep === 8) {
+    if ((userRole === 'exporter' || userRole === 'forwarder') && currentStatus === 'cargo_landed') {
+      return 'audit_completion'; // Both users see audit completion status
     }
   }
 

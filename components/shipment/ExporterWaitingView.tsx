@@ -1,11 +1,11 @@
-import { FileText, Truck, Plane, CheckCircle } from "lucide-react";
+import { FileText, Truck, Plane } from "lucide-react";
 import { Order } from "@/lib/types";
 
 interface ExporterWaitingViewProps {
   order: Order;
 }
 
-export function ExporterWaitingView({ order }: ExporterWaitingViewProps) {
+export function ExporterWaitingView({ order }: Readonly<ExporterWaitingViewProps>) {
   const currentStep = order.estado.step;
   const currentStatus = order.estado.status_name;
 

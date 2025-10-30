@@ -1,6 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { CheckCircle, Clock, FileText, Truck, Package, Plane } from "lucide-react";
+import { CheckCircle, FileText, Truck, Package, Plane } from "lucide-react";
 import { Order } from "@/lib/types";
 import { useOrderStatuses } from "@/hooks/useOrderStatuses";
 
@@ -13,7 +12,7 @@ interface ShipmentTimelineProps {
   } | null;
 }
 
-export function ShipmentTimeline({ order, nextAction }: Readonly<ShipmentTimelineProps>) {
+export function ShipmentTimeline({ order }: Readonly<ShipmentTimelineProps>) {
   const { statuses, loading, error } = useOrderStatuses();
 
   const getCurrentStepIndex = () => {

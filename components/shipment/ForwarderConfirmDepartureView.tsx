@@ -22,6 +22,7 @@ export function ForwarderConfirmDepartureView({ orderId }: ForwarderConfirmDepar
         toast.error(result.error || 'Error al confirmar despegue');
       }
     } catch (error) {
+      console.log("ERROR", error);
       toast.error('Error inesperado al confirmar despegue');
     } finally {
       setConfirming(false);

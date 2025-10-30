@@ -1,11 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { FileText, Download, Eye, X, Loader2, FileX } from "lucide-react";
-import { OrderDocument } from "@/lib/order-detail.actions";
-import { getOrderDocuments } from "@/lib/order-detail.actions";
+import { FileText, Download, Eye, Loader2, FileX } from "lucide-react";
+import { OrderDocument, getOrderDocuments } from "@/lib/order-detail.actions";
 import { toast } from "sonner";
 
 interface DocumentsSidebarProps {
@@ -15,18 +14,13 @@ interface DocumentsSidebarProps {
   awb: string;
 }
 
-export function DocumentsSidebar({ isOpen, onClose, orderId, awb }: DocumentsSidebarProps) {
+export function DocumentsSidebar({ isOpen, onClose, orderId, awb }: Readonly<DocumentsSidebarProps>) {
   const [documents, setDocuments] = useState<OrderDocument[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (isOpen && orderId) {
-      fetchDocuments();
-    }
-  }, [isOpen, orderId]);
 
-  const fetchDocuments = async () => {
+  const fetchDocuments = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -48,7 +42,7 @@ export function DocumentsSidebar({ isOpen, onClose, orderId, awb }: DocumentsSid
     } finally {
       setLoading(false);
     }
-  };
+  }, [orderId]);
 
   const handleDownload = (doc: OrderDocument) => {
     try {
@@ -90,6 +84,12 @@ export function DocumentsSidebar({ isOpen, onClose, orderId, awb }: DocumentsSid
       toast.error('Error al abrir el documento');
     }
   };
+
+  useEffect(() => {
+    if (isOpen && orderId) {
+      fetchDocuments();
+    }
+  }, [isOpen, orderId, fetchDocuments]);
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>

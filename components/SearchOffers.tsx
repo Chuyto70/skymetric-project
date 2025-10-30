@@ -27,7 +27,6 @@ import { offerFilterSchema, OfferFilterValues } from "@/lib/schemas";
 import AirlineCombobox from "@/features/forwarder/offers/airline-select-content";
 import { useSearchParams } from "next/navigation";
 import { OfferCardSkeleton } from "@/features/forwarder/offers/OfferCardSkeleton";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { RequestCreationSidebar } from "@/features/exporter/request-creation-sidebar";
 import { FeaturedOfferCard } from "@/features/forwarder/offers/FeaturedOfferCard";
 
@@ -50,7 +49,7 @@ const parseQueryParams = (params: URLSearchParams): OfferFilterValues => {
 };
 
 
-export function SearchOffers({ initialOffers, masterData, featuredOffers }: SearchOffersProps) {
+export function SearchOffers({ initialOffers, masterData, featuredOffers }: Readonly<SearchOffersProps>) {
   const t = useTranslations("SearchOffers");
   const searchParams = useSearchParams(); 
   const initialFilters = useMemo(() => parseQueryParams(searchParams), [searchParams]);
@@ -159,7 +158,7 @@ export function SearchOffers({ initialOffers, masterData, featuredOffers }: Sear
                     </FormControl>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar mode="single" selected={field.value} onSelect={field.onChange} disabled={{ before: new Date() }} initialFocus />
+                    <Calendar mode="single" selected={field.value} onSelect={field.onChange} disabled={{ before: new Date() }} />
                   </PopoverContent>
                 </Popover>
               </FormItem>

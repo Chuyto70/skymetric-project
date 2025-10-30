@@ -44,6 +44,8 @@ export function ForwarderConfirmArrivalView({ orderId, currentStatus }: Forwarde
         toast.error(result.error || 'Error al confirmar llegada');
       }
     } catch (error) {
+      console.log(error);
+      
       toast.error('Error inesperado al confirmar llegada');
     } finally {
       setConfirming(false);

@@ -209,7 +209,7 @@ export function DocumentsSection({ order, documents }: Readonly<DocumentsSection
           )}
 
           {currentView === 'audit_completion' && (
-            <AuditCompletionView order={order} />
+            <AuditCompletionView />
           )}
 
           {/* Next Step Buttons */}

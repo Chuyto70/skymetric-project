@@ -23,6 +23,8 @@ export function ForwarderValidationView({ orderId, documents }: ForwarderValidat
         toast.error(result.error || 'Error al confirmar documentos');
       }
     } catch (error) {
+      console.log(error);
+      
       toast.error('Error inesperado al confirmar documentos');
     } finally {
       setProcessingNextStep(false);

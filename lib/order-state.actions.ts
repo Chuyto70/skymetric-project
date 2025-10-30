@@ -119,9 +119,6 @@ export async function transitionOrderState(
       return { ok: false, error: validationError };
     }
 
-    // Update order state (in real app, this would update database)
-    const updatedOrder = await updateOrderState(orderId, newState, additionalData);
-
     // Revalidate paths
     revalidatePath('/exporter/shipments');
     revalidatePath('/forwarder/orders');
@@ -177,12 +174,6 @@ async function getOrderById(orderId: string): Promise<Order | null> {
   return mockOrders.find(order => order.order_id === orderId) || null;
 }
 
-async function updateOrderState(orderId: string, newState: OrderState, additionalData?: any): Promise<Order> {
-  // Mock implementation - in real app, update database
-  // This would update the order in the database with new state and additional data
-  console.log(`Updating order ${orderId} to state ${newState}`, additionalData);
-  return {} as Order; // Return updated order
-}
 
 // Specific action functions for each transition
 export async function submitDocuments(orderId: string, documents: { invoice: boolean; packing_list: boolean }) {

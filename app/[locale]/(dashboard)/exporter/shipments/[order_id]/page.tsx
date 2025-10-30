@@ -18,7 +18,7 @@ export default function ShipmentDetailPage() {
     const orderId = params.order_id as string;
 
     const { order, documents, loading: pageLoading, error } = useOrderData(orderId);
-    const { loading, getNextAction } = useShipmentActions(order);
+    const { getNextAction } = useShipmentActions(order);
     const { trackingData, loading: trackingLoading, handleTrackShipment } = useTracking();
 
     if (pageLoading) {

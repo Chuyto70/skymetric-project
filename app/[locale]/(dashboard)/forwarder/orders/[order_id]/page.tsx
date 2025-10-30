@@ -16,7 +16,6 @@ import {
     AlertTriangle
 } from "lucide-react";
 import { cancelOrder } from "@/lib/order-state.actions";
-import { Order, OrderState } from "@/lib/types";
 import { useState } from "react";
 
 export default function OrderManagementPage() {
@@ -25,7 +24,7 @@ export default function OrderManagementPage() {
     const [loading, setLoading] = useState<Record<string, boolean>>({});
 
     const { order, documents, loading: pageLoading, error } = useOrderData(orderId);
-    const { handleAction, getNextAction } = useShipmentActions(order);
+    const {  getNextAction } = useShipmentActions(order);
 
     const handleContingencyAction = async (action: () => Promise<{ ok: boolean; error?: string }>, successMessage: string, actionKey: string) => {
         setLoading(prev => ({ ...prev, [actionKey]: true }));
@@ -38,6 +37,8 @@ export default function OrderManagementPage() {
                 toast.error(result.error || 'Error en la acción');
             }
         } catch (error) {
+            console.log("error", error);
+            
             toast.error('Error inesperado');
         } finally {
             setLoading(prev => ({ ...prev, [actionKey]: false }));

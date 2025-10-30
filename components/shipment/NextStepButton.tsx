@@ -22,6 +22,8 @@ export function NextStepButton({ orderId }: NextStepButtonProps) {
         toast.error(result.error || 'Error al procesar el siguiente paso');
       }
     } catch (error) {
+      console.log(error);
+      
       toast.error('Error inesperado al procesar el siguiente paso');
     } finally {
       setProcessingNextStep(false);

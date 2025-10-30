@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { cookies } from 'next/headers';
 
 export async function getCurrentUserRole(): Promise<'exporter' | 'forwarder' | null> {

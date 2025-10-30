@@ -1,7 +1,5 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Plane, Loader2, Clock, Upload, CheckCircle, AlertTriangle, Download } from "lucide-react";
 import { sendPreAlert, processNextStep, getPreAlertStatus, PreAlertStatusResponse } from "@/lib/order-detail.actions";
@@ -90,6 +88,8 @@ export function ForwarderSendPreAlertView({ orderId }: ForwarderSendPreAlertView
         toast.error(result.error || 'Error al subir la pre-alerta');
       }
     } catch (error) {
+      console.log(error);
+      
       toast.error('Error inesperado al subir la pre-alerta');
     } finally {
       setUploading(false);
@@ -107,6 +107,8 @@ export function ForwarderSendPreAlertView({ orderId }: ForwarderSendPreAlertView
         toast.error(result.error || 'Error al avanzar al siguiente paso');
       }
     } catch (error) {
+      console.log(error);
+      
       toast.error('Error inesperado al avanzar al siguiente paso');
     } finally {
       setAdvancing(false);

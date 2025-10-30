@@ -36,8 +36,8 @@ apiClient.interceptors.response.use(
   },
   async (error) => {
     if (error.response?.status === 401) {
-      const cookieStore = await cookies();
-      //cookieStore.delete(cookieName);
+      console.log("401 ERROR");
+      
     }
     const { url, baseURL } = error.config ?? {};
     const { status, statusText, data } = error.response ?? {};

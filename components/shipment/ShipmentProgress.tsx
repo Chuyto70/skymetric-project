@@ -2,7 +2,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Order } from "@/lib/types";
 import { useOrderStatuses } from "@/hooks/useOrderStatuses";
-import { FileText, CheckCircle, Truck, Package, Plane } from "lucide-react";
 
 interface ShipmentProgressProps {
   order: Order;
@@ -16,26 +15,6 @@ export function ShipmentProgress({ order }: Readonly<ShipmentProgressProps>) {
     return statuses.findIndex(status => status.status_name === order.estado.status_name);
   };
 
-  const getIconForStatus = (statusName: string) => {
-    switch (statusName) {
-      case 'created':
-        return FileText;
-      case 'exporter_documents':
-        return FileText;
-      case 'exporter_documents_confirmed':
-        return CheckCircle;
-      case 'airport_arrival':
-        return Truck;
-      case 'truck_unloaded':
-        return Package;
-      case 'forwarder_documents_issued':
-        return FileText;
-      case 'cargo_departed':
-        return Plane;
-      default:
-        return FileText;
-    }
-  };
 
   const currentStepIndex = getCurrentStepIndex();
   const currentStatus = statuses[currentStepIndex];

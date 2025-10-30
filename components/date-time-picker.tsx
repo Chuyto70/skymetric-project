@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/popover";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { CalendarIcon } from "lucide-react";
-import { FormDescription, FormItem, FormMessage, FormLabel, FormControl } from "./ui/form";
 
 interface DateTimePickerProps {
   field?: any;
@@ -35,7 +34,7 @@ export function DateTimePicker({
   label,
   placeholder = "Selecciona una fecha y hora",
   description,
-}: DateTimePickerProps) {
+}: Readonly<DateTimePickerProps>) {
   const date = field ? (field.value ? new Date(field.value) : undefined) : (value ? new Date(value) : undefined);
   const [isOpen, setIsOpen] = React.useState(false);
   const hours = Array.from({ length: 12 }, (_, i) => i + 1);

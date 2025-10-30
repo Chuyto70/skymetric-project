@@ -1,11 +1,6 @@
 import { CheckCircle, Clock, Shield } from "lucide-react";
-import { Order } from "@/lib/types";
 
-interface AuditCompletionViewProps {
-  order: Order;
-}
-
-export function AuditCompletionView({ order }: AuditCompletionViewProps) {
+export function AuditCompletionView() {
   return (
     <div className="bg-slate-50 border border-slate-200 rounded-lg p-6">
       <div className="flex items-center gap-3 mb-4">

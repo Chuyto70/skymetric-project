@@ -35,6 +35,7 @@ export function RevertDialog({ orderId, trigger }: RevertDialogProps) {
         toast.error(result.error || 'Error al revertir el estado');
       }
     } catch (error) {
+      console.log(error);
       toast.error('Error inesperado al revertir el estado');
     } finally {
       setReverting(false);

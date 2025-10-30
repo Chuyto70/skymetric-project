@@ -1,30 +1,79 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Plane, Loader2, Clock } from "lucide-react";
-import { processNextStep } from "@/lib/order-detail.actions";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Plane, Loader2, Clock, Upload, CheckCircle, AlertTriangle } from "lucide-react";
+import { sendPreAlert, processNextStep } from "@/lib/order-detail.actions";
 import { toast } from "sonner";
 
 interface ForwarderSendPreAlertViewProps {
   orderId: string;
 }
 
-export function ForwarderSendPreAlertView({ orderId }: ForwarderSendPreAlertViewProps) {
-  const [sending, setSending] = useState(false);
+interface PreAlertResponse {
+  file_path: string;
+  hours_until_flight: number;
+  message: string;
+  uploaded_at: string;
+  uploaded_by: string;
+  warnings?: Array<{
+    hours_until_flight: number;
+    level: string;
+    message: string;
+    recommended_window: string;
+  }>;
+}
 
-  const handleSendPreAlert = async () => {
-    setSending(true);
+export function ForwarderSendPreAlertView({ orderId }: ForwarderSendPreAlertViewProps) {
+  const [uploading, setUploading] = useState(false);
+  const [preAlertSent, setPreAlertSent] = useState(false);
+  const [preAlertData, setPreAlertData] = useState<PreAlertResponse | null>(null);
+  const [advancing, setAdvancing] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    const allowedTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/msword', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Tipo de archivo no válido. Solo se permiten PDF, Word y Excel.');
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const result = await sendPreAlert(orderId, file);
+      if (result.ok && result.data) {
+        setPreAlertData(result.data);
+        setPreAlertSent(true);
+        toast.success(result.data.message || 'Pre-alerta subida exitosamente');
+      } else {
+        toast.error(result.error || 'Error al subir la pre-alerta');
+      }
+    } catch (error) {
+      toast.error('Error inesperado al subir la pre-alerta');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleAdvanceToNextStep = async () => {
+    setAdvancing(true);
     try {
       const result = await processNextStep(orderId);
       if (result.ok) {
-        toast.success('Pre-alerta enviada exitosamente');
+        toast.success('Paso avanzado exitosamente');
         setTimeout(() => window.location.reload(), 1000);
       } else {
-        toast.error(result.error || 'Error al enviar pre-alerta');
+        toast.error(result.error || 'Error al avanzar al siguiente paso');
       }
     } catch (error) {
-      toast.error('Error inesperado al enviar pre-alerta');
+      toast.error('Error inesperado al avanzar al siguiente paso');
     } finally {
-      setSending(false);
+      setAdvancing(false);
     }
   };
 
@@ -46,23 +95,91 @@ export function ForwarderSendPreAlertView({ orderId }: ForwarderSendPreAlertView
         </p>
       </div>
 
-      <p className="text-purple-700 mb-6">
-        Confirme el envío de la pre-alerta a todos los interesados sobre el vuelo programado.
-        Esta acción notificará a las partes involucradas sobre el estado del embarque.
-      </p>
+      {!preAlertSent ? (
+        <>
+          <p className="text-purple-700 mb-6">
+            Suba el archivo de pre-alerta (PDF, Word o Excel) que será enviado a todos los interesados
+            sobre el vuelo programado.
+          </p>
 
-      <Button
-        onClick={handleSendPreAlert}
-        disabled={sending}
-        className="w-full bg-purple-600 hover:bg-purple-700 text-white"
-      >
-        {sending ? (
-          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-        ) : (
-          <Plane className="mr-2 h-5 w-5" />
-        )}
-        {sending ? 'Enviando Pre-Alerta...' : 'Enviar Pre-Alerta de Vuelo'}
-      </Button>
+          <div className="space-y-4">
+            <div className="border-2 border-dashed border-purple-300 rounded-lg p-4">
+              <div className="text-center">
+                <Upload className="mx-auto h-8 w-8 text-purple-400 mb-2" />
+                <p className="text-sm text-purple-600 mb-2">Archivo de Pre-Alerta</p>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFileUpload}
+                  className="hidden"
+                  accept=".pdf,.doc,.docx,.xls,.xlsx"
+                />
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={uploading}
+                  className="border-purple-300 text-purple-700 hover:bg-purple-50"
+                >
+                  {uploading ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Upload className="mr-2 h-4 w-4" />
+                  )}
+                  {uploading ? 'Subiendo...' : 'Seleccionar Archivo'}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+            <div className="flex items-center gap-2 text-green-800 mb-2">
+              <CheckCircle className="h-5 w-5" />
+              <span className="font-medium">Pre-alerta subida exitosamente</span>
+            </div>
+            <p className="text-sm text-green-700">
+              Archivo: {preAlertData?.file_path.split('/').pop()}
+            </p>
+            <p className="text-sm text-green-700">
+              Horas hasta el vuelo: {preAlertData?.hours_until_flight?.toFixed(1)} horas
+            </p>
+          </div>
+
+          {preAlertData?.warnings && preAlertData.warnings.length > 0 && (
+            <Alert className="mb-4">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertDescription>
+                {preAlertData.warnings.map((warning, index) => (
+                  <div key={index} className="mb-2">
+                    <strong>{warning.level}:</strong> {warning.message}
+                    <br />
+                    <small>Ventana recomendada: {warning.recommended_window}</small>
+                  </div>
+                ))}
+              </AlertDescription>
+            </Alert>
+          )}
+
+          <p className="text-purple-700 mb-6">
+            La pre-alerta ha sido subida exitosamente. Ahora puede avanzar al siguiente paso del proceso.
+          </p>
+
+          <Button
+            onClick={handleAdvanceToNextStep}
+            disabled={advancing}
+            className="w-full bg-purple-600 hover:bg-purple-700 text-white"
+          >
+            {advancing ? (
+              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+            ) : (
+              <Plane className="mr-2 h-5 w-5" />
+            )}
+            {advancing ? 'Avanzando...' : 'Avanzar al Siguiente Paso'}
+          </Button>
+        </>
+      )}
     </div>
   );
 }

@@ -8,6 +8,8 @@ export type DocumentView =
   | 'forwarder_confirm_arrival'
   | 'forwarder_issue_documents'
   | 'forwarder_send_pre_alert'
+  | 'forwarder_confirm_departure'
+  | 'forwarder_confirm_arrival_destination'
   | 'default';
 
 export function getDocumentView(order: Order, userRole: string): DocumentView {
@@ -61,6 +63,26 @@ export function getDocumentView(order: Order, userRole: string): DocumentView {
     }
     if (userRole === 'forwarder' && currentStatus === 'forwarder_documents_issued') {
       return 'forwarder_send_pre_alert'; // Forwarder sends pre-alert
+    }
+  }
+
+  // Step 6: pre_alert_sent - Forwarder confirms cargo departure
+  if (currentStep === 6) {
+    if (userRole === 'exporter' && currentStatus === 'pre_alert_sent') {
+      return 'exporter_wait'; // Exporter waits for forwarder
+    }
+    if (userRole === 'forwarder' && currentStatus === 'pre_alert_sent') {
+      return 'forwarder_confirm_departure'; // Forwarder confirms departure
+    }
+  }
+
+  // Step 7: cargo_departed - Forwarder confirms cargo arrival at destination
+  if (currentStep === 7) {
+    if (userRole === 'exporter' && currentStatus === 'cargo_departed') {
+      return 'exporter_wait'; // Exporter waits for forwarder
+    }
+    if (userRole === 'forwarder' && currentStatus === 'cargo_departed') {
+      return 'forwarder_confirm_arrival_destination'; // Forwarder confirms arrival
     }
   }
 

@@ -10,6 +10,8 @@ import { ExporterWaitingView } from "./ExporterWaitingView";
 import { ForwarderValidationView } from "./ForwarderValidationView";
 import { ForwarderConfirmArrivalView } from "./ForwarderConfirmArrivalView";
 import { ForwarderSendPreAlertView } from "./ForwarderSendPreAlertView";
+import { ForwarderConfirmDepartureView } from "./ForwarderConfirmDepartureView";
+import { ForwarderConfirmArrivalDestinationView } from "./ForwarderConfirmArrivalDestinationView";
 import { DocumentUploadSection } from "./DocumentUploadSection";
 import { DocumentsList } from "./DocumentsList";
 import { LegacyDocumentStatus } from "./LegacyDocumentStatus";
@@ -134,6 +136,42 @@ export function DocumentsSection({ order, documents }: Readonly<DocumentsSection
           {currentView === 'forwarder_send_pre_alert' && (
             <div className="space-y-4">
               <ForwarderSendPreAlertView orderId={order.order_id} />
+
+              {/* Revert Button for Forwarder */}
+              <div className="flex justify-start">
+                <RevertDialog
+                  orderId={order.order_id}
+                  trigger={
+                    <Button variant="outline" className="border-orange-300 text-orange-700 hover:bg-orange-50">
+                      Revertir Paso
+                    </Button>
+                  }
+                />
+              </div>
+            </div>
+          )}
+
+          {currentView === 'forwarder_confirm_departure' && (
+            <div className="space-y-4">
+              <ForwarderConfirmDepartureView orderId={order.order_id} />
+
+              {/* Revert Button for Forwarder */}
+              <div className="flex justify-start">
+                <RevertDialog
+                  orderId={order.order_id}
+                  trigger={
+                    <Button variant="outline" className="border-orange-300 text-orange-700 hover:bg-orange-50">
+                      Revertir Paso
+                    </Button>
+                  }
+                />
+              </div>
+            </div>
+          )}
+
+          {currentView === 'forwarder_confirm_arrival_destination' && (
+            <div className="space-y-4">
+              <ForwarderConfirmArrivalDestinationView orderId={order.order_id} />
 
               {/* Revert Button for Forwarder */}
               <div className="flex justify-start">

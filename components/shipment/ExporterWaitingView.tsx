@@ -43,6 +43,22 @@ export function ExporterWaitingView({ order }: ExporterWaitingViewProps) {
       };
     }
 
+    if (currentStep === 6 && currentStatus === 'pre_alert_sent') {
+      return {
+        icon: <Plane className="h-6 w-6 text-blue-600" />,
+        title: "Esperando Confirmación de Despegue",
+        message: "El forwarder está confirmando que la carga ha despegado del aeropuerto de origen. Una vez confirmado el despegue, podrá hacer seguimiento del vuelo."
+      };
+    }
+
+    if (currentStep === 7 && currentStatus === 'cargo_departed') {
+      return {
+        icon: <Plane className="h-6 w-6 text-blue-600" />,
+        title: "Esperando Confirmación de Aterrizaje",
+        message: "El forwarder está confirmando que la carga ha aterrizado en el aeropuerto de destino. Una vez confirmado el aterrizaje, el proceso de transporte aéreo estará completo."
+      };
+    }
+
     // Default fallback
     return {
       icon: <FileText className="h-6 w-6 text-blue-600" />,

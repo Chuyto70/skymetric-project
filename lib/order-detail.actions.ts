@@ -135,17 +135,39 @@ export async function processNextStep(orderId: string, additionalData?: any): Pr
   }
 }
 
-export async function getOrderStatuses(): Promise<{ ok: boolean, data: OrderStatus[], error?: any }> {
-    try {
-        const response = await apiClient.get(`/order-statuses/`);
+export async function sendPreAlert(orderId: string, file: File): Promise<{ ok: boolean, data?: any, error?: any }> {
+  try {
+    const formData = new FormData();
+    formData.append('file', file);
 
-        if (response.status >= 200 && response.status < 300) {
-            return { ok: true, data: response.data };
-        } else {
-            return { ok: false, data: [], error: response.data };
-        }
-    } catch (error: any) {
-        console.error("Error fetching order statuses:", error.message);
-        return { ok: false, data: [], error: error?.response?.data || error.message };
+    const response = await apiClient.post(`/orders/${orderId}/pre-alert`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+
+    if (response.status >= 200 && response.status < 300) {
+      return { ok: true, data: response.data };
+    } else {
+      return { ok: false, error: response.data };
     }
+  } catch (error: any) {
+    console.error("Error sending pre-alert:", error);
+    return { ok: false, error: error?.response?.data || error.message };
+  }
+}
+
+export async function getOrderStatuses(): Promise<{ ok: boolean, data: OrderStatus[], error?: any }> {
+  try {
+    const response = await apiClient.get(`/order-statuses/`);
+
+    if (response.status >= 200 && response.status < 300) {
+      return { ok: true, data: response.data };
+    } else {
+      return { ok: false, data: [], error: response.data };
+    }
+  } catch (error: any) {
+    console.error("Error fetching order statuses:", error.message);
+    return { ok: false, data: [], error: error?.response?.data || error.message };
+  }
 }
